@@ -1,0 +1,11 @@
+const double headline14 = 14;
+const double headline16 = 16;
+const double headline18 = 18;
+const double headline20 = 20;
+const double headline22 = 22;
+const double headline24 = 24;
+const double headline26 = 26;
+const double headline28 = 28;
+const double headline12 = 12;
+const double headline10 = 10;
+const double bodyText1 = 1;

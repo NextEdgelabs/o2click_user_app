@@ -1,0 +1,104 @@
+import 'dart:collection';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io' show Platform;
+
+import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
+
+import 'main.dart';
+
+ImagePicker _picker = new ImagePicker();
+
+getTimePeriod(double time) {
+  if (time > 12) {
+    return 'pm';
+  } else {
+    return 'am';
+  }
+}
+
+bool isSameDay(DateTime date1, DateTime date2) =>
+    date1.day == date2.day &&
+    date1.month == date2.month &&
+    date1.year == date2.year;
+
+Map sortMap(Map map) {
+  Map sortedMap = {};
+  var gg = map.keys.toList()
+    ..sort((a, b) =>
+        num.parse(a.split('-')[0]).compareTo(num.parse(b.split('-')[0])));
+
+  LinkedHashMap lSMap =
+      new LinkedHashMap.fromIterable(gg, key: (k) => k, value: (k) => map[k]);
+  sortedMap = lSMap;
+  return sortedMap;
+}
+
+showSnackbar(String msg, Color color, [int duration = 2]) {
+  ScaffoldMessenger.of(navigatorKey.currentContext!).hideCurrentSnackBar();
+  ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(SnackBar(
+    content: Padding(
+      padding: EdgeInsets.symmetric(vertical: 3),
+      child: Text(msg, softWrap: true),
+    ),
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: color,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    duration: Duration(seconds: duration),
+    margin: EdgeInsets.only(
+      // bottom: MediaQuery.of(context).size.height * 0.77,
+      bottom: 40,
+      right: 20,
+      left: 20,
+    ),
+  ));
+}
+
+Future<String> imgFromCamera() async {
+  final image = await _picker.pickImage(source: ImageSource.camera);
+
+  if (image != null) {
+    return image.path;
+  } else {
+    return '';
+  }
+}
+
+Future<String> imgFromGallery() async {
+  final image = await _picker.pickImage(source: ImageSource.gallery);
+
+  if (image != null) {
+    return image.path;
+  } else {
+    return '';
+  }
+}
+
+// navigateTo(LatLng coords) async {
+//   var uri;
+//   if (Platform.isIOS) {
+//     uri = Uri.parse(
+//         'comgooglemaps://?saddr=&daddr=${coords.latitude},${coords.longitude}&directionsmode=driving');
+//   } else {
+//     uri = Uri.parse(
+//         "google.navigation:q=${coords.latitude},${coords.longitude}&mode=d");
+//   }
+//   // if (await canLaunch(uri.toString())) {
+//   await launch(uri.toString());
+//   // } else {
+//   //   throw 'Could not launch ${uri.toString()}';
+//   // }
+// }
+
+void callLaunch(mobileNumber) async {
+  // if (await canLaunch(command)) {
+  await launch('tel:$mobileNumber');
+  // } else {
+  //   print('could not launch $command');
+  // }
+}
+
+hideKeyBoard(BuildContext context) =>
+    FocusScope.of(context).requestFocus(FocusNode());
