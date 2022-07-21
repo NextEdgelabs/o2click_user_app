@@ -1,0 +1,45 @@
+import 'package:o2click/servicesModule/models/service_model.dart';
+
+class ServiceRequest {
+  final String id;
+  final String query;
+  final String instructions;
+  final List? documents;
+  final List? audioNotes;
+  final String serviceStatus;
+  final Service service;
+  final DateTime dueDate;
+  final num amount;
+  final String invoice;
+  final String chatRoomId;
+  final DateTime createdAt;
+
+  ServiceRequest({
+    required this.id,
+    required this.query,
+    required this.instructions,
+    this.documents,
+    this.audioNotes,
+    required this.serviceStatus,
+    required this.service,
+    required this.dueDate,
+    required this.amount,
+    required this.invoice,
+    required this.chatRoomId,
+    required this.createdAt,
+  });
+
+  static ServiceRequest jsonToServiceRequest(Map requestData) => ServiceRequest(
+      id: requestData['_id'],
+      query: requestData['query'],
+      instructions: requestData['instructions'] ?? '',
+      documents: requestData['documents'],
+      audioNotes: requestData['audioNotes'],
+      serviceStatus: requestData['serviceStatus'],
+      service: Service.jsonToService(requestData['service']),
+      dueDate: DateTime.parse(requestData['dueDate']).toLocal(),
+      createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
+      amount: requestData['amount'],
+      invoice: requestData['invoice'] ?? '',
+      chatRoomId: requestData['chatRoomId'] ?? '');
+}

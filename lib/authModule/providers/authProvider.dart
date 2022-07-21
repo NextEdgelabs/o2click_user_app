@@ -86,7 +86,7 @@ class AuthProvider with ChangeNotifier {
     String thirdPartyLoginId = '',
     String accessToken = '',
   }) async {
-    String? fcmToken = await FirebaseMessaging.instance.getToken();
+    // String? fcmToken = await FirebaseMessaging.instance.getToken();
 
     final url = '${webApi['domain']}${endPoint['isUserExists']}';
     var str = json.encode({
@@ -94,7 +94,7 @@ class AuthProvider with ChangeNotifier {
       "email": email,
       "thirdPartyLoginId": thirdPartyLoginId,
       "accessToken": accessToken,
-      'fcmToken':fcmToken
+      'fcmToken': ''
     });
 
     try {
@@ -103,8 +103,7 @@ class AuthProvider with ChangeNotifier {
       final responseData = json.decode(response.body);
       if (responseData['message'] == 'User Already exists') {
         UserModal fetchedUser = UserModal(
-          firstName: responseData['result']['firstName'],
-          lastName: responseData['result']['lastName'],
+          fullName: responseData['result']['fullName'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           accessToken: responseData['accessToken'],
@@ -115,7 +114,7 @@ class AuthProvider with ChangeNotifier {
               : DateTime.parse(responseData['result']['dob']).toLocal(),
           countryCode: responseData['result']['countryCode'],
           userRole: responseData['result']['role'],
-          fcmToken: fcmToken,
+          fcmToken: '',
         );
         await storage.ready;
         storage.setItem(
@@ -144,8 +143,7 @@ class AuthProvider with ChangeNotifier {
       final responseData = json.decode(response.body);
       if (responseData['success']) {
         UserModal fetchedUser = UserModal(
-          firstName: responseData['result']['firstName'],
-          lastName: responseData['result']['lastName'],
+          fullName: responseData['result']['fullName'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           gender: responseData['result']['gender'] ?? '',
@@ -203,7 +201,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   updateProfile({
-    required String firstName,
+    required String fullName,
     required String lastName,
     required String email,
     required String dob,
@@ -220,7 +218,7 @@ class AuthProvider with ChangeNotifier {
         'Authorization': 'Bearer '
       };
       request.fields.addAll({
-        'firstName': firstName,
+        'fullName': fullName,
         'lastName': lastName,
         'email': email,
         'dob': dob,
@@ -235,8 +233,7 @@ class AuthProvider with ChangeNotifier {
       final responseData = json.decode(respStr);
       if (responseData['success']) {
         UserModal fetchedUser = UserModal(
-          firstName: responseData['result']['firstName'],
-          lastName: responseData['result']['lastName'],
+          fullName: responseData['result']['fullName'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           countryCode: user.countryCode,
@@ -263,8 +260,8 @@ class AuthProvider with ChangeNotifier {
 
   getCityStateData(String pincode) async {
     try {
-      final response = await http
-          .get(Uri.parse('http://www.postalpincode.in/api/pincode/'));
+      final response =
+          await http.get(Uri.parse('http://www.postalpincode.in/api/pincode/'));
       final responseData = json.decode(response.body);
       print(responseData);
       print(responseData);

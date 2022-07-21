@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import './storageManager.dart';
@@ -49,9 +48,9 @@ class ThemeNotifier with ChangeNotifier {
   );
 
   final lightTheme = ThemeData(
-    primaryColor: Colors.blue.shade900,
+    primaryColor: Color(0xFFFA7C59),
     brightness: Brightness.light,
-    buttonColor: Colors.blue,
+    buttonColor: Color(0xFFFA7C59),
     accentColor: Color(0xffECA215),
     fontFamily: 'Poppins',
     backgroundColor: const Color(0xFFE5E5E5),
@@ -127,5 +126,3 @@ class ThemeNotifier with ChangeNotifier {
     notifyListeners();
   }
 }
-
-

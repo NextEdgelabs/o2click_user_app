@@ -1,6 +1,5 @@
 class UserModal {
-  String firstName;
-  String lastName;
+  String fullName;
   String phone;
   String email;
   String accessToken;
@@ -11,8 +10,7 @@ class UserModal {
   String? countryCode;
   String? userRole;
   UserModal({
-    required this.firstName,
-    required this.lastName,
+    required this.fullName,
     required this.accessToken,
     required this.phone,
     required this.email,

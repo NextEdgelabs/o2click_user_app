@@ -37,7 +37,7 @@ class LocalNotificationService {
         android: AndroidNotificationDetails(
           "com.neo2click.user",
           "com.neo2click.user channel",
-          "this is out channel",
+          // "this is out channel",
           importance: Importance.max,
           priority: Priority.high,
         ),
@@ -59,8 +59,4 @@ class LocalNotificationService {
       print(e);
     }
   }
-
-
 }
-
-

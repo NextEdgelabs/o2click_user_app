@@ -1,0 +1,20 @@
+class NamedRoute {
+  // Auth Module
+  static const String onBoardingScreen = '/OnboardScreen';
+  static const String loginScreen = '/loginScreen';
+  static const String verifyOtpScreen = "/verifyOtpScreen";
+  static const String editAddressScreen = '/editAddressScreen';
+  static const String personalInfoScreen = "/personalInfoScreen";
+  static const String homeScreen = "/homeScreen";
+  static const String bottomNavBarScreen = "/bottomNavBarScreen";
+
+  // Service Module
+  static const String servicesScreen = "/servicesScreen";
+  static const String createServiceRequestScreen =
+      "/createServiceRequestScreen";
+  static const String serviceRequestSummaryScreen =
+      "/serviceRequestSummaryScreen";
+  static const String paymentScreen = "/paymentScreen";
+  static const String doneScreen = "/doneScreen";
+  static const String viewDocumentsScreen = "/viewDocumentsScreen";
+}

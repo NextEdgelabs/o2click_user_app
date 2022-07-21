@@ -3,17 +3,18 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:o2click/navigation/arguments.dart';
 
 import '../../authModule/screens/login_screen.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
+import '../../navigation/navigators.dart';
+import '../../navigation/routes.dart';
 
 class OnBoardScreen extends StatefulWidget {
-  final referralCode;
-  final referredByUserId;
+  final OnBoardingScreenArguments args;
 
-  const OnBoardScreen(this.referralCode, this.referredByUserId, {Key? key})
-      : super(key: key);
+  const OnBoardScreen({Key? key, required this.args}) : super(key: key);
   @override
   _OnBoardScreenState createState() => _OnBoardScreenState();
 }
@@ -28,55 +29,52 @@ class _OnBoardScreenState extends State<OnBoardScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Stack(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Container(
               alignment: Alignment.center,
-              margin: EdgeInsets.only(bottom: deviceWidth * 0.3),
+              margin: EdgeInsets.only(bottom: deviceWidth * 0.15),
               child: Image.asset(
-                'assets/images/cab.png',
+                'assets/images/get_started_image.png',
                 fit: BoxFit.cover,
-                width: deviceWidth * 0.7,
-                // height: deviceHeight,
-                // width: deviceWidth,
+                width: deviceWidth * 0.8,
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(
-                  vertical: deviceWidth * 0.1, horizontal: deviceWidth * 0.05),
+              margin: EdgeInsets.only(
+                  bottom: deviceWidth * 0.06,
+                  left: deviceWidth * 0.05,
+                  right: deviceWidth * 0.05),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.05),
                     child: Text(
-                      "Get Started",
+                      "Welcome to O2 click",
                       style: Theme.of(context).textTheme.headline2!.copyWith(
-                          fontSize: textScaleFactor * headline14,
-                          color: Colors.black38),
+                          fontSize: textScaleFactor * headline24,
+                          color: Colors.black),
                     ),
                   ),
                   Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.1),
                     child: Text(
-                      "Register Your Cab on\nLook My Cab",
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline3!
-                          .copyWith(fontSize: textScaleFactor * headline24),
+                      "Lorem ipsum dolor sit",
+                      style: Theme.of(context).textTheme.headline3!.copyWith(
+                          fontSize: textScaleFactor * headline16,
+                          fontWeight: FontWeight.w400),
                     ),
                   ),
+                  SizedBox(height: deviceWidth * 0.2),
                   buildRaisedButton(
                     deviceWidth,
                     deviceWidth * 0.12,
                     () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoginScreen(),
-                        ),
-                      );
+                      push(context, NamedRoute.loginScreen,
+                          arguments: LoginScreenArguments());
                     },
                     Text(
                       'Get Started',
@@ -89,8 +87,9 @@ class _OnBoardScreenState extends State<OnBoardScreen> {
                     ),
                     TargetPlatform.android,
                     Theme.of(context).primaryColor,
-                    30,
+                    10,
                   ),
+                  SizedBox(height: deviceWidth * 0.06),
                 ],
               ),
             ),

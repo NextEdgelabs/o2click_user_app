@@ -1,8 +1,9 @@
-
-
 import 'dart:convert';
 
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
 import '../../homeModule/screens/homeScreen.dart';
 
 import 'on_board_screen.dart';
@@ -58,8 +59,8 @@ class _SplashScreenState extends State<SplashScreen> {
   // }
 
   getFreshChatConfig() async {
-    var result =
-        await Provider.of<AuthProvider>(context, listen: false).getFreshChatConfig();
+    var result = await Provider.of<AuthProvider>(context, listen: false)
+        .getFreshChatConfig();
     if (result != null) {
       var detail = {
         'FreshChat appID': '',
@@ -80,17 +81,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   goToOnBoardingScreen() {
-    Future.delayed(const Duration(seconds: 0)).then((value) {
-      Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (context) => OnBoardScreen(
-              referralCode,
-              referredByUserId,
-            ),
-          ),
-          (route) => false);
-    });
+    pushAndRemoveUntil(context, NamedRoute.onBoardingScreen,
+        arguments: OnBoardingScreenArguments(
+            referralCode: referralCode, referredByUserId: referredByUserId));
   }
 
   _checkForactiveUser() async {
@@ -106,15 +99,7 @@ class _SplashScreenState extends State<SplashScreen> {
             .isUserExists(phone: accessToken['phone']);
 
         if (user['message'] != "New User") {
-          if (user['result']['role'] == "Admin") {
-
-          }
-
-          if (user['result']['role'] == "Driver")
-            Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) => HomeScreen()),
-                (route) => false);
+          pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
         } else {
           goToOnBoardingScreen();
         }
@@ -156,16 +141,16 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset(
-              'assets/svgIcons/taxi_driver.svg',
-              width: width,
-              fit: BoxFit.cover,
-              height: width * 0.3,
-            ),
+            // SvgPicture.asset(
+            //   'assets/svgIcons/taxi_driver.svg',
+            //   width: width,
+            //   fit: BoxFit.cover,
+            //   height: width * 0.3,
+            // ),
             Container(
                 margin: EdgeInsets.symmetric(vertical: width * 0.05),
                 child: Text(
-                  'Look My Cab',
+                  'O2 Click',
                   style: Theme.of(context)
                       .textTheme
                       .headline5!
@@ -177,5 +162,3 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
-
-

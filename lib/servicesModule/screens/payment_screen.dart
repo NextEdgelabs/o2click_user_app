@@ -1,0 +1,110 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:o2click/authModule/model/userModel.dart';
+import 'package:o2click/commonFunctions.dart';
+import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:provider/provider.dart';
+
+import 'package:flutter/material.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+
+class PaymentScreen extends StatefulWidget {
+  final PaymentScreenArguments args;
+  PaymentScreen({required this.args});
+  @override
+  _PaymentScreenState createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  late Razorpay _razorPay;
+
+  @override
+  void initState() {
+    _razorPay = Razorpay();
+    _razorPay.on(Razorpay.EVENT_PAYMENT_SUCCESS, paymentSuccess);
+    _razorPay.on(Razorpay.EVENT_PAYMENT_ERROR, paymentError);
+    // _razorPay.on(Razorpay.EVENT_EXTERNAL_WALLET, externalWallet);
+    getPayment();
+
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _razorPay.clear();
+    super.dispose();
+  }
+
+  void paymentError(PaymentFailureResponse error) {
+    print("Error: " + error.message.toString() + error.code.toString());
+    if (error.message != null) {
+      Navigator.of(context).pop(true);
+      if (Platform.isAndroid) {
+        print(error.message);
+        final displayMessage = json.decode(error.message!);
+        showSnackbar(displayMessage['error']['description'], Colors.red);
+        return;
+      } else {
+        // final err = json.decode(error.message!);
+        // callToastMessage("${err['error']['description']}");
+        showSnackbar("${error.message}", Colors.red);
+      }
+    } else
+      showSnackbar("Payment failed", Colors.red);
+
+    // Provider.of<OrderProvider>(context, listen: false)
+    //     .updateOrderTransactionStatus(
+    //   orderId: widget.args.placedOrder.id!,
+    //   status: 'Failed',
+    //   accessToken: Provider.of<Auth>(context, listen: false).user.accessToken!,
+    // );
+  }
+
+  void paymentSuccess(PaymentSuccessResponse paymentSuccessResponse) async {
+    print("Success: " + paymentSuccessResponse.orderId.toString());
+    //
+    // Provider.of<OrderProvider>(context, listen: false)
+    //     .insertOrder(widget.args.placedOrder);
+    // Provider.of<Auth>(context, listen: false)
+    //     .updatePrintCredits(widget.args.placedOrder.appliedFreeCredits);
+    // Navigator.of(context).push(MaterialPageRoute(
+    //     builder: (context) =>
+    //         DoneScreen(calledFrom: 'paymentScreen', message: 'Done')));
+  }
+
+  getPayment() async {
+    var options = {
+      'key': '${widget.args.rayzorPayId}',
+      'amount': int.parse((widget.args.amount * 100).toStringAsFixed(0)),
+      'name': '${widget.args.user.fullName}',
+      'order_id':
+          '${widget.args.rzpOrderId}', // Generate order_id using Orders API
+      'description': '',
+      'timeout': 120, // in seconds
+      'prefill': {
+        'contact': widget.args.user.phone,
+        'email': widget.args.user.email,
+      }
+    };
+
+    try {
+      _razorPay.open(options);
+    } catch (err) {
+      print(err);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: CircularLoader(
+              android: MediaQuery.of(context).size.width * 0.07,
+              iOS: MediaQuery.of(context).size.width * 0.03),
+        ),
+      ),
+    );
+  }
+}

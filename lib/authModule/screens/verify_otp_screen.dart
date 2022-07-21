@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
+import '../../fontSizes.dart';
 import '../../homeModule/screens/homeScreen.dart';
 
 import '../../commonWidgets/circular_loader.dart';
@@ -16,18 +20,8 @@ import '../../authModule/screens/personal_info_screen.dart';
 import '../../commonWidgets/btm_nav_bar.dart';
 
 class VerifyOtpScreen extends StatefulWidget {
-  final String? mobileNo;
-  final String? referralCode;
-  final String? referredByUserId;
-  final Map<String, dynamic>? otherSignInData;
-  final bool hideOptions;
-  const VerifyOtpScreen({
-    this.mobileNo,
-    this.referralCode,
-    this.referredByUserId,
-    this.otherSignInData,
-    this.hideOptions = false,
-  });
+  final VerifyOtpScreenArguments args;
+  const VerifyOtpScreen({required this.args});
   @override
   _VerifyOtpScreenState createState() => _VerifyOtpScreenState();
 }
@@ -85,18 +79,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   _verifyOTP() async {
     try {
-      await _checkForUserName(widget.mobileNo!);
+      await _checkForUserName(widget.args.mobileNo!);
       if (isUsernameAlreadyExist) {
         goToBottomNav();
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PersonalInfoScreen(
-              mobileNumber: widget.mobileNo.toString(),
-            ),
-          ),
-        );
+        push(context, NamedRoute.personalInfoScreen,
+            arguments: widget.args.mobileNo.toString());
+
         setState(() {
           _isLoading = false;
         });
@@ -150,7 +139,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       });
 
       final data = await Provider.of<AuthProvider>(context, listen: false)
-          .verifyOTPofUser(widget.mobileNo.toString(), otp);
+          .verifyOTPofUser(widget.args.mobileNo.toString(), otp);
       if (data == 'success') {
         await _verifyOTP();
       } else {
@@ -190,7 +179,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
           startTimer();
         });
         // final data = await Provider.of<AuthProvider>(context, listen: false)
-        //     .resendOTPtoUser(widget.mobileNo.toString(), 'text');
+        //     .resendOTPtoUser(widget.args.mobileNo.toString(), 'text');
         // if (data != "success") {
         //   callToastMessage('Something went wrong');
         // }
@@ -213,11 +202,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       return;
     }
 
-    if (userRole == "Driver")
-      Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => HomeScreen()),
-          (route) => false);
+    pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
 
     // Navigator.of(context).pushAndRemoveUntil(
     //   MaterialPageRoute(
@@ -270,46 +255,39 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     },
                     child: Icon(Icons.arrow_back),
                   ),
-                  SizedBox(width: width * 0.02),
-                  const Text(
-                    'Back',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xff363853),
-                    ),
-                  )
                 ],
               ),
               Padding(
                 padding: EdgeInsets.only(
                   top: height * 0.1,
-                  bottom: height * 0.03,
+                  bottom: height * 0.06,
                 ),
                 child: SvgPicture.asset(
-                  'assets/svgIcons/Phone.svg',
-                  // height: width * 0.2,
+                  'assets/images/verify_otp_screen_image.svg',
+                  height: width * 0.25,
                 ),
               ),
               Container(
                 margin: const EdgeInsets.only(left: 3),
-                child: const Text(
-                  "Phone Verification",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Text(
+                  "Mobile Verification",
+                  style: Theme.of(context).textTheme.headline2?.copyWith(
+                        fontSize: textScaleFactor * headline22,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
                 ),
               ),
-              SizedBox(height: width * 0.03),
+              SizedBox(height: width * 0.015),
               Container(
                 alignment: Alignment.topLeft,
                 child: Text(
                   "Please enter the 6-digit code send you at",
-                  style: TextStyle(
-                    color: Color(0xff77838F),
-                    fontSize: textScaleFactor * 12,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  style: Theme.of(context).textTheme.headline2?.copyWith(
+                        fontSize: textScaleFactor * headline12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey,
+                      ),
                   textAlign: TextAlign.left,
                 ),
               ),
@@ -317,10 +295,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 margin: EdgeInsets.only(top: width * 0.015),
                 alignment: Alignment.topLeft,
                 child: Text(
-                  "+91 ${widget.mobileNo}",
-                  style: TextStyle(
-                    fontSize: textScaleFactor * 12,
-                  ),
+                  "+91 ${widget.args.mobileNo}",
+                  style: Theme.of(context).textTheme.headline2?.copyWith(
+                        fontSize: textScaleFactor * headline12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black,
+                      ),
                   textAlign: TextAlign.left,
                 ),
               ),
@@ -359,16 +339,16 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                   pinTheme: PinTheme(
                     fieldHeight: width * 0.12,
                     fieldWidth: width * 0.12,
-                    shape: PinCodeFieldShape.circle,
+                    shape: PinCodeFieldShape.underline,
                     // borderRadius: BorderRadius.circular(30),
                     borderWidth: 0.8,
                     activeColor: Colors.black,
                     activeFillColor: Colors.transparent,
                     selectedColor: Colors.black,
                     selectedFillColor: Colors.transparent,
-                    disabledColor: Color(0xffEAEAEA),
-                    inactiveColor: Color(0xffEAEAEA),
-                    inactiveFillColor: Color(0xffEAEAEA),
+                    disabledColor: Colors.black,
+                    inactiveColor: Colors.black,
+                    inactiveFillColor: Colors.transparent,
                   ),
                   onChanged: (val) {
                     if (val.length > 0) {
@@ -394,7 +374,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         save();
                       },
                 _isLoading
-                    ? circularForButton(width)
+                    ? circularForButton(width * 0.05)
                     : Text(
                         'Verify OTP',
                         style: Theme.of(context).textTheme.headline2?.copyWith(
@@ -406,77 +386,98 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       ),
                 TargetPlatform.android,
                 Theme.of(context).primaryColor,
-                30,
+                10,
               ),
               SizedBox(height: width * 0.03),
-              Container(
-                  margin: EdgeInsets.only(bottom: width * 0.09),
-                  alignment: Alignment.bottomCenter,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (_start != 0)
-                        Container(
-                          margin: EdgeInsets.only(
-                              top: width * 0.02, right: width * 0.02),
-                          child: Text(
-                            _start == 0
-                                ? '0:00'
-                                : _start > 9
-                                    ? 'Resend code in: 0:'
-                                    : 'Resend code in: 0:0',
-                            style: TextStyle(
-                              fontSize: textScaleFactor * 13.5,
-                              color:
-                                  otpSentCount > 3 ? Colors.grey : Colors.black,
-                            ),
-                          ),
-                        ),
-                      if (_start == 0)
-                        Container(
-                          padding:
-                              EdgeInsets.symmetric(vertical: width * 0.024),
-                          child: InkWell(
-                            onTap: !isReadyToResend
-                                ? null
-                                : otpSentCount > 3
-                                    ? () {}
-                                    : () {
-                                        resendOTPToUser();
-                                      },
-                            child: RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: 'Didn\'t recieve the code? ',
-                                    style: TextStyle(
-                                      fontSize: textScaleFactor * 15,
-                                      color: otpSentCount >= 3
-                                          ? Colors.grey
-                                          : Colors.black87,
-                                      fontFamily: 'Poppins',
+              Row(
+                children: [
+                  Container(
+                      margin: EdgeInsets.only(bottom: width * 0.09),
+                      alignment: Alignment.bottomCenter,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          // if (_start != 0)
+                          //   Container(
+                          //     margin: EdgeInsets.only(
+                          //         top: width * 0.02, right: width * 0.02),
+                          //     child: Text(
+                          //       _start == 0
+                          //           ? '0:00'
+                          //           : _start > 9
+                          //               ? "Didn\'t get it? Resend code in: 0:"
+                          //               : "Didn\'t get it? Resend code in: 0:0",
+                          //       style: TextStyle(
+                          //         fontSize: textScaleFactor * 13.5,
+                          //         color: otpSentCount > 3
+                          //             ? Colors.grey
+                          //             : Colors.black,
+                          //       ),
+                          //     ),
+                          //   ),
+                          // if (_start == 0)
+                          Container(
+                            padding:
+                                EdgeInsets.symmetric(vertical: width * 0.024),
+                            child: InkWell(
+                              onTap: !isReadyToResend
+                                  ? null
+                                  : otpSentCount > 3
+                                      ? () {}
+                                      : () {
+                                          resendOTPToUser();
+                                        },
+                              child: RichText(
+                                textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: 'Didn\'t get it? ',
+                                      style: TextStyle(
+                                        fontSize: textScaleFactor * 15,
+                                        color: otpSentCount >= 3
+                                            ? Colors.grey
+                                            : Colors.black87,
+                                        fontFamily: 'Poppins',
+                                      ),
                                     ),
-                                  ),
-                                  TextSpan(
-                                    text: 'Resend',
-                                    style: TextStyle(
-                                      fontSize: textScaleFactor * 15,
-                                      color: !isReadyToResend
-                                          ? Colors.grey
-                                          : otpSentCount >= 3
+                                    TextSpan(
+                                      text: 'Resend',
+                                      style: TextStyle(
+                                        fontSize: textScaleFactor * 15,
+                                        color: !isReadyToResend
+                                            ? Colors.grey
+                                            : otpSentCount >= 3
+                                                ? Colors.grey
+                                                : Theme.of(context)
+                                                    .primaryColor,
+                                        fontFamily: 'Poppins',
+                                      ),
+                                    ),
+                                    if (_start != 0)
+                                      TextSpan(
+                                        text: _start == 0
+                                            ? '0:00'
+                                            : _start > 9
+                                                ? " in: 0:${_start}"
+                                                : " in: 0:0${_start}",
+                                        style: TextStyle(
+                                          fontSize: textScaleFactor * 15,
+                                          color: otpSentCount >= 3
                                               ? Colors.grey
-                                              : Theme.of(context).primaryColor,
-                                      fontFamily: 'Poppins',
-                                    ),
-                                  )
-                                ],
+                                              : Colors.black87,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  )),
+                        ],
+                      )),
+                ],
+              ),
               if (otpSentCount > 1)
                 Align(
                   alignment: Alignment.center,

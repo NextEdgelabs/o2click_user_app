@@ -52,36 +52,36 @@ class _BottomNavBarState extends State<BottomNavBar> {
         isLoading = false;
       });
     }
-    LocalNotificationService.initialize(
-        navigatorKey.currentContext!, handleNotificationClick);
-    FirebaseMessaging.onBackgroundMessage(
-        (RemoteMessage message) => handleNotificationClick(message));
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      if (message != null) {
-        message.data['notificationId'] = message.messageId;
-        handleNotificationClick(message.data);
-        print(message.notification?.title);
-        print(message.notification);
-      }
-    });
+    // LocalNotificationService.initialize(
+    //     navigatorKey.currentContext!, handleNotificationClick);
+    // FirebaseMessaging.onBackgroundMessage(
+    //     (RemoteMessage message) => handleNotificationClick(message));
+    // FirebaseMessaging.instance.getInitialMessage().then((message) {
+    //   if (message != null) {
+    //     message.data['notificationId'] = message.messageId;
+    //     handleNotificationClick(message.data);
+    //     print(message.notification?.title);
+    //     print(message.notification);
+    //   }
+    // });
 
-    FirebaseMessaging.onMessage.listen((message) {
-      if (message.notification != null) {
-        message.data['notificationId'] = message.messageId;
-        LocalNotificationService.display(message);
-        print(message.notification?.title);
-        print(message.notification);
-      }
-    });
+    // FirebaseMessaging.onMessage.listen((message) {
+    //   if (message.notification != null) {
+    //     message.data['notificationId'] = message.messageId;
+    //     LocalNotificationService.display(message);
+    //     print(message.notification?.title);
+    //     print(message.notification);
+    //   }
+    // });
 
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      if (message.notification != null) {
-        message.data['notificationId'] = message.messageId;
-        handleNotificationClick(message.data);
-        print(message.notification?.title);
-        print(message.notification);
-      }
-    });
+    // FirebaseMessaging.onMessageOpenedApp.listen((message) {
+    //   if (message.notification != null) {
+    //     message.data['notificationId'] = message.messageId;
+    //     handleNotificationClick(message.data);
+    //     print(message.notification?.title);
+    //     print(message.notification);
+    //   }
+    // });
     awaitStoreReady();
   }
 
@@ -194,7 +194,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
               currentIndex: _currentIndex,
               onTap: onTapped,
               selectedLabelStyle: TextStyle(
-                color: Color(0xff0152BA),
+                color: Theme.of(context).primaryColor,
                 fontWeight: FontWeight.w400,
                 fontSize: deviceWidth * 0.035,
               ),
@@ -203,17 +203,17 @@ class _BottomNavBarState extends State<BottomNavBar> {
               ),
               selectedFontSize: deviceWidth * 0.035,
               unselectedFontSize: deviceWidth * 0.035,
-              selectedItemColor: Color(0xff0152BA),
+              selectedItemColor: Theme.of(context).primaryColor,
               items: [
                 BottomNavigationBarItem(
                   icon: Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
                     child: SvgPicture.asset(
-                      'assets/svg_images/Home.svg',
+                      'assets/svgIcons/home_screen_icon.svg',
                       height: 18,
                       width: 18,
                       color: _currentIndex == 0
-                          ? Color(0xff0152BA)
+                          ? Theme.of(context).primaryColor
                           : Color(0xffAAAAAA),
                     ),
                   ),
@@ -223,25 +223,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   icon: Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
                     child: SvgPicture.asset(
-                      'assets/svg_images/notification.svg',
+                      'assets/svgIcons/more_screen_icon.svg',
                       height: 18,
                       width: 18,
                       color: _currentIndex == 1
-                          ? Color(0xff0152BA)
-                          : Color(0xffAAAAAA),
-                    ),
-                  ),
-                  label: 'Notifications',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
-                    child: SvgPicture.asset(
-                      'assets/svg_images/more.svg',
-                      height: 18,
-                      width: 18,
-                      color: _currentIndex == 2
-                          ? Color(0xff0152BA)
+                          ? Theme.of(context).primaryColor
                           : Color(0xffAAAAAA),
                     ),
                   ),

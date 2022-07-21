@@ -1,3 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
+
 import '../../homeModule/screens/homeScreen.dart';
 import '../../authModule/providers/authProvider.dart';
 import 'package:provider/provider.dart';
@@ -21,11 +27,9 @@ class PersonalInfoScreen extends StatefulWidget {
 
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   //Controllers
-  TextEditingController firstNameController = new TextEditingController();
-  TextEditingController lastNameController = new TextEditingController();
+  TextEditingController fullNameController = new TextEditingController();
   TextEditingController emailNameController = new TextEditingController();
   TextEditingController dobController = new TextEditingController();
-  TextEditingController genderController = new TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
   bool isLoading = false;
@@ -34,30 +38,67 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   DateTime? selectedDate;
   String? gender;
   String? selectedGender;
+  double textScaleFactor = 0.0;
+  double deviceWidth = 0.0;
+
+  showCupertinoTimePicker(double width, double height) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      elevation: 1.0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+      ),
+      builder: (builder) => Container(
+        height: height * 0.3,
+        child: Stack(
+          children: [
+            CupertinoDatePicker(
+              initialDateTime: selectedDate,
+              onDateTimeChanged: (DateTime date) {
+                selectedDate = date;
+                dobController.text =
+                    DateFormat('dd-MMM-yyyy').format(selectedDate!);
+              },
+              minimumYear: 1950,
+              maximumYear: 2250,
+              mode: CupertinoDatePickerMode.date,
+            ),
+            Positioned(
+              right: 0,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Icon(
+                  Icons.clear,
+                  color: Colors.black,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    ).then((value) {
+      setState(() {});
+    });
+  }
 
   formSubmit() async {
-    if (selectedGender == null) {
-      setState(() {
-        selectedGender = '';
-      });
-      return;
-    }
-    if (_formKey.currentState!.validate() && genderController.text != "") {
+    if (_formKey.currentState!.validate()) {
       setState(() {
         isLoading = true;
       });
-      String? fcmToken = await FirebaseMessaging.instance.getToken();
+      // String? fcmToken = await FirebaseMessaging.instance.getToken();
       try {
         Map<String, String> userDetails = {
-          'userRole': 'Driver',
-          "firstName": firstNameController.text,
-          "lastName": lastNameController.text,
-          "fcmToken": fcmToken!,
+          "fullName": fullNameController.text,
+          "fcmToken": '',
           'signInWith': 'Phone',
           "phone": widget.mobileNumber,
+          "role": "Customer",
           "email": emailNameController.text,
           "dob": dobController.text,
-          "gender": selectedGender!,
         };
 
         final response = await Provider.of<AuthProvider>(context, listen: false)
@@ -82,484 +123,315 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
         isLoading = false;
       });
 
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomeScreen(),
-        ),
-      );
+      pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
     }
+  }
+
+  customTextField(
+      {required TextEditingController controller,
+      required String hintText,
+      TextInputType? textInputType,
+      TextCapitalization? textCapitalization,
+      required String? Function(String?)? validator}) {
+    return TextFormField(
+      // inputFormatters: [
+      //   FilteringTextInputFormatter.digitsOnly
+      // ],
+      style: TextStyle(
+          fontSize: textScaleFactor * 16,
+          letterSpacing: .30,
+          fontWeight: FontWeight.w600),
+      decoration: InputDecoration(
+        hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
+            fontSize: textScaleFactor * headline16,
+            color: Colors.black.withOpacity(0.4),
+            fontWeight: FontWeight.w500),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: deviceWidth * 0.034,
+          vertical: deviceWidth * 0.04,
+        ),
+        hintText: hintText,
+        counterText: "",
+        fillColor: Theme.of(context).primaryColor.withOpacity(0.1),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        filled: true,
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+      ),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      cursorColor: Colors.black,
+      textCapitalization: textCapitalization != null
+          ? textCapitalization
+          : TextCapitalization.none,
+      controller: controller,
+      keyboardType: textInputType != null ? textInputType : TextInputType.text,
+      maxLines: null,
+      onChanged: (value) {},
+      validator: validator,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final deviceHeight = MediaQuery.of(context).size.height;
-    final deviceWidth = MediaQuery.of(context).size.width;
-    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    deviceWidth = MediaQuery.of(context).size.width;
+    textScaleFactor = MediaQuery.of(context).textScaleFactor;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Container(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: deviceWidth * 0.05),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    width: deviceWidth * 0.8,
-                    child: Text(
-                      'Please enter the details below to continue',
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                            fontSize: textScaleFactor * 17,
-                          ),
-                    ),
-                  ),
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.02),
-                    constraints: BoxConstraints(maxWidth: deviceWidth * 0.7),
-                    child: Text(
-                      'First Name',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline5!
-                          .copyWith(fontSize: textScaleFactor * headline12),
-                    ),
-                  ),
-                  Container(
-                    child: TextFormField(
-                      // inputFormatters: [
-                      //   FilteringTextInputFormatter.digitsOnly
-                      // ],
-                      style: TextStyle(
-                          fontSize: textScaleFactor * 16,
-                          letterSpacing: .30,
-                          fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        hintStyle: Theme.of(context)
-                            .textTheme
-                            .headline5!
-                            .copyWith(fontSize: textScaleFactor * headline16),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: deviceWidth * 0.034,
-                          vertical: deviceWidth * 0.04,
-                        ),
-                        hintText: "First Name",
-                        counterText: "",
-                        fillColor: Colors.grey.shade300,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        filled: true,
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                      ),
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      cursorColor: Colors.black,
-                      textCapitalization: TextCapitalization.words,
-                      controller: firstNameController,
-                      keyboardType: TextInputType.text,
-                      maxLines: null,
-                      onChanged: (value) {},
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please Enter Your Name';
-                        }
-                      },
-                    ),
-                  ),
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.02),
-                    constraints: BoxConstraints(maxWidth: deviceWidth * 0.7),
-                    child: Text(
-                      'Last Name',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline5!
-                          .copyWith(fontSize: textScaleFactor * headline12),
-                    ),
-                  ),
-                  Container(
-                    child: TextFormField(
-                      // inputFormatters: [
-                      //   FilteringTextInputFormatter.digitsOnly
-                      // ],
-                      style: TextStyle(
-                          fontSize: textScaleFactor * 16,
-                          letterSpacing: .30,
-                          fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        hintStyle: Theme.of(context)
-                            .textTheme
-                            .headline5!
-                            .copyWith(fontSize: textScaleFactor * headline16),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: deviceWidth * 0.034,
-                          vertical: deviceWidth * 0.04,
-                        ),
-                        hintText: "Last Name",
-                        counterText: "",
-                        fillColor: Colors.grey.shade300,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        filled: true,
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                      ),
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      cursorColor: Colors.black,
-                      textCapitalization: TextCapitalization.words,
-                      controller: lastNameController,
-                      keyboardType: TextInputType.text,
-                      maxLines: null,
-                      onChanged: (value) {
-                        // widget.setExitValue();
-                      },
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter your last name';
-                        }
-                      },
-                    ),
-                  ),
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.02),
-                    constraints: BoxConstraints(maxWidth: deviceWidth * 0.7),
-                    child: Text(
-                      'E-mail',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline5!
-                          .copyWith(fontSize: textScaleFactor * headline12),
-                    ),
-                  ),
-                  Container(
-                    child: TextFormField(
-                      // inputFormatters: [
-                      //   FilteringTextInputFormatter.digitsOnly
-                      // ],
-                      style: TextStyle(
-                          fontSize: textScaleFactor * 16,
-                          letterSpacing: .30,
-                          fontWeight: FontWeight.w600),
-                      decoration: InputDecoration(
-                        hintStyle: Theme.of(context)
-                            .textTheme
-                            .headline5!
-                            .copyWith(fontSize: textScaleFactor * headline16),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: deviceWidth * 0.034,
-                          vertical: deviceWidth * 0.04,
-                        ),
-                        hintText: "E-mail",
-                        counterText: "",
-                        fillColor: Colors.grey.shade300,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        filled: true,
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                      ),
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      cursorColor: Colors.black,
-                      controller: emailNameController,
-                      keyboardType: TextInputType.emailAddress,
-                      maxLines: null,
-                      onChanged: (value) {
-                        // widget.setExitValue();
-                      },
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter your email address';
-                        } else if (!EmailValidator.validate(value)) {
-                          return 'Please provide a valid email address';
-                        }
-                      },
-                    ),
-                  ),
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.02),
-                    constraints: BoxConstraints(maxWidth: deviceWidth * 0.7),
-                    child: Text(
-                      'DOB',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline5!
-                          .copyWith(fontSize: textScaleFactor * headline12),
-                    ),
-                  ),
-                  Container(
-                    child: InkWell(
-                      splashColor: Colors.white,
-                      onTap: () {
-                        showDatePicker(
-                          context: context,
-                          firstDate: DateTime(1900),
-                          initialDate: DateTime.now(),
-                          lastDate: DateTime.now(),
-                          initialEntryMode: DatePickerEntryMode.calendarOnly,
-                        ).then((date) {
-                          if (date != null) {
-                            setState(() {
-                              selectedDate = date;
-                              dobController.text = DateFormat('dd-MMM-yyyy')
-                                  .format(selectedDate!);
-                            });
-                          }
-                        });
-                      },
-                      child: IgnorePointer(
-                        child: TextFormField(
-                            // inputFormatters: [
-                            //   FilteringTextInputFormatter.digitsOnly
-                            // ],
-
-                            style: TextStyle(
-                                fontSize: textScaleFactor * 16,
-                                letterSpacing: .30,
-                                fontWeight: FontWeight.w600),
-                            decoration: InputDecoration(
-                              hintStyle: Theme.of(context)
-                                  .textTheme
-                                  .headline5!
-                                  .copyWith(
-                                      fontSize: textScaleFactor * headline16),
-                              contentPadding: EdgeInsets.symmetric(
-                                  vertical: deviceWidth * 0.04,
-                                  horizontal: deviceWidth * 0.034),
-                              hintText: "DOB",
-                              fillColor: Colors.grey.shade300,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade300),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade300),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade300),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade300),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              filled: true,
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade300),
-                              ),
-                              suffixIcon: Icon(
-                                Icons.calendar_today,
-                                size: 18,
-                                color: selectedDate != null
-                                    ? Colors.black
-                                    : Colors.black45,
-                              ),
-                            ),
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            cursorColor: Colors.black,
-                            textCapitalization: TextCapitalization.words,
-                            controller: dobController,
-                            keyboardType: TextInputType.text,
-                            onChanged: (value) {
-                              // widget.setExitValue();
-                            },
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter your DOB';
-                              }
-                            }),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: deviceWidth * 0.08),
-                  Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.02),
-                    constraints: BoxConstraints(maxWidth: deviceWidth * 0.7),
-                    child: Text(
-                      'Gender',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headline5!
-                          .copyWith(fontSize: textScaleFactor * headline12),
-                    ),
-                  ),
-                  Container(
-                    height: deviceWidth * 0.13,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: deviceWidth * 0.03,
-                      vertical: deviceHeight * 0.005,
-                    ),
-                    // margin: EdgeInsets.only(
-                    //   bottom: deviceHeight * 0.02,
-                    // ),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      border: Border.all(width: 1, color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton(
-                        // isDense: true,
-                        value: gender,
-                        isExpanded: true,
-                        iconSize: 25,
-                        iconEnabledColor: Colors.black,
-                        icon: Icon(
-                          Icons.keyboard_arrow_down,
-                          color: genderController.text.isNotEmpty
-                              ? Colors.black
-                              : Colors.black45,
-                        ),
-                        hint: Text(
-                          'Select your gender',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headline5!
-                              .copyWith(fontSize: textScaleFactor * 14),
-                        ),
-                        // borderRadius: BorderRadius.circular(10),
-                        items: gendersList.map(
-                          (item) {
-                            return DropdownMenuItem(
-                              value: item,
-                              child: Text(
-                                item,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                      color: Colors.black,
-                                      fontSize: textScaleFactor * 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                            );
-                          },
-                        ).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            selectedGender = value.toString();
-                            gender = value.toString();
-                            genderController.text = gender!;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                  if (selectedGender == '')
-                    Container(
-                      margin: EdgeInsets.symmetric(
-                          horizontal: deviceWidth * 0.04,
-                          vertical: deviceWidth * 0.02),
-                      child: Text(
-                        "Please choose your gender",
-                        style: TextStyle(
-                            color: Colors.red, fontSize: textScaleFactor * 12),
-                      ),
-                    ),
-                  SizedBox(height: deviceWidth * 0.1),
-                  buildRaisedButton(
-                    deviceWidth,
-                    deviceWidth * 0.12,
-                    isLoading ? () {} : formSubmit,
-                    isLoading
-                        ? circularForButton(deviceWidth)
-                        : Text(
-                            'Continue',
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: deviceWidth * 0.05),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: deviceWidth * 0.2),
+                        Container(
+                          width: deviceWidth * 0.8,
+                          child: Text(
+                            'Create Profile',
                             style:
-                                Theme.of(context).textTheme.headline2?.copyWith(
-                                      fontSize: textScaleFactor * 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: .50,
-                                      color: Colors.white,
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: textScaleFactor * headline26,
                                     ),
                           ),
-                    TargetPlatform.android,
-                    Theme.of(context).primaryColor,
-                    30,
+                        ),
+                        SizedBox(height: deviceWidth * 0.12),
+                        Container(
+                          margin: EdgeInsets.only(bottom: deviceWidth * 0.025),
+                          constraints:
+                              BoxConstraints(maxWidth: deviceWidth * 0.7),
+                          child: Text(
+                            'Full Name',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headline5!
+                                .copyWith(
+                                    fontSize: textScaleFactor * headline14,
+                                    color: Colors.grey.withOpacity(0.9),
+                                    fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        Container(
+                            child: customTextField(
+                                controller: fullNameController,
+                                textCapitalization: TextCapitalization.words,
+                                hintText: 'Full Name',
+                                validator: (value) {
+                                  if (value!.isEmpty) {
+                                    return 'Please enter your name';
+                                  }
+                                })),
+                        SizedBox(height: deviceWidth * 0.09),
+                        Container(
+                          margin: EdgeInsets.only(bottom: deviceWidth * 0.025),
+                          constraints:
+                              BoxConstraints(maxWidth: deviceWidth * 0.7),
+                          child: Text(
+                            'E-mail',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headline5!
+                                .copyWith(
+                                    fontSize: textScaleFactor * headline14,
+                                    color: Colors.grey.withOpacity(0.9),
+                                    fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        Container(
+                            child: customTextField(
+                                controller: emailNameController,
+                                textInputType: TextInputType.emailAddress,
+                                hintText: 'E-mail',
+                                validator: (value) {
+                                  if (value!.isEmpty) {
+                                    return 'Please enter your email address';
+                                  } else if (!EmailValidator.validate(value)) {
+                                    return 'Please provide a valid email address';
+                                  }
+                                })),
+                        SizedBox(height: deviceWidth * 0.09),
+                        Container(
+                          margin: EdgeInsets.only(bottom: deviceWidth * 0.025),
+                          constraints:
+                              BoxConstraints(maxWidth: deviceWidth * 0.7),
+                          child: Text(
+                            'DOB',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headline5!
+                                .copyWith(
+                                    fontSize: textScaleFactor * headline14,
+                                    color: Colors.grey.withOpacity(0.9),
+                                    fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        Container(
+                          child: InkWell(
+                            splashColor: Colors.white,
+                            onTap: () {
+                              Platform.isIOS
+                                  ? showCupertinoTimePicker(
+                                      deviceWidth, deviceHeight)
+                                  : showDatePicker(
+                                      context: context,
+                                      firstDate: DateTime(1900),
+                                      initialDate: DateTime.now(),
+                                      lastDate: DateTime.now(),
+                                      initialEntryMode:
+                                          DatePickerEntryMode.calendarOnly,
+                                    ).then((date) {
+                                      if (date != null) {
+                                        setState(() {
+                                          selectedDate = date;
+                                          dobController.text =
+                                              DateFormat('dd-MMM-yyyy')
+                                                  .format(selectedDate!);
+                                        });
+                                      }
+                                    });
+                            },
+                            child: IgnorePointer(
+                              child: TextFormField(
+                                  // inputFormatters: [
+                                  //   FilteringTextInputFormatter.digitsOnly
+                                  // ],
+
+                                  style: TextStyle(
+                                      fontSize: textScaleFactor * 16,
+                                      letterSpacing: .30,
+                                      fontWeight: FontWeight.w600),
+                                  decoration: InputDecoration(
+                                    hintStyle: Theme.of(context)
+                                        .textTheme
+                                        .headline5!
+                                        .copyWith(
+                                            fontSize:
+                                                textScaleFactor * headline16,
+                                            color:
+                                                Colors.black.withOpacity(0.4),
+                                            fontWeight: FontWeight.w500),
+                                    contentPadding: EdgeInsets.symmetric(
+                                        vertical: deviceWidth * 0.04,
+                                        horizontal: deviceWidth * 0.034),
+                                    hintText: "DOB",
+                                    fillColor: Theme.of(context)
+                                        .primaryColor
+                                        .withOpacity(0.1),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide(
+                                          color:
+                                              Theme.of(context).primaryColor),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide(
+                                          color:
+                                              Theme.of(context).primaryColor),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderSide: BorderSide(
+                                          color:
+                                              Theme.of(context).primaryColor),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    errorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide(
+                                          color:
+                                              Theme.of(context).primaryColor),
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    filled: true,
+                                    focusedErrorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(30),
+                                      borderSide: BorderSide(
+                                          color: Colors.grey.shade300),
+                                    ),
+                                    suffixIcon: Icon(
+                                      Icons.calendar_today,
+                                      size: 18,
+                                      color: selectedDate != null
+                                          ? Colors.black
+                                          : Colors.black45,
+                                    ),
+                                  ),
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
+                                  cursorColor: Colors.black,
+                                  textCapitalization: TextCapitalization.words,
+                                  controller: dobController,
+                                  keyboardType: TextInputType.text,
+                                  onChanged: (value) {
+                                    // widget.setExitValue();
+                                  },
+                                  validator: (value) {
+                                    if (value!.isEmpty) {
+                                      return 'Please enter your DOB';
+                                    }
+                                  }),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: deviceWidth * 0.08)
-                ],
+                ),
               ),
             ),
-          ),
+            SizedBox(height: deviceWidth * 0.03),
+            buildRaisedButton(
+              deviceWidth * 0.9,
+              deviceWidth * 0.12,
+              isLoading ? () {} : formSubmit,
+              isLoading
+                  ? circularForButton(deviceWidth * 0.05)
+                  : Text(
+                      'Save & Next',
+                      style: Theme.of(context).textTheme.headline2?.copyWith(
+                            fontSize: textScaleFactor * 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: .50,
+                            color: Colors.white,
+                          ),
+                    ),
+              TargetPlatform.android,
+              Theme.of(context).primaryColor,
+              10,
+            ),
+            SizedBox(height: deviceWidth * 0.03)
+          ],
         ),
       ),
     );

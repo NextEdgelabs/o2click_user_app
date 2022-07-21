@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -11,15 +14,8 @@ import '../../commonWidgets/policy_text.dart';
 import '../../commonWidgets/raised_button.dart';
 
 class LoginScreen extends StatefulWidget {
-  final String? referralCode;
-  final bool pop;
-  final String? referredByUserId;
-  const LoginScreen({
-    Key? key,
-    this.referralCode,
-    this.referredByUserId,
-    this.pop = false,
-  }) : super(key: key);
+  final LoginScreenArguments args;
+  const LoginScreen({Key? key, required this.args}) : super(key: key);
 
   @override
   _LoginScreenState createState() => _LoginScreenState();
@@ -70,16 +66,12 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!data["success"]) {
         // callToastMessage('Something went wrong');
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => VerifyOtpScreen(
+        push(context, NamedRoute.verifyOtpScreen,
+            arguments: VerifyOtpScreenArguments(
               mobileNo: mobileNo.text,
-              referralCode: widget.referralCode,
-              referredByUserId: widget.referredByUserId,
-            ),
-          ),
-        ).then((value) {});
+              referralCode: widget.args.referralCode,
+              referredByUserId: widget.args.referredByUserId,
+            )).then((value) {});
       }
       setState(() {
         isLoading = false;
@@ -115,46 +107,46 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(height: width * 0.05),
-                if (widget.pop)
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: Row(
-                      children: [
-                        Icon(Icons.arrow_back),
-                        SizedBox(width: width * 0.02),
-                        Text(
-                          'Back',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Color(0xff363853),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
+                if (widget.args.pop) BackButton(),
+                // GestureDetector(
+                //   onTap: () {
+                //     Navigator.of(context).pop();
+                //   },
+                //   child: Row(
+                //     children: [
+                //       Icon(Icons.arrow_back),
+                //       SizedBox(width: width * 0.02),
+                //       Text(
+                //         'Back',
+                //         style: TextStyle(
+                //           fontSize: 16,
+                //           color: Color(0xff363853),
+                //         ),
+                //       )
+                //     ],
+                //   ),
+                // ),
                 Padding(
                   padding: EdgeInsets.only(
                     top: height * 0.12,
-                    bottom: height * 0.03,
+                    bottom: height * 0.08,
                   ),
                   child: SvgPicture.asset(
-                    'assets/svgIcons/Phone.svg',
-                    // height: width * 0.1,
+                    'assets/images/phone_number_screen_image.svg',
+                    height: width * 0.2,
                   ),
                 ),
                 Text(
-                  "Phone Number",
+                  "Mobile Number",
                   style: TextStyle(
-                    fontSize: textScaleFactor * 24,
+                    fontSize: textScaleFactor * 20,
                     fontWeight: FontWeight.bold,
                     letterSpacing: .56,
                   ),
                 ),
                 SizedBox(height: width * 0.014),
                 Text(
-                  "Please enter your phone number to proceed",
+                  "Enter your phone number to proceed",
                   style: TextStyle(
                     color: Color(0XFF77838F),
                     fontSize: textScaleFactor * 12,
@@ -165,84 +157,80 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   height: width * 0.15,
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: width * 0.01,
-                    vertical: width * 0.005,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Color(0XFFEAEAEA),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(width * 0.02),
-                        margin: EdgeInsets.only(left: width * 0.015),
-                        child: Text(
-                          "+91",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                            fontSize: textScaleFactor * 16,
-                          ),
-                        ),
+                Column(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.01,
+                        vertical: width * 0.005,
                       ),
-                      Container(
-                        width: width * 0.7,
-                        child: TextFormField(
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                            // letterSpacing: .9,
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(width * 0.02),
+                            margin: EdgeInsets.only(left: width * 0.015),
+                            child: SvgPicture.asset(
+                                'assets/svgIcons/phone_icon.svg'),
                           ),
-                          decoration: InputDecoration(
-                              hintStyle: TextStyle(
-                                color: Color(0xff77838F),
-                                fontSize: textScaleFactor * 13,
+                          Container(
+                            width: width * 0.7,
+                            child: TextFormField(
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly
+                              ],
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w600,
+                                // letterSpacing: .9,
                               ),
-                              hintText: "Enter your phone number",
-                              counterStyle: TextStyle(
-                                height: double.minPositive,
-                              ),
-                              counterText: "",
-                              border: InputBorder.none),
-                          controller: mobileNo,
-                          focusNode: mobileFocus,
-                          keyboardType: TextInputType.phone,
-                          maxLength: 10,
-                          onChanged: (value) {
-                            if (value.length == 10) {
-                              mobileFocus.unfocus();
-                              setState(() {
-                                valid = true;
-                              });
-                            }
-                          },
-                          validator: (value) {
-                            if (value!.isEmpty) {
-                              return 'Please enter a phone number';
-                            } else if (value.length < 10) {
-                              return 'Please enter a valid phone number';
-                            }
-                          },
-                        ),
+                              cursorColor: Theme.of(context).primaryColor,
+                              decoration: InputDecoration(
+                                  hintStyle: TextStyle(
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontSize: textScaleFactor * 15,
+                                      fontWeight: FontWeight.w400),
+                                  hintText: "Enter your mobile number",
+                                  counterStyle: TextStyle(
+                                    height: double.minPositive,
+                                  ),
+                                  counterText: "",
+                                  border: InputBorder.none),
+                              controller: mobileNo,
+                              focusNode: mobileFocus,
+                              keyboardType: TextInputType.phone,
+                              maxLength: 10,
+                              onChanged: (value) {
+                                if (value.length == 10) {
+                                  mobileFocus.unfocus();
+                                  setState(() {
+                                    valid = true;
+                                  });
+                                }
+                              },
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter a phone number';
+                                } else if (value.length < 10) {
+                                  return 'Please enter a valid phone number';
+                                }
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Divider(height: 1, thickness: 1.5, color: Colors.grey)
+                  ],
                 ),
                 valid
                     ? SizedBox.shrink()
                     : Container(
-                        alignment: Alignment.center,
+                        alignment: Alignment.centerLeft,
                         margin: EdgeInsets.symmetric(vertical: width * 0.015),
                         child: Text(
                           mobileNo.text.length == 0
-                              ? 'Please enter your phone number'
-                              : 'Please enter valid phone number',
+                              ? 'Please enter your mobile number'
+                              : 'Please enter valid mobile number',
                           style: TextStyle(
                             color: Colors.red[700],
                             fontSize: textScaleFactor * 11.5,
@@ -261,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           getOTP();
                         },
                   isLoading
-                      ? circularForButton(width)
+                      ? circularForButton(width * 0.05)
                       : Text(
                           'Get OTP',
                           style:
@@ -274,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                   TargetPlatform.android,
                   Theme.of(context).primaryColor,
-                  30,
+                  10,
                 ),
                 Spacer(),
                 Align(

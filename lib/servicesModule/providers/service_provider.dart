@@ -1,0 +1,82 @@
+import 'package:flutter/cupertino.dart';
+import 'package:o2click/servicesModule/models/service_model.dart';
+import 'package:o2click/servicesModule/models/service_request_model.dart';
+
+import '../../api.dart';
+import '../../http_helper.dart';
+
+class ServiceProvider with ChangeNotifier {
+  List<Service> _services = [];
+  List<Service> get services => [..._services];
+  List<ServiceRequest> _serviceRequests = [];
+  List<ServiceRequest> get serviceRequests => [..._serviceRequests];
+
+  fetchAllServices(
+      {required Map serviceBody, required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['fetchAllServices']}';
+      final body = serviceBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      _services.clear();
+      if (response['success']) {
+        response['result'].forEach((service) {
+          final newService = Service.jsonToService(service);
+          _services.add(newService);
+        });
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to fetch services'};
+    }
+  }
+
+  createServiceRequest(
+      {required Map<String, String> serviceBody,
+      required Map<String, String> files,
+      required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['createServiceRequest']}';
+      final body = serviceBody;
+      final response = await RemoteServices.formDataRequest(
+          method: 'POST',
+          url: url,
+          body: body,
+          files: files,
+          accessToken: accessToken);
+      if (response['success']) {
+        final newServiceRequest =
+            ServiceRequest.jsonToServiceRequest(response['result']);
+        _serviceRequests.insert(0, newServiceRequest);
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to send service request'};
+    }
+  }
+
+  fetchServiceRequestsByUserId(
+      {required Map serviceBody, required String accessToken}) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['fetchServiceRequestsByUserId']}';
+      final body = serviceBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      _serviceRequests.clear();
+      if (response['success']) {
+        response['result'].forEach((request) {
+          final newServiceRequest =
+              ServiceRequest.jsonToServiceRequest(request);
+          _serviceRequests.add(newServiceRequest);
+        });
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to fetch service requests'};
+    }
+  }
+}

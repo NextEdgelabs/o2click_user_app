@@ -1,5 +1,20 @@
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/homeModule/models/promotional_banner_model.dart';
+import 'package:o2click/homeModule/providers/homeProvider.dart';
+import 'package:o2click/homeModule/widgets/service_request_tile.dart';
+import 'package:o2click/navigation/routes.dart';
+import 'package:o2click/servicesModule/models/service_request_model.dart';
+import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:provider/provider.dart';
 
+import '../../authModule/providers/authProvider.dart';
+import '../../commonFunctions.dart';
+import '../../commonWidgets/custom_banner.dart';
+import '../../fontSizes.dart';
+import '../../navigation/navigators.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -9,32 +24,216 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  double deviceWidth = 0.0;
-  double deviceHeight = 0.0;
-  double textScaleFactor = 0.0;
+  double dW = 0.0;
+  double dH = 0.0;
+  double tS = 0.0;
+  int myIndex = 0;
+  final _carouselController = CarouselController();
+  bool isFetching = false;
+  List<PromotionalBanner> banners = [];
+  List<ServiceRequest> serviceRequests = [];
+
+  fetchServiceRequestsByUserId() async {
+    setState(() {
+      isFetching = true;
+    });
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    final serviceBody = {};
+    final response = await Provider.of<ServiceProvider>(context, listen: false)
+        .fetchServiceRequestsByUserId(
+            serviceBody: serviceBody, accessToken: user.accessToken);
+    if (response['success']) {
+    } else {
+      showSnackbar(response['message'], Colors.red);
+    }
+    setState(() {
+      isFetching = false;
+    });
+  }
+
+  showBanners() {
+    return Column(children: [
+      Container(
+        margin: EdgeInsets.only(
+          top: dW * 0.04,
+          bottom: dW * 0.005,
+        ),
+        height: dW * 0.4,
+        child: Stack(
+          children: [
+            Container(
+              width: double.infinity,
+              child: CarouselSlider(
+                carouselController: _carouselController,
+                options: CarouselOptions(
+                    aspectRatio: 1,
+                    autoPlay: true,
+                    viewportFraction: 0.94,
+                    autoPlayCurve: Curves.fastOutSlowIn,
+                    enableInfiniteScroll: true,
+                    enlargeCenterPage: true,
+                    autoPlayAnimationDuration: Duration(milliseconds: 900),
+                    autoPlayInterval: Duration(seconds: 6),
+                    onPageChanged: (index, _) {
+                      setState(() {
+                        myIndex = index;
+                      });
+                    }),
+                items: [...banners.map((banner) => Banners(banner: banner))],
+
+                // images.map((data) => Banners()),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: banners.map((banner) {
+          int index = banners.indexWhere((b) => b.id == banner.id);
+          return Container(
+            width: index == myIndex ? 15 : 7.0,
+            height: 7.0,
+            margin: EdgeInsets.only(
+              top: 10.0,
+              left: 2,
+              right: 2,
+              bottom: 0.15,
+            ),
+            decoration: index == myIndex
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    color: Theme.of(context).primaryColor,
+                  )
+                : BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Theme.of(context).primaryColor.withOpacity(0.3)),
+          );
+        }).toList(),
+      )
+    ]);
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    fetchServiceRequestsByUserId();
+  }
 
   @override
   Widget build(BuildContext context) {
-    deviceHeight = MediaQuery.of(context).size.height;
-    deviceWidth = MediaQuery.of(context).size.width;
-    textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    dH = MediaQuery.of(context).size.height;
+    dW = MediaQuery.of(context).size.width;
+    tS = MediaQuery.of(context).textScaleFactor;
+    banners = Provider.of<HomeProvider>(context).banners;
+    serviceRequests = Provider.of<ServiceProvider>(context).serviceRequests;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Container(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: deviceWidth * 0.05),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: deviceWidth * 0.05),
-              ],
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: dW * 0.04, vertical: dW * 0.02),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CircleAvatar(
+                    radius: dW * 0.05,
+                    backgroundColor: Colors.grey,
+                  ),
+                  Container(
+                    padding: EdgeInsets.all(3),
+                    color: Colors.transparent,
+                    child: SvgPicture.asset(
+                        'assets/svgIcons/notification_icon.svg'),
+                  )
+                ],
+              ),
             ),
-          ),
+            Expanded(
+              child: Container(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: dW * 0.05),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      showBanners(),
+                      GestureDetector(
+                        onTap: () => push(context, NamedRoute.servicesScreen),
+                        child: Container(
+                          width: dW,
+                          height: dW * 0.14,
+                          margin: EdgeInsets.only(
+                              top: dW * 0.05, bottom: dW * 0.08),
+                          padding: EdgeInsets.symmetric(
+                              vertical: dW * 0.03, horizontal: dW * 0.05),
+                          decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor,
+                              borderRadius: BorderRadius.circular(10)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Book Services',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: tS * headline16,
+                                      )),
+                              SvgPicture.asset(
+                                'assets/svgIcons/forward_arrow_long.svg',
+                                color: Colors.white,
+                                height: dW * 0.04,
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                      Text("Your Service Status",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: tS * headline18,
+                                  )),
+                      if (serviceRequests.isEmpty || isFetching)
+                        Padding(
+                          padding: EdgeInsets.only(top: dW * 0.3),
+                          child: Center(
+                              child: isFetching
+                                  ? CircularLoader(
+                                      android: dW * 0.07, iOS: dW * 0.03)
+                                  : Text(
+                                      'You haven\'t purchased any service yet',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2!
+                                          .copyWith(
+                                            color: Colors.grey.withOpacity(0.7),
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: tS * headline14,
+                                          ))),
+                        ),
+                      if (serviceRequests.isNotEmpty && !isFetching) ...[
+                        ...serviceRequests
+                            .map((serviceRequest) => ServiceRequestTile(
+                                serviceRequest: serviceRequest))
+                            .toList(),
+                        SizedBox(height: dW * 0.06)
+                      ]
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
-

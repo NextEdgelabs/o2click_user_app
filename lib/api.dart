@@ -1,4 +1,5 @@
-var webApi = {'domain': 'http://3.109.6.67:8010'}; //PROD 2
+// var webApi = {'domain': 'http://3.109.6.67:8010'}; //PROD 2
+var webApi = {'domain': 'http://192.168.0.105:7200'}; // DEV Anuj
 
 var endPoint = {
   //Authentication
@@ -6,13 +7,18 @@ var endPoint = {
   'isUserExists': '/api/user/isUserExists',
   'register': '/api/user/register',
   'updateUser': '/api/user/updateUser',
-  'sendOTP': '/api/auth/sendOTP',
-  'verifyOTP': '/api/auth/verifyOTP',
-  'resendOTP': '/api/auth/resendOTP',
+  'sendOTPtoUser': '/api/auth/sendOTPtoUser',
+  'verifyOTPofUser': '/api/auth/verifyOTPofUser',
+  'resendOTPtoUser': '/api/auth/resendOTPtoUser',
   'updateProfile': '/api/user/updateProfile',
   'deleteFCMToken': '/api/user/deleteFCMToken',
 
   //AppConfigs
   'fetchAppConfigByCommonType': '/api/appConfig/fetchAppConfigByCommonType',
   'fetchAppConfig': '/api/appConfig/fetchAppConfig',
+
+  // Service Module
+  'fetchAllServices': '/api/service/fetchAllServices',
+  'createServiceRequest': '/api/service/createServiceRequest',
+  'fetchServiceRequestsByUserId': '/api/service/fetchServiceRequestsByUserId',
 };

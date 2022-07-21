@@ -1,0 +1,615 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:email_validator/email_validator.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
+import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:open_file/open_file.dart';
+import 'package:provider/provider.dart';
+
+import '../../authModule/providers/authProvider.dart';
+import '../../commonFunctions.dart';
+import '../../commonWidgets/raised_button.dart';
+import '../../fontSizes.dart';
+import '../../navigation/navigators.dart';
+import '../../navigation/routes.dart';
+import '../models/service_model.dart';
+import '../providers/service_provider.dart';
+
+class CreateServiceRequestScreen extends StatefulWidget {
+  CreateServiceRequestScreen({required this.args});
+  final CreateServiceRequestScreenArguments args;
+  @override
+  State<CreateServiceRequestScreen> createState() =>
+      _CreateServiceRequestScreenState();
+}
+
+class _CreateServiceRequestScreenState
+    extends State<CreateServiceRequestScreen> {
+  double dH = 0.0;
+  double dW = 0.0;
+  double tS = 0.0;
+  DateTime? selectedDate;
+  List<Map> selectedDocuments = [];
+  List selectedAudioNotes = [];
+  bool isSendingRequest = false;
+  bool expandDocs = false;
+  bool expandAudioNotes = false;
+  final _formKey = GlobalKey<FormState>();
+  TextEditingController queryController = new TextEditingController();
+  TextEditingController instructionsController = new TextEditingController();
+  TextEditingController dueDateController = new TextEditingController();
+
+  showCupertinoTimePicker(double width, double height) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      elevation: 1.0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+      ),
+      builder: (builder) => Container(
+        height: height * 0.3,
+        child: Stack(
+          children: [
+            CupertinoDatePicker(
+              initialDateTime: selectedDate,
+              onDateTimeChanged: (DateTime date) {
+                selectedDate = date;
+                dueDateController.text =
+                    DateFormat('dd-MMM-yyyy').format(selectedDate!);
+              },
+              minimumYear: 1950,
+              maximumYear: 2250,
+              mode: CupertinoDatePickerMode.date,
+            ),
+            Positioned(
+              right: 0,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Icon(
+                  Icons.clear,
+                  color: Colors.black,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    ).then((value) {
+      setState(() {});
+    });
+  }
+
+  customAddDocumentButton(
+      {required String type,
+      required String svgIcon,
+      required String text,
+      required String viewText,
+      required List selectedFiles}) {
+    return GestureDetector(
+      onTap: () {
+        if (type == 'document') {
+          if (selectedFiles.isEmpty) {
+            pickDocument();
+          } else {
+            setState(() {
+              expandDocs = !expandDocs;
+            });
+          }
+        }
+      },
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 900),
+        curve: Curves.easeInBack,
+        width: dW,
+        padding:
+            EdgeInsets.symmetric(horizontal: dW * 0.04, vertical: dW * 0.03),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(width: 1, color: Colors.grey.withOpacity(0.12)),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                  offset: Offset(0, 6),
+                  color: Colors.grey.withOpacity(0.25),
+                  spreadRadius: 2,
+                  blurRadius: 5)
+            ]),
+        child: Column(
+          children: [
+            Row(children: [
+              SvgPicture.asset(svgIcon,
+                  color: Theme.of(context).primaryColor, height: dW * 0.06),
+              Text(
+                  "  ${selectedFiles.isNotEmpty ? '$viewText x ${selectedFiles.length}' : text}",
+                  style: Theme.of(context).textTheme.headline2!.copyWith(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                        fontSize: tS * 14,
+                      )),
+              Spacer(),
+              selectedFiles.isNotEmpty
+                  ? expandDocs
+                      ? Transform.scale(
+                          scaleY: -1,
+                          child: SvgPicture.asset(
+                              'assets/svgIcons/arrow_downward.svg',
+                              color: Colors.black,
+                              height: dW * 0.05))
+                      : SvgPicture.asset('assets/svgIcons/arrow_downward.svg',
+                          color: Colors.black, height: dW * 0.05)
+                  : Icon(Icons.add,
+                      color: Theme.of(context).primaryColor, size: dW * 0.07)
+            ]),
+            if (type == 'document' && expandDocs && selectedFiles.isNotEmpty)
+              Column(
+                children: [
+                  SizedBox(height: 10),
+                  ListTile(
+                    visualDensity: VisualDensity(horizontal: 0, vertical: -2),
+                    dense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                        vertical: 2, horizontal: dW * 0.02),
+                    title: Text('View Documents',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * 14,
+                            )),
+                    trailing:
+                        SvgPicture.asset('assets/svgIcons/arrow_right.svg'),
+                    onTap: () => push(context, NamedRoute.viewDocumentsScreen,
+                        arguments: ViewDocumentsScreenArguments(
+                            documents: selectedDocuments, type: type)),
+                  ),
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+                    contentPadding: EdgeInsets.symmetric(
+                        vertical: 2, horizontal: dW * 0.02),
+                    title: Text('Add Documents',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * 14,
+                            )),
+                    trailing:
+                        SvgPicture.asset('assets/svgIcons/add_doc_icon.svg'),
+                    onTap: () => pickDocument(),
+                  )
+                ],
+              )
+          ],
+        ),
+      ),
+    );
+  }
+
+  customTextField(
+      {required TextEditingController controller,
+      required String hintText,
+      TextInputType? textInputType,
+      TextCapitalization? textCapitalization,
+      required String? Function(String?)? validator}) {
+    return TextFormField(
+      // inputFormatters: [
+      //   FilteringTextInputFormatter.digitsOnly
+      // ],
+      style: TextStyle(fontSize: tS * headline14, fontWeight: FontWeight.w500),
+      decoration: InputDecoration(
+        hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
+            fontSize: tS * headline14,
+            color: Colors.black.withOpacity(0.4),
+            fontWeight: FontWeight.w500),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: dW * 0.034,
+          vertical: dW * 0.03,
+        ),
+        hintText: hintText,
+        counterText: "",
+        fillColor: Theme.of(context).primaryColor.withOpacity(0.1),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        filled: true,
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+      ),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      cursorColor: Colors.black,
+      textCapitalization: textCapitalization != null
+          ? textCapitalization
+          : TextCapitalization.none,
+      controller: controller,
+      keyboardType: textInputType != null ? textInputType : TextInputType.text,
+      maxLines: null,
+      onChanged: (value) {},
+      validator: validator,
+    );
+  }
+
+  Future pickDocument() async {
+    late PlatformFile selectedFile;
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowMultiple: true,
+      allowedExtensions: [
+        'pdf',
+        'png',
+        'jpg',
+        'jpeg',
+        'doc',
+        'docx',
+      ],
+    );
+    if (result != null) {
+      result.files.forEach((file) async {
+        setState(() {
+          selectedFile = file;
+        });
+        var mediaPath = Uri.decodeComponent(selectedFile.path!);
+        // String fileNameToBe = selectedFile.name;
+        // if (selectedFile.extension == 'doc' ||
+        //     selectedFile.extension == 'docx') {}
+
+        // if (selectedFile.extension == 'pdf') {
+        //   try {
+        //     PdfDocument doc = await PdfDocument.openFile(mediaPath);
+        //   } catch (e) {
+        //     showSnackbar(
+        //         "Sorry, Cannot upload protected documents", Colors.red);
+        //   }
+        // }
+        selectedDocuments.add({"name": selectedFile.name, "path": mediaPath});
+
+        setState(() {});
+      });
+    } else {
+      // User canceled the picker
+    }
+  }
+
+  goToSummaryScreen() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    Map<String, String> serviceBody = {
+      "query": queryController.text.trim(),
+      "instructions": instructionsController.text.trim(),
+      "dueDate": selectedDate.toString(),
+      "service": widget.args.service.id,
+      "amount": widget.args.service.price.toString(),
+    };
+    Map<String, String> files = {};
+    selectedDocuments.forEach((doc) {
+      files[doc['name']] = doc['path'];
+    });
+    selectedAudioNotes.forEach((audio) {
+      files[audio['name']] = audio['path'];
+    });
+
+    push(context, NamedRoute.serviceRequestSummaryScreen,
+        arguments: ServiceReuqestSummaryScreenArguments(
+            service: widget.args.service, body: serviceBody, files: files));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    dH = MediaQuery.of(context).size.height;
+    dW = MediaQuery.of(context).size.width;
+    tS = MediaQuery.of(context).textScaleFactor;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        elevation: 0.2,
+        title: Text(widget.args.service.name,
+            style: Theme.of(context).textTheme.headline2!.copyWith(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
+                  fontSize: tS * 17,
+                )),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              Expanded(
+                  child: SizedBox(
+                child: SingleChildScrollView(
+                    child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: dW * 0.05),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: dW * 0.17,
+                          width: dW * 0.31,
+                          decoration: BoxDecoration(
+                              border: Border.all(
+                                  width: 1,
+                                  color: Theme.of(context).primaryColor),
+                              borderRadius: BorderRadius.circular(7)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(left: dW * 0.04),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${widget.args.service.name} Service',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: tS * headline16,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
+                                      )),
+                              Padding(
+                                padding: EdgeInsets.only(top: dW * 0.015),
+                                child: Text(
+                                    "\u20b9${widget.args.service.price}",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: tS * headline12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Theme.of(context).primaryColor,
+                                        )),
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.04),
+                      child: Text("Consultation Details",
+                          style:
+                              Theme.of(context).textTheme.headline2?.copyWith(
+                                    fontSize: tS * headline16,
+                                    fontWeight: FontWeight.w500,
+                                    color: Theme.of(context).primaryColor,
+                                  )),
+                    ),
+                    Container(
+                      margin: EdgeInsets.only(bottom: dW * 0.01),
+                      constraints: BoxConstraints(maxWidth: dW * 0.7),
+                      child: Text(
+                        'Add Query',
+                        style: Theme.of(context).textTheme.headline5!.copyWith(
+                            fontSize: tS * 15,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Container(
+                        child: customTextField(
+                            controller: queryController,
+                            textCapitalization: TextCapitalization.sentences,
+                            hintText: 'Write your description here',
+                            validator: (value) {
+                              if (value!.isEmpty) {
+                                return 'Please enter your query';
+                              }
+                            })),
+                    SizedBox(height: dW * 0.08),
+                    Container(
+                      margin: EdgeInsets.only(bottom: dW * 0.01),
+                      constraints: BoxConstraints(maxWidth: dW * 0.7),
+                      child: Text(
+                        'Add Instructions',
+                        style: Theme.of(context).textTheme.headline5!.copyWith(
+                            fontSize: tS * 15,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Container(
+                        child: customTextField(
+                            controller: instructionsController,
+                            textInputType: TextInputType.text,
+                            textCapitalization: TextCapitalization.sentences,
+                            hintText: 'Write your instructions here',
+                            validator: null)),
+                    SizedBox(height: dW * 0.08),
+                    Container(
+                      margin: EdgeInsets.only(bottom: dW * 0.01),
+                      constraints: BoxConstraints(maxWidth: dW * 0.7),
+                      child: Text(
+                        'Add Due Date',
+                        style: Theme.of(context).textTheme.headline5!.copyWith(
+                            fontSize: tS * 15,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Container(
+                      child: InkWell(
+                        splashColor: Colors.white,
+                        onTap: () {
+                          Platform.isIOS
+                              ? showCupertinoTimePicker(dW, dH)
+                              : showDatePicker(
+                                  context: context,
+                                  firstDate: DateTime(1900),
+                                  initialDate: DateTime.now(),
+                                  lastDate: DateTime.now(),
+                                  initialEntryMode:
+                                      DatePickerEntryMode.calendarOnly,
+                                ).then((date) {
+                                  if (date != null) {
+                                    setState(() {
+                                      selectedDate = date;
+                                      dueDateController.text =
+                                          DateFormat('dd-MMM-yyyy')
+                                              .format(selectedDate!);
+                                    });
+                                  }
+                                });
+                        },
+                        child: IgnorePointer(
+                          child: TextFormField(
+                              // inputFormatters: [
+                              //   FilteringTextInputFormatter.digitsOnly
+                              // ],
+
+                              style: TextStyle(
+                                  fontSize: tS * headline14,
+                                  fontWeight: FontWeight.w500),
+                              decoration: InputDecoration(
+                                hintStyle: Theme.of(context)
+                                    .textTheme
+                                    .headline5!
+                                    .copyWith(
+                                        fontSize: tS * headline14,
+                                        color: Colors.black.withOpacity(0.4),
+                                        fontWeight: FontWeight.w500),
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: dW * 0.03,
+                                    horizontal: dW * 0.034),
+                                hintText: "Choose due date",
+                                fillColor: Theme.of(context)
+                                    .primaryColor
+                                    .withOpacity(0.1),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(
+                                      color: Theme.of(context).primaryColor),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(
+                                      color: Theme.of(context).primaryColor),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                      color: Theme.of(context).primaryColor),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(
+                                      color: Theme.of(context).primaryColor),
+                                ),
+                                disabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                filled: true,
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                  borderSide:
+                                      BorderSide(color: Colors.grey.shade300),
+                                ),
+                                suffixIcon: Container(
+                                  padding: EdgeInsets.all(12),
+                                  child: SvgPicture.asset(
+                                    'assets/svgIcons/calendar_icon.svg',
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ),
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              cursorColor: Colors.black,
+                              textCapitalization: TextCapitalization.words,
+                              controller: dueDateController,
+                              keyboardType: TextInputType.text,
+                              onChanged: (value) {
+                                // widget.args.setExitValue();
+                              },
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter your DOB';
+                                }
+                              }),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: dW * 0.08),
+                    Column(
+                      children: [
+                        customAddDocumentButton(
+                            type: 'document',
+                            svgIcon: 'assets/svgIcons/document_icon_thin.svg',
+                            text: "Add Document",
+                            viewText: "Documents",
+                            selectedFiles: selectedDocuments),
+                        SizedBox(height: dW * 0.03),
+                        customAddDocumentButton(
+                            type: 'audio',
+                            svgIcon: 'assets/svgIcons/audio_note_icon.svg',
+                            text: "Add Audio Note",
+                            viewText: "Audio Notes",
+                            selectedFiles: selectedAudioNotes)
+                      ],
+                    )
+                  ],
+                )),
+              )),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: dW * 0.03),
+                child: buildRaisedButton(
+                  dW,
+                  dW * 0.12,
+                  () {
+                    goToSummaryScreen();
+                  },
+                  isSendingRequest
+                      ? circularForButton(dW * 0.05)
+                      : Text(
+                          'Continue',
+                          style:
+                              Theme.of(context).textTheme.headline2?.copyWith(
+                                    fontSize: tS * 16,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: .50,
+                                    color: Colors.white,
+                                  ),
+                        ),
+                  TargetPlatform.android,
+                  Theme.of(context).primaryColor,
+                  10,
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

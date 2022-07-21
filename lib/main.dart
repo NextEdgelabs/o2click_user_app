@@ -4,6 +4,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:o2click/navigation/navigationService.dart';
+import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'authModule/screens/on_board_screen.dart';
 import 'commonWidgets/localNotificationService.dart';
 import '../../homeModule/providers/homeProvider.dart';
 import '../../authModule/providers/authProvider.dart';
@@ -26,8 +29,8 @@ awaitStorageReady() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  FirebaseMessaging.onBackgroundMessage(backgroundHandler);
+  // await Firebase.initializeApp();
+  // FirebaseMessaging.onBackgroundMessage(backgroundHandler);
 
   return runApp(ChangeNotifierProvider<ThemeNotifier>(
     create: (_) => new ThemeNotifier(),
@@ -55,6 +58,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ThemeNotifier()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
+        ChangeNotifierProvider(create: (_) => ServiceProvider()),
       ],
       child: Consumer<ThemeNotifier>(
         builder: (context, theme, _) => MaterialApp(
@@ -69,7 +73,9 @@ class _MyAppState extends State<MyApp> {
             theme: theme.getTheme(),
             debugShowCheckedModeBanner: false,
             // home: BottomNavBar(),
-            home: SplashScreen(),
+            // home: OnBoardScreen('', ''),
+            initialRoute: '/',
+            onGenerateRoute: generateRoute,
             // home: BottomNavBar(
             //   index: 0,
             // ),
@@ -77,6 +83,7 @@ class _MyAppState extends State<MyApp> {
               // FirebaseAnalyticsObserver(analytics: analytics),
             ],
             routes: {
+              '/': (BuildContext context) => SplashScreen(),
               // '/SplashScreen': (BuildContext context) => SplashScreen(),
               // '/LoginScreen': (BuildContext context) => LoginScreen(),
             }),
