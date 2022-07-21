@@ -1,5 +1,6 @@
 import '../../main.dart';
 
+import '../accountModule/screens/more_screen.dart';
 import 'dialog_Box.dart';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -14,7 +15,6 @@ import 'package:provider/provider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../commonWidgets/localNotificationService.dart';
 
-import '../../accountModule/screens/more.dart';
 import '../homeModule/screens/homeScreen.dart';
 
 class BottomNavBar extends StatefulWidget {
@@ -209,9 +209,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   icon: Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
                     child: SvgPicture.asset(
-                      'assets/svgIcons/home_screen_icon.svg',
-                      height: 18,
-                      width: 18,
+                      _currentIndex == 0
+                          ? 'assets/svgIcons/home_screen_icon.svg'
+                          : 'assets/svgIcons/home_unselected_icon.svg',
+                      height: 25,
+                      width: 25,
                       color: _currentIndex == 0
                           ? Theme.of(context).primaryColor
                           : Color(0xffAAAAAA),
@@ -223,9 +225,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   icon: Container(
                     margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
                     child: SvgPicture.asset(
-                      'assets/svgIcons/more_screen_icon.svg',
-                      height: 18,
-                      width: 18,
+                      _currentIndex == 1
+                          ? 'assets/svgIcons/more_selected_icon.svg'
+                          : 'assets/svgIcons/more_screen_icon.svg',
+                      height: 25,
+                      width: 25,
                       color: _currentIndex == 1
                           ? Theme.of(context).primaryColor
                           : Color(0xffAAAAAA),

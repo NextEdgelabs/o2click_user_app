@@ -1,5 +1,7 @@
 // Auth Module
 
+import 'package:o2click/servicesModule/models/service_request_model.dart';
+
 import '../authModule/model/userModel.dart';
 import '../servicesModule/models/service_model.dart';
 
@@ -55,11 +57,13 @@ class PaymentScreenArguments {
   final num amount;
   final String rayzorPayId;
   final String rzpOrderId;
+  final ServiceRequest serviceRequest;
   final UserModal user;
   PaymentScreenArguments({
     required this.amount,
     required this.rayzorPayId,
     required this.rzpOrderId,
+    required this.serviceRequest,
     required this.user,
   });
 }
@@ -68,4 +72,9 @@ class ViewDocumentsScreenArguments {
   final List documents;
   final String type;
   ViewDocumentsScreenArguments({required this.documents, required this.type});
+}
+
+class ServiceRequestDetailsScreenArguments {
+  final ServiceRequest serviceRequest;
+  ServiceRequestDetailsScreenArguments({required this.serviceRequest});
 }

@@ -48,10 +48,22 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ]),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: dW * 0.07,
-              backgroundColor: Colors.grey,
-            ),
+            Container(
+                height: dW * 0.14,
+                width: dW * 0.14,
+                decoration: BoxDecoration(shape: BoxShape.circle),
+                child: service.imageUrl != ''
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(100),
+                        child:
+                            Image.network(service.imageUrl, fit: BoxFit.cover),
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(100),
+                        child: Image.asset(
+                            'assets/placeholders/placeholder.jpg',
+                            fit: BoxFit.cover),
+                      )),
             Padding(
               padding: EdgeInsets.only(left: dW * 0.04),
               child: Text(service.name,

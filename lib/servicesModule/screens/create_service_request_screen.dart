@@ -287,7 +287,8 @@ class _CreateServiceRequestScreenState
         //         "Sorry, Cannot upload protected documents", Colors.red);
         //   }
         // }
-        selectedDocuments.add({"name": selectedFile.name, "path": mediaPath});
+        selectedDocuments
+            .add({"name": selectedFile.name, "fileUrl": mediaPath});
 
         setState(() {});
       });
@@ -298,26 +299,35 @@ class _CreateServiceRequestScreenState
 
   goToSummaryScreen() async {
     if (!_formKey.currentState!.validate()) return;
-
+    setState(() {
+      isSendingRequest = true;
+    });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     Map<String, String> serviceBody = {
       "query": queryController.text.trim(),
       "instructions": instructionsController.text.trim(),
       "dueDate": selectedDate.toString(),
       "service": widget.args.service.id,
-      "amount": widget.args.service.price.toString(),
     };
     Map<String, String> files = {};
     selectedDocuments.forEach((doc) {
-      files[doc['name']] = doc['path'];
+      files[doc['name']] = doc['fileUrl'];
     });
     selectedAudioNotes.forEach((audio) {
-      files[audio['name']] = audio['path'];
+      files[audio['name']] = audio['fileUrl'];
     });
+
+    if (Provider.of<AuthProvider>(context, listen: false).razorPayId == '') {
+      await Provider.of<AuthProvider>(context, listen: false)
+          .getAppConfig("Razorpay");
+    }
 
     push(context, NamedRoute.serviceRequestSummaryScreen,
         arguments: ServiceReuqestSummaryScreenArguments(
             service: widget.args.service, body: serviceBody, files: files));
+    setState(() {
+      isSendingRequest = false;
+    });
   }
 
   @override
@@ -355,14 +365,26 @@ class _CreateServiceRequestScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          height: dW * 0.17,
-                          width: dW * 0.31,
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  width: 1,
-                                  color: Theme.of(context).primaryColor),
-                              borderRadius: BorderRadius.circular(7)),
-                        ),
+                            height: dW * 0.17,
+                            width: dW * 0.31,
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    width: 1,
+                                    color: Theme.of(context).primaryColor),
+                                borderRadius: BorderRadius.circular(7)),
+                            child: widget.args.service.imageUrl != ''
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(7),
+                                    child: Image.network(
+                                        widget.args.service.imageUrl,
+                                        fit: BoxFit.cover),
+                                  )
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(7),
+                                    child: Image.asset(
+                                        'assets/placeholders/placeholder.jpg',
+                                        fit: BoxFit.cover),
+                                  )),
                         Padding(
                           padding: EdgeInsets.only(left: dW * 0.04),
                           child: Column(
@@ -398,7 +420,7 @@ class _CreateServiceRequestScreenState
                     Padding(
                       padding:
                           EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.04),
-                      child: Text("Consultation Details",
+                      child: Text("${widget.args.service.name} Details",
                           style:
                               Theme.of(context).textTheme.headline2?.copyWith(
                                     fontSize: tS * headline16,
@@ -554,7 +576,7 @@ class _CreateServiceRequestScreenState
                               },
                               validator: (value) {
                                 if (value!.isEmpty) {
-                                  return 'Please enter your DOB';
+                                  return 'Please select the due date';
                                 }
                               }),
                         ),

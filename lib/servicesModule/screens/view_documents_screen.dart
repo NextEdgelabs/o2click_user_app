@@ -29,8 +29,9 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
 
   customDocTile(Map doc) {
     return GestureDetector(
-      onTap: () => openDocument(doc['path']),
+      onTap: () => openDocument(doc['fileUrl']),
       child: Container(
+        constraints: BoxConstraints(minHeight: dW * 0.15),
         margin: EdgeInsets.only(bottom: dW * 0.04),
         padding:
             EdgeInsets.symmetric(vertical: dW * 0.02, horizontal: dW * 0.03),

@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/commonWidgets/dialog_Box.dart';
 import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/servicesModule/models/service_request_model.dart';
 import 'package:o2click/servicesModule/screens/payment_screen.dart';
 import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
@@ -40,6 +42,7 @@ class _ServiceReuqestSummaryScreenState
   int SGSTAmount = 10;
   int CGSTAmount = 10;
   num totalAmount = 0;
+  ServiceRequest? placedServiceRequest;
 
   priceSummaryContainer() {
     return Container(
@@ -153,7 +156,7 @@ class _ServiceReuqestSummaryScreenState
 
   createServiceRequest() async {
     if (!agreed) {
-      showSnackbar("Mark checkbox to agree the Terms of Services",
+      showSnackbar("Mark the checkbox to agree Terms of Services",
           Theme.of(context).primaryColor);
       return;
     }
@@ -161,27 +164,67 @@ class _ServiceReuqestSummaryScreenState
       isSendingRequest = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    Map<String, String> serviceBody = widget.args.body;
-    Map<String, String> files = widget.args.files;
-    final response = await Provider.of<ServiceProvider>(context, listen: false)
-        .createServiceRequest(
-            serviceBody: serviceBody,
-            files: files,
-            accessToken: user.accessToken);
-    if (response['success']) {
-      push(context, NamedRoute.doneScreen);
-      // push(context, NamedRoute.paymentScreen,
-      //     arguments: PaymentScreenArguments(
-      //         amount: totalAmount,
-      //         rayzorPayId: rayzorPayId,
-      //         rzpOrderId: rzpOrderId,
-      //         user: user));
+    if (placedServiceRequest == null) {
+      Map<String, String> serviceBody = widget.args.body;
+      Map<String, String> files = widget.args.files;
+      serviceBody['amount'] = totalAmount.toString();
+      final response =
+          await Provider.of<ServiceProvider>(context, listen: false)
+              .createServiceRequest(
+                  serviceBody: serviceBody,
+                  files: files,
+                  accessToken: user.accessToken);
+      if (response['success']) {
+        placedServiceRequest = response['result'];
+        // push(context, NamedRoute.doneScreen);
+        push(context, NamedRoute.paymentScreen,
+            arguments: PaymentScreenArguments(
+                amount: totalAmount,
+                rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
+                    .razorPayId,
+                rzpOrderId: placedServiceRequest!.rzpOrderId,
+                serviceRequest: placedServiceRequest!,
+                user: user));
+      } else {
+        showSnackbar(response['message'], Colors.red);
+      }
     } else {
-      showSnackbar(response['message'], Colors.red);
+      push(context, NamedRoute.paymentScreen,
+          arguments: PaymentScreenArguments(
+              amount: totalAmount,
+              rayzorPayId:
+                  Provider.of<AuthProvider>(context, listen: false).razorPayId,
+              rzpOrderId: placedServiceRequest!.rzpOrderId,
+              serviceRequest: placedServiceRequest!,
+              user: user));
     }
     setState(() {
       isSendingRequest = false;
     });
+  }
+
+  showDialogueBox() async {
+    customDialogBox(
+      okBtnPress: () {
+        Navigator.pop(context);
+        Navigator.pop(context);
+
+        return true;
+      },
+      cancelBtnPress: () {
+        Navigator.pop(context);
+        return false;
+      },
+      context: context,
+      contentStyle: TextStyle(fontSize: tS * 15),
+      title: 'Alert!',
+      titleStyle: TextStyle(fontSize: tS * 20, fontWeight: FontWeight.w500),
+      content: 'Are you sure you want to discard this purchase?',
+      okBtnText: 'Yes',
+      cancelBtnText: 'No',
+      okBtnStyle: TextStyle(color: Theme.of(context).primaryColor),
+      cancelBtnStyle: TextStyle(color: Theme.of(context).primaryColor),
+    );
   }
 
   @override
@@ -190,179 +233,206 @@ class _ServiceReuqestSummaryScreenState
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     totalAmount = widget.args.service.price + SGSTAmount + CGSTAmount;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        elevation: 0.2,
-        title: Text('Summary',
-            style: Theme.of(context).textTheme.headline2!.copyWith(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                  fontSize: tS * 17,
-                )),
+    return WillPopScope(
+      onWillPop: () async {
+        if (placedServiceRequest != null) {
+          showDialogueBox();
+          return false;
+        } else {
+          return true;
+        }
+      },
+      child: Scaffold(
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-        child: Column(
-          children: [
-            Expanded(
-                child: SizedBox(
-              child: SingleChildScrollView(
-                  child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: dW * 0.05),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        height: dW * 0.17,
-                        width: dW * 0.31,
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                width: 1,
-                                color: Theme.of(context).primaryColor),
-                            borderRadius: BorderRadius.circular(7)),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(left: dW * 0.04),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${widget.args.service.name} Service',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2
-                                    ?.copyWith(
-                                      fontSize: tS * headline16,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black,
-                                    )),
-                            Padding(
-                              padding: EdgeInsets.only(top: dW * 0.015),
-                              child: Text("\u20b9${widget.args.service.price}",
+        appBar: AppBar(
+          elevation: 0.2,
+          title: Text('Summary',
+              style: Theme.of(context).textTheme.headline2!.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: tS * 17,
+                  )),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+        ),
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+          child: Column(
+            children: [
+              Expanded(
+                  child: SizedBox(
+                child: SingleChildScrollView(
+                    child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: dW * 0.05),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                            height: dW * 0.17,
+                            width: dW * 0.31,
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    width: 1,
+                                    color: Theme.of(context).primaryColor),
+                                borderRadius: BorderRadius.circular(7)),
+                            child: widget.args.service.imageUrl != ''
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(7),
+                                    child: Image.network(
+                                        widget.args.service.imageUrl,
+                                        fit: BoxFit.cover),
+                                  )
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(7),
+                                    child: Image.asset(
+                                        'assets/placeholders/placeholder.jpg',
+                                        fit: BoxFit.cover),
+                                  )),
+                        Padding(
+                          padding: EdgeInsets.only(left: dW * 0.04),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${widget.args.service.name} Service',
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2
                                       ?.copyWith(
-                                        fontSize: tS * headline12,
+                                        fontSize: tS * headline16,
                                         fontWeight: FontWeight.w500,
-                                        color: Theme.of(context).primaryColor,
+                                        color: Colors.black,
                                       )),
-                            )
+                              Padding(
+                                padding: EdgeInsets.only(top: dW * 0.015),
+                                child: Text(
+                                    "\u20b9${widget.args.service.price}",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: tS * headline12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Theme.of(context).primaryColor,
+                                        )),
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.1),
+                      child: priceSummaryContainer(),
+                    ),
+                    Container(
+                        margin: EdgeInsets.only(top: dW * 0.03),
+                        width: dW,
+                        child: Column(
+                          children: [
+                            Text(
+                                'Review your service details and address to avoid cancellations',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2
+                                    ?.copyWith(
+                                      fontSize: tS * 13,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black,
+                                    )),
                           ],
-                        ),
-                      )
-                    ],
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.1),
-                    child: priceSummaryContainer(),
-                  ),
-                  Container(
-                      margin: EdgeInsets.only(top: dW * 0.03),
-                      width: dW,
-                      child: Column(
-                        children: [
-                          Text(
-                              'Review your service details and address to avoid cancellations',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2
-                                  ?.copyWith(
-                                    fontSize: tS * 13,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  )),
-                        ],
-                      )),
-                  Padding(
-                    padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
-                    child: Divider(
-                        thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add,
-                          color: Theme.of(context).primaryColor,
-                          size: dW * 0.04),
-                      Text(' Add address',
-                          style:
-                              Theme.of(context).textTheme.headline2?.copyWith(
-                                    fontSize: tS * headline16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Theme.of(context).primaryColor,
-                                  )),
-                    ],
-                  )
-                ],
-              )),
-            )),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: dW * 0.03),
-              child: Column(children: [
-                Row(
-                  children: [
-                    Checkbox(
-                        fillColor: MaterialStateProperty.all(Colors.green),
-                        side: BorderSide(color: Colors.grey),
-                        value: agreed,
-                        onChanged: (val) {
-                          setState(() {
-                            agreed = val!;
-                          });
-                        }),
-                    RichText(
-                        text: TextSpan(
-                            text: "I agree to the ",
+                        )),
+                    Padding(
+                      padding:
+                          EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
+                      child: Divider(
+                          thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add,
+                            color: Theme.of(context).primaryColor,
+                            size: dW * 0.04),
+                        Text(' Add address',
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
-                                      fontSize: tS * headline12,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.grey,
-                                    ),
-                            children: [
-                          TextSpan(
-                              text: "Terms of Services*",
+                                      fontSize: tS * headline16,
+                                      fontWeight: FontWeight.w500,
+                                      color: Theme.of(context).primaryColor,
+                                    )),
+                      ],
+                    )
+                  ],
+                )),
+              )),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: dW * 0.03),
+                child: Column(children: [
+                  Row(
+                    children: [
+                      Checkbox(
+                          fillColor: MaterialStateProperty.all(Colors.green),
+                          side: BorderSide(color: Colors.grey),
+                          value: agreed,
+                          onChanged: (val) {
+                            setState(() {
+                              agreed = val!;
+                            });
+                          }),
+                      RichText(
+                          text: TextSpan(
+                              text: "I agree to the ",
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2
                                   ?.copyWith(
                                     fontSize: tS * headline12,
                                     fontWeight: FontWeight.w400,
-                                    color: Colors.blue,
-                                  ))
-                        ]))
-                  ],
-                ),
-                buildRaisedButton(
-                  dW,
-                  dW * 0.12,
-                  () {
-                    createServiceRequest();
-                  },
-                  isSendingRequest
-                      ? circularForButton(dW * 0.05)
-                      : Text(
-                          'Pay \u20b9 $totalAmount',
-                          style:
-                              Theme.of(context).textTheme.headline2?.copyWith(
-                                    fontSize: tS * 16,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: .50,
-                                    color: Colors.white,
+                                    color: Colors.grey,
                                   ),
-                        ),
-                  TargetPlatform.android,
-                  Theme.of(context).primaryColor,
-                  10,
-                )
-              ]),
-            )
-          ],
+                              children: [
+                            TextSpan(
+                                text: "Terms of Services*",
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2
+                                    ?.copyWith(
+                                      fontSize: tS * headline12,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.blue,
+                                    ))
+                          ]))
+                    ],
+                  ),
+                  buildRaisedButton(
+                    dW,
+                    dW * 0.12,
+                    () {
+                      createServiceRequest();
+                    },
+                    isSendingRequest
+                        ? circularForButton(dW * 0.05)
+                        : Text(
+                            'Pay \u20b9 $totalAmount',
+                            style:
+                                Theme.of(context).textTheme.headline2?.copyWith(
+                                      fontSize: tS * 16,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: .50,
+                                      color: Colors.white,
+                                    ),
+                          ),
+                    TargetPlatform.android,
+                    Theme.of(context).primaryColor,
+                    10,
+                  )
+                ]),
+              )
+            ],
+          ),
         ),
       ),
     );

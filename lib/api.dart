@@ -1,4 +1,4 @@
-// var webApi = {'domain': 'http://3.109.6.67:8010'}; //PROD 2
+// var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD 2
 var webApi = {'domain': 'http://192.168.0.105:7200'}; // DEV Anuj
 
 var endPoint = {
@@ -21,4 +21,6 @@ var endPoint = {
   'fetchAllServices': '/api/service/fetchAllServices',
   'createServiceRequest': '/api/service/createServiceRequest',
   'fetchServiceRequestsByUserId': '/api/service/fetchServiceRequestsByUserId',
+  'updateServiceRequestTransactionStatus':
+      '/api/service/updateServiceRequestTransactionStatus',
 };

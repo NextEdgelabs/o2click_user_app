@@ -46,9 +46,10 @@ class ServiceProvider with ChangeNotifier {
           files: files,
           accessToken: accessToken);
       if (response['success']) {
-        final newServiceRequest =
-            ServiceRequest.jsonToServiceRequest(response['result']);
-        _serviceRequests.insert(0, newServiceRequest);
+        // final newServiceRequest =
+        //     ServiceRequest.jsonToServiceRequest(response['result']);
+        // _serviceRequests.insert(0, newServiceRequest);
+        // response['result'] = newServiceRequest;
       }
       notifyListeners();
       return response;
@@ -78,5 +79,31 @@ class ServiceProvider with ChangeNotifier {
     } catch (e) {
       return {'success': false, 'message': 'Failed to fetch service requests'};
     }
+  }
+
+  updateServiceRequestTransactionStatus(
+      {required String serviceRequestId,
+      required String status,
+      required String accessToken}) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['updateServiceRequestTransactionStatus']}';
+      final body = {"serviceRequestId": serviceRequestId, "status": status};
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {}
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Failed to update transaction status'
+      };
+    }
+  }
+
+  insertServiceRequest(ServiceRequest serviceRequest) {
+    _serviceRequests.insert(0, serviceRequest);
+    notifyListeners();
   }
 }

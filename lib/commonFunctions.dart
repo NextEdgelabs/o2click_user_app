@@ -56,6 +56,26 @@ showSnackbar(String msg, Color color, [int duration = 2]) {
   ));
 }
 
+pickImage(
+  ImageSource source,
+) async {
+  ImagePicker _picker = new ImagePicker();
+  final image = await _picker.pickImage(source: source);
+  if (image != null) {
+    return image;
+  }
+}
+
+pickVideo(
+  ImageSource source,
+) async {
+  ImagePicker _picker = new ImagePicker();
+  final video = await _picker.pickVideo(source: source);
+  if (video != null) {
+    return video;
+  }
+}
+
 Future<String> imgFromCamera() async {
   final image = await _picker.pickImage(source: ImageSource.camera);
 
@@ -74,6 +94,17 @@ Future<String> imgFromGallery() async {
   } else {
     return '';
   }
+}
+
+String getInitials(String inputString) {
+  String toReturn = '';
+  final List<String> sep = inputString.split(' ');
+  for (String s in sep) {
+    if (toReturn.length < 2) {
+      toReturn += s != '' ? s[0] : '';
+    }
+  }
+  return toReturn;
 }
 
 // navigateTo(LatLng coords) async {

@@ -17,4 +17,10 @@ class NamedRoute {
   static const String paymentScreen = "/paymentScreen";
   static const String doneScreen = "/doneScreen";
   static const String viewDocumentsScreen = "/viewDocumentsScreen";
+  static const String serivceRequestDetailsScreen =
+      "/serivceRequestDetailsScreen";
+
+  // Account Module
+  static const String editProfileScreen = "/editProfileScreen";
+  static const String serviceStatusScreen = "/serviceStatusScreen";
 }

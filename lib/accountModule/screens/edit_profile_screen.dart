@@ -1,0 +1,342 @@
+import 'package:email_validator/email_validator.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:o2click/authModule/model/userModel.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
+import 'package:o2click/colors.dart';
+import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/commonWidgets/gallery_or_cam_bottom_sheet.dart';
+import 'package:o2click/common_widgets.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:provider/provider.dart';
+
+import '../../commonFunctions.dart';
+import '../../fontSizes.dart';
+
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({Key? key}) : super(key: key);
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  double dH = 0.0;
+  double dW = 0.0;
+  double tS = 0.0;
+  late UserModal user;
+  bool isUpdating = false;
+  final nameController = new TextEditingController();
+  final phoneController = new TextEditingController();
+  final emailController = new TextEditingController();
+  final addressController = new TextEditingController();
+  String? selectedProfilePic;
+
+  getInitialData() async {
+    user = Provider.of<AuthProvider>(context, listen: false).user;
+    if (user.address == null) {
+      user.address = '';
+    }
+    nameController.text = user.fullName;
+    phoneController.text = user.phone;
+    emailController.text = user.email;
+    addressController.text = user.address!;
+  }
+
+  bool get isDataChanged =>
+      user.fullName != nameController.text ||
+      user.phone != phoneController.text ||
+      user.email != emailController.text ||
+      user.address != addressController.text ||
+      selectedProfilePic != null;
+
+  customTextField(
+      {required TextEditingController controller,
+      required String hintText,
+      TextInputType? textInputType,
+      TextCapitalization? textCapitalization,
+      required String? Function(String?)? validator}) {
+    return Container(
+      decoration: BoxDecoration(
+          color: lightPrimaryColor, borderRadius: BorderRadius.circular(10)),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextFormField(
+              // inputFormatters: [
+              //   FilteringTextInputFormatter.digitsOnly
+              // ],
+              style: TextStyle(
+                  fontSize: tS * headline14, fontWeight: FontWeight.w500),
+              decoration: InputDecoration(
+                hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
+                    fontSize: tS * headline14,
+                    color: Colors.black.withOpacity(0.4),
+                    fontWeight: FontWeight.w500),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: dW * 0.034,
+                  vertical: dW * 0.03,
+                ),
+                hintText: hintText,
+                counterText: "",
+                fillColor: lightPrimaryColor,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                disabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                filled: true,
+              ),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              cursorColor: Colors.black,
+              textCapitalization: textCapitalization != null
+                  ? textCapitalization
+                  : TextCapitalization.none,
+              controller: controller,
+              keyboardType:
+                  textInputType != null ? textInputType : TextInputType.text,
+
+              maxLines: null,
+              onChanged: (value) {
+                setState(() {});
+              },
+              validator: validator,
+            ),
+          ),
+          GestureDetector(
+              child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 7),
+            child: SvgPicture.asset('assets/svgIcons/edit_icon.svg'),
+          ))
+        ],
+      ),
+    );
+  }
+
+  pickProfilePic(ImageSource source) async {
+    final img = await pickImage(source);
+    if (img != null) {
+      setState(() {
+        selectedProfilePic = img.path;
+      });
+    }
+  }
+
+  updateProfile() async {
+    setState(() {
+      isUpdating = true;
+    });
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    Map<String, String> userBody = {
+      "fullName": nameController.text.trim(),
+      "email": emailController.text.trim(),
+      "phone": phoneController.text.trim(),
+      "address": addressController.text.trim(),
+      if (selectedProfilePic != null) "avatar": selectedProfilePic!
+    };
+    final response = await Provider.of<AuthProvider>(context, listen: false)
+        .updateProfile(userBody: userBody, accessToken: user.accessToken);
+    if (response['success']) {
+      pop(context);
+      showSnackbar(response['message'], Theme.of(context).primaryColor);
+    } else {
+      showSnackbar(response['message'], Colors.red);
+    }
+    setState(() {
+      isUpdating = false;
+    });
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    getInitialData();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    dH = MediaQuery.of(context).size.height;
+    dW = MediaQuery.of(context).size.width;
+    tS = MediaQuery.of(context).textScaleFactor;
+    user = Provider.of<AuthProvider>(context).user;
+    return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          elevation: 0.2,
+          title: Text("Edit Profile",
+              style: Theme.of(context).textTheme.headline2!.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: tS * 17,
+                  )),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          actions: [
+            if (isDataChanged)
+              GestureDetector(
+                onTap: () => updateProfile(),
+                child: Container(
+                  color: Colors.transparent,
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: isUpdating
+                      ? Container(
+                          width: dW * 0.04,
+                          height: dW * 0.04,
+                          child: CircularLoader(android: dW * 0.04, iOS: 7))
+                      : Icon(Icons.check,
+                          color: Theme.of(context).primaryColor,
+                          size: dW * 0.07),
+                ),
+              )
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+          child: Column(
+            children: [
+              SizedBox(height: dW * 0.07),
+              selectedProfilePic != null
+                  ? Container(
+                      width: dW * 0.24,
+                      height: dW * 0.24,
+                      decoration: BoxDecoration(shape: BoxShape.circle),
+                      child: ClipRRect(
+                          borderRadius: BorderRadius.circular(500),
+                          child: Image.asset(selectedProfilePic!,
+                              fit: BoxFit.cover)),
+                    )
+                  : getProfilePic(
+                      context: context,
+                      name: user.fullName,
+                      radius: dW * 0.24,
+                      avatar: user.avatar,
+                      tS: tS),
+              SizedBox(height: dW * 0.02),
+              GestureDetector(
+                onTap: () => galleryOrCamBottomSheet(pickProfilePic,
+                    width: dW, context: context),
+                child: Text('Change Profile Photo',
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Theme.of(context).primaryColor,
+                          fontWeight: FontWeight.w500,
+                          fontSize: tS * headline14,
+                        )),
+              ),
+              SizedBox(height: dW * 0.1),
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.08),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Name',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.grey.withOpacity(0.9),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * 14,
+                            )),
+                    customTextField(
+                        controller: nameController,
+                        textCapitalization: TextCapitalization.words,
+                        hintText: 'Enter your full name',
+                        validator: (val) {
+                          if (val!.isEmpty || val == '') {
+                            return 'Please enter your full name';
+                          }
+                        })
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.08),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Phone Number',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.grey.withOpacity(0.9),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * 14,
+                            )),
+                    customTextField(
+                        controller: phoneController,
+                        textInputType: TextInputType.phone,
+                        hintText: 'Enter your phone number',
+                        validator: (val) {
+                          if (val!.isEmpty || val == '') {
+                            return 'Please enter your phone number';
+                          } else if (val.length < 10) {
+                            return 'Please enter valid phone number';
+                          }
+                        })
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.08),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Email',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.grey.withOpacity(0.9),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * 14,
+                            )),
+                    customTextField(
+                        controller: emailController,
+                        textInputType: TextInputType.emailAddress,
+                        hintText: 'Enter your email addresss',
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter your email address';
+                          } else if (!EmailValidator.validate(value)) {
+                            return 'Please provide a valid email address';
+                          }
+                        })
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.08),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Address',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.grey.withOpacity(0.9),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * 14,
+                            )),
+                    customTextField(
+                        controller: addressController,
+                        textCapitalization: TextCapitalization.words,
+                        hintText: 'Enter your address',
+                        validator: null)
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ));
+  }
+}

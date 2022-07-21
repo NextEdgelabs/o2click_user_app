@@ -1,13 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:o2click/authModule/model/userModel.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/servicesModule/providers/service_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+
+import '../../navigation/navigators.dart';
+import '../../navigation/routes.dart';
 
 class PaymentScreen extends StatefulWidget {
   final PaymentScreenArguments args;
@@ -53,24 +58,21 @@ class _PaymentScreenState extends State<PaymentScreen> {
     } else
       showSnackbar("Payment failed", Colors.red);
 
-    // Provider.of<OrderProvider>(context, listen: false)
-    //     .updateOrderTransactionStatus(
-    //   orderId: widget.args.placedOrder.id!,
-    //   status: 'Failed',
-    //   accessToken: Provider.of<Auth>(context, listen: false).user.accessToken!,
-    // );
+    Provider.of<ServiceProvider>(context, listen: false)
+        .updateServiceRequestTransactionStatus(
+      serviceRequestId: widget.args.serviceRequest.id,
+      status: 'Failed',
+      accessToken:
+          Provider.of<AuthProvider>(context, listen: false).user.accessToken,
+    );
   }
 
   void paymentSuccess(PaymentSuccessResponse paymentSuccessResponse) async {
     print("Success: " + paymentSuccessResponse.orderId.toString());
-    //
-    // Provider.of<OrderProvider>(context, listen: false)
-    //     .insertOrder(widget.args.placedOrder);
-    // Provider.of<Auth>(context, listen: false)
-    //     .updatePrintCredits(widget.args.placedOrder.appliedFreeCredits);
-    // Navigator.of(context).push(MaterialPageRoute(
-    //     builder: (context) =>
-    //         DoneScreen(calledFrom: 'paymentScreen', message: 'Done')));
+
+    Provider.of<ServiceProvider>(context, listen: false)
+        .insertServiceRequest(widget.args.serviceRequest);
+    push(context, NamedRoute.doneScreen);
   }
 
   getPayment() async {

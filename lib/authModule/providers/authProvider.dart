@@ -12,6 +12,7 @@ class AuthProvider with ChangeNotifier {
   final LocalStorage storage = LocalStorage('O2CLICK');
 
   String helpLink = '';
+  String razorPayId = '';
 
   int adminContact = 0;
   List bannerImages = [];
@@ -27,6 +28,11 @@ class AuthProvider with ChangeNotifier {
       final response = await http.post(Uri.parse(url),
           body: str, headers: {"Content-Type": "application/json"});
       final responseData = json.decode(response.body);
+      if (responseData['success']) {
+        if (type == "Razorpay") {
+          razorPayId = responseData['result']['value'];
+        }
+      }
       return responseData['result'];
     } catch (error) {
       print(error);
@@ -104,6 +110,7 @@ class AuthProvider with ChangeNotifier {
       if (responseData['message'] == 'User Already exists') {
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
+          address: responseData['result']['address'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           accessToken: responseData['accessToken'],
@@ -144,6 +151,7 @@ class AuthProvider with ChangeNotifier {
       if (responseData['success']) {
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
+          address: responseData['result']['address'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           gender: responseData['result']['gender'] ?? '',
@@ -200,32 +208,21 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  updateProfile({
-    required String fullName,
-    required String lastName,
-    required String email,
-    required String dob,
-    required String gender,
-    required String accessToken,
-    required String avatar,
-  }) async {
+  updateProfile(
+      {required Map<String, String> userBody,
+      required String accessToken}) async {
     final body = json.encode({});
     try {
       final url = '${webApi['domain']}${endPoint['updateProfile']}';
       var request = http.MultipartRequest('PUT', Uri.parse(url));
       var headers = {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer '
+        'Authorization': 'Bearer $accessToken'
       };
-      request.fields.addAll({
-        'fullName': fullName,
-        'lastName': lastName,
-        'email': email,
-        'dob': dob,
-        'gender': gender,
-      });
-      if (avatar != '') {
-        request.files.add(await http.MultipartFile.fromPath('avatar', avatar));
+      request.fields.addAll(userBody);
+      if (userBody['avatar'] != null && userBody['avatar'] != '') {
+        request.files.add(
+            await http.MultipartFile.fromPath('avatar', userBody['avatar']!));
       }
       request.headers.addAll(headers);
       http.StreamedResponse response = await request.send();
@@ -234,6 +231,7 @@ class AuthProvider with ChangeNotifier {
       if (responseData['success']) {
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
+          address: responseData['result']['address'],
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           countryCode: user.countryCode,
@@ -248,9 +246,9 @@ class AuthProvider with ChangeNotifier {
         );
         user = fetchedUser;
         notifyListeners();
-        return true;
+        return responseData;
       } else {
-        return false;
+        return {"success": false, "message": "Failed to update profile"};
       }
     } catch (e) {
       print(e);

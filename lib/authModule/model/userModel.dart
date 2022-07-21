@@ -7,6 +7,7 @@ class UserModal {
   String? fcmToken;
   String? gender;
   DateTime? dob;
+  String? address;
   String? countryCode;
   String? userRole;
   UserModal({
@@ -14,6 +15,7 @@ class UserModal {
     required this.accessToken,
     required this.phone,
     required this.email,
+    this.address,
     this.gender,
     this.dob,
     this.avatar,

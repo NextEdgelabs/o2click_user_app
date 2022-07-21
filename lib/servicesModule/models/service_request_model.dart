@@ -12,6 +12,7 @@ class ServiceRequest {
   final num amount;
   final String invoice;
   final String chatRoomId;
+  final String rzpOrderId;
   final DateTime createdAt;
 
   ServiceRequest({
@@ -26,6 +27,7 @@ class ServiceRequest {
     required this.amount,
     required this.invoice,
     required this.chatRoomId,
+    required this.rzpOrderId,
     required this.createdAt,
   });
 
@@ -41,5 +43,6 @@ class ServiceRequest {
       createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
       amount: requestData['amount'],
       invoice: requestData['invoice'] ?? '',
+      rzpOrderId: requestData['rzpOrderId'] ?? '',
       chatRoomId: requestData['chatRoomId'] ?? '');
 }

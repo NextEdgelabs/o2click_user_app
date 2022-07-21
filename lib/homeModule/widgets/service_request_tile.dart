@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/servicesModule/models/service_request_model.dart';
 
 import '../../fontSizes.dart';
@@ -14,106 +17,125 @@ class ServiceRequestTile extends StatelessWidget {
     double dH = MediaQuery.of(context).size.height;
     double dW = MediaQuery.of(context).size.width;
     double tS = MediaQuery.of(context).textScaleFactor;
-    return Container(
-      width: dW,
-      margin: EdgeInsets.only(top: dW * 0.04),
-      decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(width: 1, color: Colors.grey.withOpacity(0.1)),
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-                offset: Offset(0, 6),
-                color: Colors.grey.withOpacity(0.2),
-                spreadRadius: 1,
-                blurRadius: 8)
-          ]),
-      padding: EdgeInsets.symmetric(vertical: dW * 0.05, horizontal: dW * 0.05),
-      child: Column(children: [
-        Row(
-          children: [
-            Text('${serviceRequest.service.name} Service',
-                style: Theme.of(context).textTheme.headline2!.copyWith(
-                      color: Colors.black.withOpacity(0.5),
-                      fontWeight: FontWeight.w600,
-                      fontSize: tS * headline14,
-                    )),
-            Spacer(),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: Colors.yellow.shade700),
-            ),
-            Padding(
-              padding: EdgeInsets.only(left: dW * 0.02),
-              child: Text(serviceRequest.serviceStatus,
+    return GestureDetector(
+      onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
+          arguments: ServiceRequestDetailsScreenArguments(
+              serviceRequest: serviceRequest)),
+      child: Container(
+        width: dW,
+        margin: EdgeInsets.only(top: dW * 0.04),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(width: 1, color: Colors.grey.withOpacity(0.1)),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                  offset: Offset(0, 6),
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 8)
+            ]),
+        padding:
+            EdgeInsets.symmetric(vertical: dW * 0.05, horizontal: dW * 0.05),
+        child: Column(children: [
+          Row(
+            children: [
+              Text('${serviceRequest.service.name} Service',
                   style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Colors.yellow.shade700,
-                        fontWeight: FontWeight.w400,
-                        fontSize: tS * headline12,
+                        color: Colors.black.withOpacity(0.5),
+                        fontWeight: FontWeight.w600,
+                        fontSize: tS * headline14,
                       )),
-            )
-          ],
-        ),
-        if (serviceRequest.documents != null &&
-            serviceRequest.documents!.isNotEmpty)
-          Padding(
-            padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.02),
-            child: Row(
-              children: [
-                SvgPicture.asset('assets/svgIcons/document_icon.svg',
-                    height: dW * 0.05),
-                Padding(
-                  padding: EdgeInsets.only(left: dW * 0.02),
-                  child: Text("Document x ${serviceRequest.documents!.length}",
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w400,
-                            fontSize: tS * headline12,
-                          )),
-                ),
-                Spacer(),
-                Text("View Details  ",
+              Spacer(),
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle, color: Colors.yellow.shade700),
+              ),
+              Padding(
+                padding: EdgeInsets.only(left: dW * 0.02),
+                child: Text(serviceRequest.serviceStatus,
                     style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black.withOpacity(0.6),
+                          color: Colors.yellow.shade700,
                           fontWeight: FontWeight.w400,
                           fontSize: tS * headline12,
                         )),
-                SvgPicture.asset('assets/svgIcons/arrow_downward.svg',
-                    height: dW * 0.04)
-              ],
-            ),
+              )
+            ],
           ),
-        Divider(
-          thickness: 1,
-          color: Colors.grey.withOpacity(0.5),
-          height: dW * 0.04,
-        ),
-        Row(
-          children: [
-            SvgPicture.asset('assets/svgIcons/clock_icon.svg',
-                height: dW * 0.05),
+          if (serviceRequest.documents != null &&
+              serviceRequest.documents!.isNotEmpty)
             Padding(
-              padding: EdgeInsets.only(left: dW * 0.02),
-              child: Text(
-                  "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
+              padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.02),
+              child: Row(
+                children: [
+                  SvgPicture.asset('assets/svgIcons/document_icon.svg',
+                      height: dW * 0.05),
+                  Padding(
+                    padding: EdgeInsets.only(left: dW * 0.02),
+                    child: Text(
+                        "Document x ${serviceRequest.documents!.length}",
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * headline12,
+                            )),
+                  ),
+                ],
+              ),
+            ),
+          if (serviceRequest.audioNotes != null &&
+              serviceRequest.audioNotes!.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: dW * 0.015, bottom: dW * 0.02),
+              child: Row(
+                children: [
+                  SvgPicture.asset('assets/svgIcons/audio_note_icon_thick.svg',
+                      height: dW * 0.05),
+                  Padding(
+                    padding: EdgeInsets.only(left: dW * 0.02),
+                    child: Text(
+                        "Audio Notes x ${serviceRequest.audioNotes!.length}",
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * headline12,
+                            )),
+                  ),
+                ],
+              ),
+            ),
+          Divider(
+            thickness: 1,
+            color: Colors.grey.withOpacity(0.5),
+            height: dW * 0.04,
+          ),
+          Row(
+            children: [
+              SvgPicture.asset('assets/svgIcons/clock_icon.svg',
+                  height: dW * 0.05),
+              Padding(
+                padding: EdgeInsets.only(left: dW * 0.02),
+                child: Text(
+                    "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w400,
+                          fontSize: tS * headline12,
+                        )),
+              ),
+              Spacer(),
+              Text("\u20b9${serviceRequest.amount} paid",
                   style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w400,
+                        color: Colors.black.withOpacity(0.6),
+                        fontWeight: FontWeight.w500,
                         fontSize: tS * headline12,
                       )),
-            ),
-            Spacer(),
-            Text("\u20b9${serviceRequest.amount} paid",
-                style: Theme.of(context).textTheme.headline2!.copyWith(
-                      color: Colors.black.withOpacity(0.6),
-                      fontWeight: FontWeight.w500,
-                      fontSize: tS * headline12,
-                    )),
-          ],
-        ),
-      ]),
+            ],
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:o2click/accountModule/screens/edit_profile_screen.dart';
+import 'package:o2click/accountModule/screens/service_status_screen.dart';
 import 'package:o2click/authModule/screens/login_screen.dart';
 import 'package:o2click/authModule/screens/on_board_screen.dart';
 import 'package:o2click/authModule/screens/personal_info_screen.dart';
@@ -9,6 +11,7 @@ import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/servicesModule/screens/create_service_request_screen.dart';
 import 'package:o2click/servicesModule/screens/done_screen.dart';
 import 'package:o2click/servicesModule/screens/payment_screen.dart';
+import 'package:o2click/servicesModule/screens/service_request_details_screen.dart';
 import 'package:o2click/servicesModule/screens/services_screen.dart';
 import 'package:o2click/servicesModule/screens/view_documents_screen.dart';
 
@@ -48,6 +51,13 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.viewDocumentsScreen:
       return _getPageRoute(ViewDocumentsScreen(
           args: settings.arguments as ViewDocumentsScreenArguments));
+    case NamedRoute.serivceRequestDetailsScreen:
+      return _getPageRoute(ServiceRequestDetailsScreen(
+          args: settings.arguments as ServiceRequestDetailsScreenArguments));
+    case NamedRoute.editProfileScreen:
+      return _getPageRoute(EditProfileScreen());
+    case NamedRoute.serviceStatusScreen:
+      return _getPageRoute(ServiceStatusScreen());
     case NamedRoute.doneScreen:
       return _getPageRoute(DoneScreen());
     default:
