@@ -1,0 +1,461 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:o2click/commonFunctions.dart';
+import 'package:o2click/common_widgets.dart';
+import 'package:provider/provider.dart';
+
+import '../../commonWidgets/circular_loader.dart';
+import '../../commonWidgets/raised_button.dart';
+import '../../fontSizes.dart';
+import '../../navigation/navigators.dart';
+import '../model/userModel.dart';
+import '../providers/authProvider.dart';
+
+class AddAddressScreen extends StatefulWidget {
+  AddAddressScreen({this.addressToUpdate});
+  Address? addressToUpdate;
+
+  @override
+  State<AddAddressScreen> createState() => _AddAddressScreenState();
+}
+
+class _AddAddressScreenState extends State<AddAddressScreen> {
+  double dW = 0.0;
+  double dH = 0.0;
+  double tS = 0.0;
+  bool isSavingAddress = false;
+  String selectedType = '';
+  final buildingController = new TextEditingController();
+  final areaController = new TextEditingController();
+  final pincodeController = new TextEditingController();
+  final cityController = new TextEditingController();
+  final stateController = new TextEditingController();
+  final landMarkController = new TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  List typesOfAddress = ['Home', 'Office', 'Other'];
+
+  customTypeContainer(String type) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedType = type;
+        });
+      },
+      child: Container(
+          margin: EdgeInsets.only(right: dW * 0.03),
+          padding:
+              EdgeInsets.symmetric(horizontal: dW * 0.02, vertical: dW * 0.02),
+          decoration: BoxDecoration(
+              color: selectedType == type
+                  ? Theme.of(context).primaryColor
+                  : Colors.white,
+              border:
+                  Border.all(color: Theme.of(context).primaryColor, width: 1),
+              borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              SvgPicture.asset(
+                type == 'Home'
+                    ? 'assets/svgIcons/home_icon_thick.svg'
+                    : type == 'Office'
+                        ? 'assets/svgIcons/office_address_icon.svg'
+                        : 'assets/svgIcons/other_address_icon.svg',
+                color: selectedType == type
+                    ? Colors.white
+                    : Theme.of(context).primaryColor,
+                height: dW * 0.04,
+              ),
+              Text('  $type',
+                  style: Theme.of(context).textTheme.headline5!.copyWith(
+                      fontSize: tS * headline12,
+                      color: selectedType == type
+                          ? Colors.white
+                          : Theme.of(context).primaryColor,
+                      fontWeight: FontWeight.w500)),
+            ],
+          )),
+    );
+  }
+
+  customTextField(
+      {double? width,
+      required TextEditingController controller,
+      required String hintText,
+      TextInputType? textInputType,
+      TextCapitalization? textCapitalization,
+      required String? Function(String?)? validator}) {
+    return Container(
+      width: width,
+      child: TextFormField(
+        // inputFormatters: [
+        //   FilteringTextInputFormatter.digitsOnly
+        // ],
+        style: TextStyle(
+            fontSize: tS * headline14,
+            letterSpacing: .30,
+            fontWeight: FontWeight.w600),
+        decoration: InputDecoration(
+          hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
+              fontSize: tS * headline14,
+              color: Colors.black.withOpacity(0.4),
+              fontWeight: FontWeight.w500),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: dW * 0.034,
+            vertical: dW * 0.03,
+          ),
+          hintText: hintText,
+          counterText: "",
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          ),
+        ),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        cursorColor: Colors.black,
+        textCapitalization: textCapitalization != null
+            ? textCapitalization
+            : TextCapitalization.none,
+        controller: controller,
+        keyboardType:
+            textInputType != null ? textInputType : TextInputType.text,
+        maxLines: null,
+        onChanged: (value) {},
+        validator: validator,
+      ),
+    );
+  }
+
+  setInitialData() async {
+    // final user = Provider.of<AuthProvider>(context, listen: false).user;
+    selectedType = widget.addressToUpdate!.type;
+    buildingController.text = widget.addressToUpdate!.residence ?? '';
+    areaController.text = widget.addressToUpdate!.area ?? '';
+    pincodeController.text = widget.addressToUpdate!.pincode;
+    cityController.text = widget.addressToUpdate!.city;
+    stateController.text = widget.addressToUpdate!.state;
+    landMarkController.text = widget.addressToUpdate!.landmark ?? '';
+  }
+
+  addNewAddress() async {
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    if (widget.addressToUpdate == null) {
+      if (selectedType == '') {
+        showSnackbar('Please select the type of address', Colors.red);
+        return;
+      }
+      if (user.addresses != null && user.addresses!.isNotEmpty) {
+        for (int i = 0; i < user.addresses!.length; i++) {
+          if (user.addresses![i].type != 'Other' &&
+              user.addresses![i].type == selectedType) {
+            showSnackbar('$selectedType address already exists', Colors.red);
+            return;
+          }
+        }
+      }
+    }
+
+    setState(() {
+      isSavingAddress = true;
+    });
+    // String fullAddress = '';
+    // if (buildingController.text.trim().isNotEmpty) {
+    //   fullAddress += buildingController.text.trim() + ', ';
+    // }
+    // if (areaController.text.trim().isNotEmpty) {
+    //   fullAddress += areaController.text.trim() + ', ';
+    // }
+    // if (cityController.text.trim().isNotEmpty) {
+    //   fullAddress += cityController.text.trim() + ', ';
+    // }
+    // if (stateController.text.trim().isNotEmpty) {
+    //   fullAddress += stateController.text.trim() + ', ';
+    // }
+    // if (pincodeController.text.trim().isNotEmpty) {
+    //   fullAddress += pincodeController.text.trim();
+    // }
+    // if (landMarkController.text.trim().isNotEmpty) {
+    //   fullAddress += ', ' + landMarkController.text.trim();
+    // }
+
+    Map<String, String> userBody = {
+      "address": json.encode(
+        {
+          "index": widget.addressToUpdate != null
+              ? widget.addressToUpdate!.index
+              : user.addresses != null
+                  ? user.addresses!.length + 1
+                  : 1,
+          "type": selectedType,
+          if (buildingController.text.trim().isNotEmpty)
+            "residence": buildingController.text.trim(),
+          if (areaController.text.trim().isNotEmpty)
+            "area": areaController.text.trim(),
+          "city": cityController.text.trim(),
+          "state": stateController.text.trim(),
+          "pincode": pincodeController.text.trim(),
+          if (landMarkController.text.trim().isNotEmpty)
+            "landmark": landMarkController.text.trim()
+        },
+      ),
+      "update": json.encode(widget.addressToUpdate != null ? true : false)
+    };
+
+    final response = await Provider.of<AuthProvider>(context, listen: false)
+        .addNewAddress(userBody: userBody, accessToken: user.accessToken);
+    if (response['success']) {
+      pop(context);
+      showSnackbar(response['message'], Theme.of(context).primaryColor);
+    } else {
+      showSnackbar(response['message'], Colors.red);
+    }
+    setState(() {
+      isSavingAddress = false;
+    });
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if (widget.addressToUpdate != null) setInitialData();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    dH = MediaQuery.of(context).size.height;
+    dW = MediaQuery.of(context).size.width;
+    tS = MediaQuery.of(context).textScaleFactor;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: customAppBar(context: context, text: "Add Address"),
+      body: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            Expanded(
+              child: SizedBox(
+                child: SingleChildScrollView(
+                  physics: BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics()),
+                  padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: dW * 0.06),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: dW * 0.015),
+                          child: Text(
+                              'Flat no., House no., Building, Apartment',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        customTextField(
+                            controller: buildingController,
+                            textCapitalization: TextCapitalization.words,
+                            hintText: '',
+                            validator: null),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
+                          child: Text('Area, Street, Sector, Village',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        customTextField(
+                            controller: areaController,
+                            textCapitalization: TextCapitalization.words,
+                            hintText: '',
+                            validator: null),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
+                          child: Text('Pincode*',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        customTextField(
+                            controller: pincodeController,
+                            textInputType: TextInputType.number,
+                            hintText: 'Pincode (Required)',
+                            validator: (val) {
+                              if (val!.isEmpty || val == '') {
+                                return 'Please enter your pincode';
+                              }
+                              if (val.length != 6) {
+                                return 'Please enter valid pincode';
+                              }
+                            }),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          EdgeInsets.only(bottom: dW * 0.015),
+                                      child: Text('City*',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline5!
+                                              .copyWith(
+                                                  fontSize: tS * headline14,
+                                                  color: Colors.black
+                                                      .withOpacity(0.7),
+                                                  fontWeight: FontWeight.w400)),
+                                    ),
+                                    customTextField(
+                                        width: dW * 0.44,
+                                        controller: cityController,
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        hintText: 'City (Required)',
+                                        validator: (val) {
+                                          if (val!.isEmpty || val == '') {
+                                            return 'Please enter your city';
+                                          }
+                                        }),
+                                  ]),
+                              Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          EdgeInsets.only(bottom: dW * 0.015),
+                                      child: Text('State*',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline5!
+                                              .copyWith(
+                                                  fontSize: tS * headline14,
+                                                  color: Colors.black
+                                                      .withOpacity(0.7),
+                                                  fontWeight: FontWeight.w400)),
+                                    ),
+                                    customTextField(
+                                        width: dW * 0.44,
+                                        controller: stateController,
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        hintText: 'State (Required)',
+                                        validator: (val) {
+                                          if (val!.isEmpty || val == '') {
+                                            return 'Please enter your state';
+                                          }
+                                        }),
+                                  ]),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
+                          child: Text('Landmark (Optional)',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        customTextField(
+                            controller: landMarkController,
+                            textCapitalization: TextCapitalization.sentences,
+                            hintText: '',
+                            validator: null),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
+                          child: Text('Type Of Address',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        Row(
+                          children: [
+                            ...typesOfAddress
+                                .map((type) => customTypeContainer(type))
+                          ],
+                        ),
+                        SizedBox(height: dW * 0.04),
+                      ]),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(
+                  top: dW * 0.03,
+                  bottom: dW * 0.03,
+                  left: dW * 0.04,
+                  right: dW * 0.04),
+              child: buildRaisedButton(
+                dW,
+                dW * 0.12,
+                () => addNewAddress(),
+                isSavingAddress
+                    ? circularForButton(dW * 0.05)
+                    : Text(
+                        'Save Address & Procced',
+                        style: Theme.of(context).textTheme.headline2?.copyWith(
+                              fontSize: tS * 16,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: .50,
+                              color: Colors.white,
+                            ),
+                      ),
+                TargetPlatform.android,
+                Theme.of(context).primaryColor,
+                10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

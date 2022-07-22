@@ -4,9 +4,11 @@ import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/fontSizes.dart';
+import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
+import '../../commonWidgets/dialog_Box.dart';
 import '../../navigation/navigators.dart';
 
 class MoreScreen extends StatefulWidget {
@@ -56,6 +58,37 @@ class _MoreScreenState extends State<MoreScreen> {
           Divider(thickness: 1, color: Colors.grey.withOpacity(0.6))
       ],
     );
+  }
+
+  showDialogueBox() async {
+    customDialogBox(
+      okBtnPress: () {
+        logout();
+        return false;
+      },
+      cancelBtnPress: () {
+        Navigator.pop(context);
+        return false;
+      },
+      context: context,
+      contentStyle: TextStyle(fontSize: tS * 15),
+      title: 'Alert!',
+      titleStyle: TextStyle(fontSize: tS * 20, fontWeight: FontWeight.w500),
+      content: 'Are you sure you want to logout?',
+      okBtnText: 'YES, LOGOUT',
+      cancelBtnText: 'NO',
+      okBtnStyle: TextStyle(color: Theme.of(context).primaryColor),
+      cancelBtnStyle: TextStyle(color: Colors.grey),
+    );
+  }
+
+  logout() async {
+    final response =
+        await Provider.of<AuthProvider>(context, listen: false).logout();
+    if (response) {
+      pushAndRemoveUntil(context, NamedRoute.loginScreen,
+          arguments: LoginScreenArguments());
+    }
   }
 
   @override
@@ -115,19 +148,20 @@ class _MoreScreenState extends State<MoreScreen> {
                       svgIcon: 'assets/svgIcons/document_icon_thin.svg',
                       text: 'Service Status'),
                   customOptionTile(
-                      onTap: () {},
+                      onTap: () =>
+                          push(context, NamedRoute.selectLanguageScreen),
                       svgIcon: 'assets/svgIcons/language_icon.svg',
                       text: 'Language'),
                   customOptionTile(
-                      onTap: () {},
+                      onTap: () => push(context, NamedRoute.settingsScreen),
                       svgIcon: 'assets/svgIcons/settings_icon.svg',
                       text: 'Settings'),
                   customOptionTile(
-                      onTap: () {},
+                      onTap: () => push(context, NamedRoute.helpScreen),
                       svgIcon: 'assets/svgIcons/help_icon.svg',
                       text: 'Help'),
                   customOptionTile(
-                      onTap: () {},
+                      onTap: () => showDialogueBox(),
                       svgIcon: 'assets/svgIcons/logout_icon.svg',
                       text: 'Logout',
                       showDivider: false),

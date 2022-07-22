@@ -10,6 +10,12 @@ class ServiceProvider with ChangeNotifier {
   List<Service> get services => [..._services];
   List<ServiceRequest> _serviceRequests = [];
   List<ServiceRequest> get serviceRequests => [..._serviceRequests];
+  List<ServiceRequest> _pendingServiceRequests = [];
+  List<ServiceRequest> get pendingServiceRequests =>
+      [..._pendingServiceRequests];
+  List<ServiceRequest> _completedServiceRequests = [];
+  List<ServiceRequest> get completedServiceRequests =>
+      [..._completedServiceRequests];
 
   fetchAllServices(
       {required Map serviceBody, required String accessToken}) async {
@@ -66,12 +72,26 @@ class ServiceProvider with ChangeNotifier {
       final body = serviceBody;
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
-      _serviceRequests.clear();
+      if (serviceBody['pending'] != null && serviceBody['pending']) {
+        _pendingServiceRequests.clear();
+      } else if (serviceBody['completed'] != null && serviceBody['completed']) {
+        _completedServiceRequests.clear();
+      } else {
+        _serviceRequests.clear();
+      }
+
       if (response['success']) {
         response['result'].forEach((request) {
           final newServiceRequest =
               ServiceRequest.jsonToServiceRequest(request);
-          _serviceRequests.add(newServiceRequest);
+          if (serviceBody['pending'] != null && serviceBody['pending']) {
+            _pendingServiceRequests.add(newServiceRequest);
+          } else if (serviceBody['completed'] != null &&
+              serviceBody['completed']) {
+            _completedServiceRequests.add(newServiceRequest);
+          } else {
+            _serviceRequests.add(newServiceRequest);
+          }
         });
       }
       notifyListeners();

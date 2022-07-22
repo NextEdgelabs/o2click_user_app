@@ -1,7 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/common_widgets.dart';
 import 'package:o2click/homeModule/models/promotional_banner_model.dart';
 import 'package:o2click/homeModule/providers/homeProvider.dart';
 import 'package:o2click/homeModule/widgets/service_request_tile.dart';
@@ -126,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    UserModal user = Provider.of<AuthProvider>(context).user;
     banners = Provider.of<HomeProvider>(context).banners;
     serviceRequests = Provider.of<ServiceProvider>(context).serviceRequests;
 
@@ -140,9 +143,14 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CircleAvatar(
-                    radius: dW * 0.05,
-                    backgroundColor: Colors.grey,
+                  GestureDetector(
+                    onTap: () => push(context, NamedRoute.editProfileScreen),
+                    child: getProfilePic(
+                        context: context,
+                        name: user.fullName,
+                        avatar: user.avatar,
+                        radius: dW * 0.12,
+                        tS: tS),
                   ),
                   Container(
                     padding: EdgeInsets.all(3),

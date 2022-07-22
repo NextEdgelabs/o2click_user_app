@@ -23,4 +23,12 @@ class NamedRoute {
   // Account Module
   static const String editProfileScreen = "/editProfileScreen";
   static const String serviceStatusScreen = "/serviceStatusScreen";
+  static const String selectLanguageScreen = "/selectLanguageScreen";
+  static const String selectAddressScreen = "/selectAddressScreen";
+  static const String addAddressScreen = "/addAddressScreen";
+  static const String settingsScreen = "/settingsScreen";
+  static const String helpScreen = "/helpScreen";
+
+  // Chat Module
+  static const String chatScreen = "/chatScreen";
 }

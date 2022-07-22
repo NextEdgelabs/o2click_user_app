@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 
+import '../../commonWidgets/circular_loader.dart';
+import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
 
@@ -21,6 +23,70 @@ class _ServiceRequestDetailsScreenState
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
+  bool isSubmittingFeedback = false;
+  final feedBackController = new TextEditingController();
+
+  feedBackTextField(
+      {required TextEditingController controller,
+      required String hintText,
+      TextInputType? textInputType,
+      TextCapitalization? textCapitalization,
+      required String? Function(String?)? validator}) {
+    return TextFormField(
+      // inputFormatters: [
+      //   FilteringTextInputFormatter.digitsOnly
+      // ],
+      style: TextStyle(
+          fontSize: tS * headline12,
+          letterSpacing: .30,
+          fontWeight: FontWeight.w600),
+      decoration: InputDecoration(
+        hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
+            fontSize: tS * headline12,
+            color: Colors.black.withOpacity(0.4),
+            fontWeight: FontWeight.w500),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: dW * 0.034,
+          vertical: dW * 0.04,
+        ),
+        hintText: hintText,
+        counterText: "",
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+      ),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      cursorColor: Colors.black,
+      textCapitalization: textCapitalization != null
+          ? textCapitalization
+          : TextCapitalization.none,
+      controller: controller,
+      keyboardType: textInputType != null ? textInputType : TextInputType.text,
+      maxLines: 5,
+      onChanged: (value) {},
+      validator: validator,
+    );
+  }
 
   customTile(
       {required String svgIcon,
@@ -57,6 +123,16 @@ class _ServiceRequestDetailsScreenState
         ]),
       ),
     );
+  }
+
+  Color get serviceStatusColor {
+    if (widget.args.serviceRequest.serviceStatus == 'Complete') {
+      return Colors.green;
+    } else if (widget.args.serviceRequest.serviceStatus == 'Pending') {
+      return Colors.yellow.shade700;
+    } else {
+      return Colors.red;
+    }
   }
 
   @override
@@ -97,15 +173,14 @@ class _ServiceRequestDetailsScreenState
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.yellow.shade700),
+                          shape: BoxShape.circle, color: serviceStatusColor),
                     ),
                     Padding(
                       padding: EdgeInsets.only(left: dW * 0.02),
                       child: Text(widget.args.serviceRequest.serviceStatus,
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.yellow.shade700,
+                                    color: serviceStatusColor,
                                     fontWeight: FontWeight.w400,
                                     fontSize: tS * headline12,
                                   )),
@@ -250,6 +325,165 @@ class _ServiceRequestDetailsScreenState
                     ),
                   ),
                 ),
+                if (widget.args.serviceRequest.serviceStatus == "Complete")
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: Theme.of(context)
+                                  .primaryColor
+                                  .withOpacity(0.1)),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: dW * 0.02, vertical: dW * 0.02),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Find Reasponse',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Theme.of(context).primaryColor,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: tS * headline14,
+                                      )),
+                              Padding(
+                                padding: EdgeInsets.only(top: dW * 0.03),
+                                child: Text(
+                                    'Your application is submitted successfully. You can download the attached file from below',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2!
+                                        .copyWith(
+                                          color: Theme.of(context).primaryColor,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: tS * headline12,
+                                        )),
+                              ),
+                              Container(
+                                width: dW,
+                                constraints:
+                                    BoxConstraints(minHeight: dW * 0.1),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: dW * 0.04, vertical: dW * 0.03),
+                                margin: EdgeInsets.only(
+                                    bottom: dW * 0.02, top: dW * 0.03),
+                                decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        width: 1,
+                                        color: Colors.grey.withOpacity(0.12)),
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          offset: Offset(0, 6),
+                                          color: Colors.grey.withOpacity(0.25),
+                                          spreadRadius: 1,
+                                          blurRadius: 3)
+                                    ]),
+                                child: Row(children: [
+                                  SvgPicture.asset(
+                                      'assets/svgIcons/document_icon_thin.svg',
+                                      color: Theme.of(context).primaryColor,
+                                      height: dW * 0.06),
+                                  Padding(
+                                      padding: EdgeInsets.only(left: 8),
+                                      child: Text(
+                                          'Document x ${widget.args.serviceRequest.documents!.length}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline2!
+                                              .copyWith(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: tS * headline14,
+                                              ))),
+                                  Spacer(),
+                                  GestureDetector(
+                                    onTap: () {},
+                                    child: Container(
+                                      padding: EdgeInsets.all(2),
+                                      color: Colors.transparent,
+                                      child: SvgPicture.asset(
+                                          'assets/svgIcons/download_icon.svg',
+                                          color: Theme.of(context).primaryColor,
+                                          height: dW * 0.06),
+                                    ),
+                                  ),
+                                ]),
+                              ),
+                            ],
+                          )),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.1, bottom: dW * 0.04),
+                        child: Text("Give feedback",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline16,
+                                    )),
+                      ),
+                      Text("Rate your experience",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline14,
+                                  )),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.05, bottom: dW * 0.02),
+                        child: Text(
+                            "Give your feedback, your feedback is valuable for us",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                      ),
+                      feedBackTextField(
+                          controller: feedBackController,
+                          hintText: 'Write your feedback here...',
+                          validator: null),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.04, bottom: dW * 0.03),
+                        child: buildRaisedButton(
+                          dW,
+                          dW * 0.12,
+                          () {},
+                          isSubmittingFeedback
+                              ? circularForButton(dW * 0.05)
+                              : Text(
+                                  'Submit Feedback',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: tS * 16,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: .50,
+                                        color: Colors.white,
+                                      ),
+                                ),
+                          TargetPlatform.android,
+                          Theme.of(context).primaryColor,
+                          10,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: dW * 0.02),
+                        child: Divider(
+                            thickness: 1, color: Colors.grey.withOpacity(0.5)),
+                      )
+                    ],
+                  ),
+
                 SizedBox(height: dW * 0.02),
                 if (widget.args.serviceRequest.documents != null &&
                     widget.args.serviceRequest.documents!.isNotEmpty)
@@ -295,7 +529,7 @@ class _ServiceRequestDetailsScreenState
                               fontSize: tS * headline14,
                             ))),
                 customTile(
-                    onTap: () {},
+                    onTap: () => push(context, NamedRoute.chatScreen),
                     svgIcon: 'assets/svgIcons/chat_support_icon.svg',
                     content: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

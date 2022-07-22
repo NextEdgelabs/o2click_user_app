@@ -108,9 +108,18 @@ class AuthProvider with ChangeNotifier {
           body: str, headers: {"Content-Type": "application/json"});
       final responseData = json.decode(response.body);
       if (responseData['message'] == 'User Already exists') {
+        List<Address> addresses = [];
+        if (responseData['result']['addresses'] != null) {
+          responseData['result']['addresses'].forEach((address) {
+            addresses.add(Address.jsonToAddress(address));
+          });
+        }
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
-          address: responseData['result']['address'],
+          addresses: addresses,
+          currentAddress: responseData['result']['currentAddress'] != null
+              ? Address.jsonToAddress(responseData['result']['currentAddress'])
+              : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           accessToken: responseData['accessToken'],
@@ -149,9 +158,18 @@ class AuthProvider with ChangeNotifier {
       final response = await http.post(url, body: body, headers: headers);
       final responseData = json.decode(response.body);
       if (responseData['success']) {
+        List<Address> addresses = [];
+        if (responseData['result']['addresses'] != null) {
+          responseData['result']['addresses'].forEach((address) {
+            addresses.add(Address.jsonToAddress(address));
+          });
+        }
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
-          address: responseData['result']['address'],
+          addresses: addresses,
+          currentAddress: responseData['result']['currentAddress'] != null
+              ? Address.jsonToAddress(responseData['result']['currentAddress'])
+              : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           gender: responseData['result']['gender'] ?? '',
@@ -229,9 +247,18 @@ class AuthProvider with ChangeNotifier {
       final respStr = await response.stream.bytesToString();
       final responseData = json.decode(respStr);
       if (responseData['success']) {
+        List<Address> addresses = [];
+        if (responseData['result']['addresses'] != null) {
+          responseData['result']['addresses'].forEach((address) {
+            addresses.add(Address.jsonToAddress(address));
+          });
+        }
         UserModal fetchedUser = UserModal(
           fullName: responseData['result']['fullName'],
-          address: responseData['result']['address'],
+          addresses: addresses,
+          currentAddress: responseData['result']['currentAddress'] != null
+              ? Address.jsonToAddress(responseData['result']['currentAddress'])
+              : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           countryCode: user.countryCode,
@@ -249,6 +276,63 @@ class AuthProvider with ChangeNotifier {
         return responseData;
       } else {
         return {"success": false, "message": "Failed to update profile"};
+      }
+    } catch (e) {
+      print(e);
+      throw e;
+    }
+  }
+
+  addNewAddress(
+      {required Map<String, String> userBody,
+      required String accessToken}) async {
+    final body = json.encode({});
+    try {
+      final url = '${webApi['domain']}${endPoint['addNewAddress']}';
+      var request = http.MultipartRequest('PUT', Uri.parse(url));
+      var headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $accessToken'
+      };
+      request.fields.addAll(userBody);
+      request.headers.addAll(headers);
+      http.StreamedResponse response = await request.send();
+      final respStr = await response.stream.bytesToString();
+      final responseData = json.decode(respStr);
+      if (responseData['success']) {
+        List<Address> addresses = [];
+        if (responseData['result']['addresses'] != null) {
+          responseData['result']['addresses'].forEach((address) {
+            addresses.add(Address.jsonToAddress(address));
+          });
+        }
+        UserModal fetchedUser = UserModal(
+          fullName: responseData['result']['fullName'],
+          addresses: addresses,
+          currentAddress: responseData['result']['currentAddress'] != null
+              ? Address.jsonToAddress(responseData['result']['currentAddress'])
+              : null,
+          phone: responseData['result']['phone'],
+          email: responseData['result']['email'],
+          countryCode: user.countryCode,
+          userRole: user.userRole,
+          dob: DateTime.parse(responseData['result']['dob']),
+          gender: responseData['result']['gender'],
+          accessToken: accessToken,
+          fcmToken: user.fcmToken,
+          avatar: responseData['result']['avatar'] == null
+              ? ''
+              : responseData['result']['avatar'],
+        );
+        user = fetchedUser;
+        notifyListeners();
+        return responseData;
+      } else {
+        return {
+          "success": false,
+          "message":
+              "Failed to ${userBody['update']} ? 'update' : 'add'} address"
+        };
       }
     } catch (e) {
       print(e);
@@ -325,5 +409,12 @@ class AuthProvider with ChangeNotifier {
       print(error);
       throw error;
     }
+  }
+
+  logout() async {
+    // user = null;
+    await storage.clear();
+    notifyListeners();
+    return true;
   }
 }

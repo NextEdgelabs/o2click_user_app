@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:o2click/accountModule/screens/edit_profile_screen.dart';
+import 'package:o2click/accountModule/screens/help_screen.dart';
+import 'package:o2click/accountModule/screens/select_address_screen.dart';
+import 'package:o2click/accountModule/screens/select_language_screen.dart';
 import 'package:o2click/accountModule/screens/service_status_screen.dart';
+import 'package:o2click/accountModule/screens/settings_screen.dart';
+import 'package:o2click/authModule/model/userModel.dart';
+import 'package:o2click/authModule/screens/add_address_screen.dart';
 import 'package:o2click/authModule/screens/login_screen.dart';
 import 'package:o2click/authModule/screens/on_board_screen.dart';
 import 'package:o2click/authModule/screens/personal_info_screen.dart';
 import 'package:o2click/authModule/screens/verify_otp_screen.dart';
+import 'package:o2click/chatModule/screens/chat_screen.dart';
 import 'package:o2click/homeModule/screens/homeScreen.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
@@ -58,6 +65,21 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceStatusScreen:
       return _getPageRoute(ServiceStatusScreen());
+    case NamedRoute.selectAddressScreen:
+      return _getPageRoute(SelectAddressScreen());
+    case NamedRoute.selectLanguageScreen:
+      return _getPageRoute(SelectLanguageScreen());
+    case NamedRoute.settingsScreen:
+      return _getPageRoute(SettingsScreen());
+    case NamedRoute.helpScreen:
+      return _getPageRoute(HelpScreen());
+    case NamedRoute.chatScreen:
+      return _getPageRoute(ChatScreen());
+    case NamedRoute.addAddressScreen:
+      return _getPageRoute(AddAddressScreen(
+        addressToUpdate:
+            settings.arguments != null ? settings.arguments as Address : null,
+      ));
     case NamedRoute.doneScreen:
       return _getPageRoute(DoneScreen());
     default:

@@ -13,6 +13,7 @@ class ServiceRequest {
   final String invoice;
   final String chatRoomId;
   final String rzpOrderId;
+  DateTime? completedOn;
   final DateTime createdAt;
 
   ServiceRequest({
@@ -28,6 +29,7 @@ class ServiceRequest {
     required this.invoice,
     required this.chatRoomId,
     required this.rzpOrderId,
+    this.completedOn,
     required this.createdAt,
   });
 
@@ -40,6 +42,9 @@ class ServiceRequest {
       serviceStatus: requestData['serviceStatus'],
       service: Service.jsonToService(requestData['service']),
       dueDate: DateTime.parse(requestData['dueDate']).toLocal(),
+      completedOn: requestData['completedOn'] != null
+          ? DateTime.parse(requestData['completedOn']).toLocal()
+          : null,
       createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
       amount: requestData['amount'],
       invoice: requestData['invoice'] ?? '',

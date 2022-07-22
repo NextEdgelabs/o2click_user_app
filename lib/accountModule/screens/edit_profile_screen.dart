@@ -9,6 +9,7 @@ import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/commonWidgets/gallery_or_cam_bottom_sheet.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
 import '../../commonFunctions.dart';
@@ -35,24 +36,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   getInitialData() async {
     user = Provider.of<AuthProvider>(context, listen: false).user;
-    if (user.address == null) {
-      user.address = '';
-    }
     nameController.text = user.fullName;
     phoneController.text = user.phone;
     emailController.text = user.email;
-    addressController.text = user.address!;
   }
 
   bool get isDataChanged =>
       user.fullName != nameController.text ||
       user.phone != phoneController.text ||
       user.email != emailController.text ||
-      user.address != addressController.text ||
       selectedProfilePic != null;
 
   customTextField(
       {required TextEditingController controller,
+      bool readOnly = false,
+      Function? onTap,
       required String hintText,
       TextInputType? textInputType,
       TextCapitalization? textCapitalization,
@@ -67,6 +65,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               // inputFormatters: [
               //   FilteringTextInputFormatter.digitsOnly
               // ],
+              onTap: () => onTap != null ? onTap() : null,
+              readOnly: readOnly,
               style: TextStyle(
                   fontSize: tS * headline14, fontWeight: FontWeight.w500),
               decoration: InputDecoration(
@@ -173,12 +173,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     getInitialData();
   }
 
+  String getFullAddress() {
+    String address = '';
+    if (user.currentAddress!.residence != null)
+      address += user.currentAddress!.residence! + ', ';
+    if (user.currentAddress!.area != null)
+      address += user.currentAddress!.area! + ', ';
+    address += user.currentAddress!.city + ', ';
+    address += user.currentAddress!.state + ', ';
+    address += user.currentAddress!.pincode;
+    if (user.currentAddress!.landmark != null)
+      address += ', ' + user.currentAddress!.landmark!;
+    return address;
+  }
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     user = Provider.of<AuthProvider>(context).user;
+
+    addressController.text =
+        user.currentAddress != null ? getFullAddress() : '';
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -329,6 +346,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )),
                     customTextField(
                         controller: addressController,
+                        readOnly: true,
+                        onTap: () =>
+                            push(context, NamedRoute.selectAddressScreen),
                         textCapitalization: TextCapitalization.words,
                         hintText: 'Enter your address',
                         validator: null)

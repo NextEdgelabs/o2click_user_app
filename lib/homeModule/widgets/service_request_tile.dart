@@ -12,6 +12,16 @@ class ServiceRequestTile extends StatelessWidget {
   ServiceRequestTile({required this.serviceRequest});
   final ServiceRequest serviceRequest;
 
+  Color get serviceStatusColor {
+    if (serviceRequest.serviceStatus == 'Complete') {
+      return Colors.green;
+    } else if (serviceRequest.serviceStatus == 'Pending') {
+      return Colors.yellow.shade700;
+    } else {
+      return Colors.red;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     double dH = MediaQuery.of(context).size.height;
@@ -51,13 +61,13 @@ class ServiceRequestTile extends StatelessWidget {
                 width: 6,
                 height: 6,
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: Colors.yellow.shade700),
+                    shape: BoxShape.circle, color: serviceStatusColor),
               ),
               Padding(
                 padding: EdgeInsets.only(left: dW * 0.02),
                 child: Text(serviceRequest.serviceStatus,
                     style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.yellow.shade700,
+                          color: serviceStatusColor,
                           fontWeight: FontWeight.w400,
                           fontSize: tS * headline12,
                         )),
@@ -111,29 +121,56 @@ class ServiceRequestTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             height: dW * 0.04,
           ),
-          Row(
-            children: [
-              SvgPicture.asset('assets/svgIcons/clock_icon.svg',
-                  height: dW * 0.05),
-              Padding(
-                padding: EdgeInsets.only(left: dW * 0.02),
-                child: Text(
-                    "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * headline12,
-                        )),
-              ),
-              Spacer(),
-              Text("\u20b9${serviceRequest.amount} paid",
-                  style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Colors.black.withOpacity(0.6),
-                        fontWeight: FontWeight.w500,
-                        fontSize: tS * headline12,
-                      )),
-            ],
-          ),
+          serviceRequest.serviceStatus != 'Complete'
+              ? Row(
+                  children: [
+                    SvgPicture.asset('assets/svgIcons/clock_icon.svg',
+                        height: dW * 0.05),
+                    Padding(
+                      padding: EdgeInsets.only(left: dW * 0.02),
+                      child: Text(
+                          "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline12,
+                                  )),
+                    ),
+                    Spacer(),
+                    Text("\u20b9${serviceRequest.amount} paid",
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black.withOpacity(0.6),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * headline12,
+                            )),
+                  ],
+                )
+              : Row(
+                  children: [
+                    SvgPicture.asset('assets/svgIcons/complete_icon.svg',
+                        height: dW * 0.05),
+                    if (serviceRequest.completedOn != null)
+                      Padding(
+                        padding: EdgeInsets.only(left: dW * 0.02),
+                        child: Text(
+                            "${DateFormat('dd MMM yyyy').format(serviceRequest.completedOn!)}",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                      ),
+                    Spacer(),
+                    Text("\u20b9${serviceRequest.amount} paid",
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black.withOpacity(0.6),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * headline12,
+                            )),
+                  ],
+                ),
         ]),
       ),
     );
