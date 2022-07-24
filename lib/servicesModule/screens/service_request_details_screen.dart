@@ -529,7 +529,8 @@ class _ServiceRequestDetailsScreenState
                               fontSize: tS * headline14,
                             ))),
                 customTile(
-                    onTap: () => push(context, NamedRoute.chatScreen),
+                    onTap: () => push(context, NamedRoute.chatScreen,
+                        arguments: widget.args.serviceRequest),
                     svgIcon: 'assets/svgIcons/chat_support_icon.svg',
                     content: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

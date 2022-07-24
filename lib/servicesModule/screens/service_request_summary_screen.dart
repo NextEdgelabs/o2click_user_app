@@ -15,6 +15,7 @@ import 'package:o2click/servicesModule/screens/payment_screen.dart';
 import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
 
+import '../../authModule/model/userModel.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/raised_button.dart';
@@ -43,6 +44,7 @@ class _ServiceReuqestSummaryScreenState
   int CGSTAmount = 10;
   num totalAmount = 0;
   ServiceRequest? placedServiceRequest;
+  late UserModal user;
 
   priceSummaryContainer() {
     return Container(
@@ -227,12 +229,25 @@ class _ServiceReuqestSummaryScreenState
     );
   }
 
+  String getFullAddress(Address addressModel) {
+    String address = '';
+    if (addressModel.residence != null)
+      address += addressModel.residence! + ', ';
+    if (addressModel.area != null) address += addressModel.area! + ', ';
+    address += addressModel.city + ', ';
+    address += addressModel.state + ', ';
+    address += addressModel.pincode;
+    if (addressModel.landmark != null) address += ', ' + addressModel.landmark!;
+    return address;
+  }
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     totalAmount = widget.args.service.price + SGSTAmount + CGSTAmount;
+    user = Provider.of<AuthProvider>(context).user;
     return WillPopScope(
       onWillPop: () async {
         if (placedServiceRequest != null) {
@@ -350,21 +365,86 @@ class _ServiceReuqestSummaryScreenState
                       child: Divider(
                           thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add,
-                            color: Theme.of(context).primaryColor,
-                            size: dW * 0.04),
-                        Text(' Add address',
-                            style:
-                                Theme.of(context).textTheme.headline2?.copyWith(
-                                      fontSize: tS * headline16,
-                                      fontWeight: FontWeight.w500,
-                                      color: Theme.of(context).primaryColor,
-                                    )),
-                      ],
-                    )
+                    user.currentAddress != null
+                        ? Row(
+                            children: [
+                              SvgPicture.asset(
+                                  'assets/svgIcons/location_icon.svg',
+                                  height: dW * 0.06),
+                              Text('  ${user.currentAddress!.type}  ',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: tS * headline14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
+                                      )),
+                              Container(
+                                width: dW * 0.5,
+                                child: Text(
+                                    getFullAddress(user.currentAddress!),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: tS * headline12,
+                                          fontWeight: FontWeight.w200,
+                                          color: Colors.black,
+                                        )),
+                              ),
+                              Spacer(),
+                              GestureDetector(
+                                onTap: () => push(
+                                    context, NamedRoute.selectAddressScreen),
+                                child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: dW * 0.022,
+                                        vertical: dW * 0.01),
+                                    decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(
+                                            color:
+                                                Theme.of(context).primaryColor,
+                                            width: 1),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
+                                    child: Text("Change",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline2!
+                                            .copyWith(
+                                              color: Theme.of(context)
+                                                  .primaryColor,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: tS * headline12,
+                                            ))),
+                              )
+                            ],
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add,
+                                  color: Theme.of(context).primaryColor,
+                                  size: dW * 0.04),
+                              GestureDetector(
+                                onTap: () => push(
+                                    context, NamedRoute.selectAddressScreen),
+                                child: Text(' Add address',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: tS * headline16,
+                                          fontWeight: FontWeight.w500,
+                                          color: Theme.of(context).primaryColor,
+                                        )),
+                              ),
+                            ],
+                          )
                   ],
                 )),
               )),

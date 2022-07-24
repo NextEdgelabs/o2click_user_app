@@ -50,6 +50,7 @@ class ThemeNotifier with ChangeNotifier {
   final lightTheme = ThemeData(
     primaryColor: Color(0xFFFA7C59),
     brightness: Brightness.light,
+    colorScheme: ColorScheme.light(primary: Color(0xFFFA7C59)),
     buttonColor: Color(0xFFFA7C59),
     accentColor: Color(0xffECA215),
     fontFamily: 'Poppins',

@@ -49,34 +49,37 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
-      builder: (builder) => Container(
-        height: height * 0.3,
-        child: Stack(
-          children: [
-            CupertinoDatePicker(
-              initialDateTime: selectedDate,
-              onDateTimeChanged: (DateTime date) {
-                selectedDate = date;
-                dobController.text =
-                    DateFormat('dd-MMM-yyyy').format(selectedDate!);
-              },
-              minimumYear: 1950,
-              maximumYear: 2250,
-              mode: CupertinoDatePickerMode.date,
-            ),
-            Positioned(
-              right: 0,
-              child: TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
+      builder: (builder) => Theme(
+        data: Theme.of(context),
+        child: Container(
+          height: height * 0.3,
+          child: Stack(
+            children: [
+              CupertinoDatePicker(
+                initialDateTime: selectedDate,
+                onDateTimeChanged: (DateTime date) {
+                  selectedDate = date;
+                  dobController.text =
+                      DateFormat('dd-MMM-yyyy').format(selectedDate!);
                 },
-                child: const Icon(
-                  Icons.clear,
-                  color: Colors.black,
-                ),
+                minimumYear: 1950,
+                maximumYear: 2250,
+                mode: CupertinoDatePickerMode.date,
               ),
-            )
-          ],
+              Positioned(
+                right: 0,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Icon(
+                    Icons.clear,
+                    color: Colors.black,
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     ).then((value) {

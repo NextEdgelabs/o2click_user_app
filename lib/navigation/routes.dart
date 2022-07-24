@@ -31,4 +31,5 @@ class NamedRoute {
 
   // Chat Module
   static const String chatScreen = "/chatScreen";
+  static const String openMediaFullScreen = "/openMediaFullScreen";
 }

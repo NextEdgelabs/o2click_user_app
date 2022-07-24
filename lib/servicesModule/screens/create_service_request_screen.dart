@@ -54,34 +54,37 @@ class _CreateServiceRequestScreenState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
-      builder: (builder) => Container(
-        height: height * 0.3,
-        child: Stack(
-          children: [
-            CupertinoDatePicker(
-              initialDateTime: selectedDate,
-              onDateTimeChanged: (DateTime date) {
-                selectedDate = date;
-                dueDateController.text =
-                    DateFormat('dd-MMM-yyyy').format(selectedDate!);
-              },
-              minimumYear: 1950,
-              maximumYear: 2250,
-              mode: CupertinoDatePickerMode.date,
-            ),
-            Positioned(
-              right: 0,
-              child: TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
+      builder: (builder) => Theme(
+        data: Theme.of(context),
+        child: Container(
+          height: height * 0.3,
+          child: Stack(
+            children: [
+              CupertinoDatePicker(
+                initialDateTime: selectedDate,
+                onDateTimeChanged: (DateTime date) {
+                  selectedDate = date;
+                  dueDateController.text =
+                      DateFormat('dd-MMM-yyyy').format(selectedDate!);
                 },
-                child: const Icon(
-                  Icons.clear,
-                  color: Colors.black,
-                ),
+                minimumYear: 1950,
+                maximumYear: 2250,
+                mode: CupertinoDatePickerMode.date,
               ),
-            )
-          ],
+              Positioned(
+                right: 0,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Icon(
+                    Icons.clear,
+                    color: Colors.black,
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     ).then((value) {
@@ -204,6 +207,7 @@ class _CreateServiceRequestScreenState
       // inputFormatters: [
       //   FilteringTextInputFormatter.digitsOnly
       // ],
+
       style: TextStyle(fontSize: tS * headline14, fontWeight: FontWeight.w500),
       decoration: InputDecoration(
         hintStyle: Theme.of(context).textTheme.headline5!.copyWith(
@@ -248,8 +252,10 @@ class _CreateServiceRequestScreenState
           ? textCapitalization
           : TextCapitalization.none,
       controller: controller,
-      keyboardType: textInputType != null ? textInputType : TextInputType.text,
+      keyboardType:
+          textInputType != null ? textInputType : TextInputType.multiline,
       maxLines: null,
+      textInputAction: TextInputAction.newline,
       onChanged: (value) {},
       validator: validator,
     );
@@ -275,10 +281,6 @@ class _CreateServiceRequestScreenState
           selectedFile = file;
         });
         var mediaPath = Uri.decodeComponent(selectedFile.path!);
-        // String fileNameToBe = selectedFile.name;
-        // if (selectedFile.extension == 'doc' ||
-        //     selectedFile.extension == 'docx') {}
-
         // if (selectedFile.extension == 'pdf') {
         //   try {
         //     PdfDocument doc = await PdfDocument.openFile(mediaPath);
@@ -464,7 +466,6 @@ class _CreateServiceRequestScreenState
                     Container(
                         child: customTextField(
                             controller: instructionsController,
-                            textInputType: TextInputType.text,
                             textCapitalization: TextCapitalization.sentences,
                             hintText: 'Write your instructions here',
                             validator: null)),

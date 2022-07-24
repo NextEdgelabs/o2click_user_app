@@ -11,10 +11,12 @@ import 'package:o2click/authModule/screens/login_screen.dart';
 import 'package:o2click/authModule/screens/on_board_screen.dart';
 import 'package:o2click/authModule/screens/personal_info_screen.dart';
 import 'package:o2click/authModule/screens/verify_otp_screen.dart';
+import 'package:o2click/chatModule/models/message_model.dart';
 import 'package:o2click/chatModule/screens/chat_screen.dart';
 import 'package:o2click/homeModule/screens/homeScreen.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:o2click/servicesModule/models/service_request_model.dart';
 import 'package:o2click/servicesModule/screens/create_service_request_screen.dart';
 import 'package:o2click/servicesModule/screens/done_screen.dart';
 import 'package:o2click/servicesModule/screens/payment_screen.dart';
@@ -22,6 +24,7 @@ import 'package:o2click/servicesModule/screens/service_request_details_screen.da
 import 'package:o2click/servicesModule/screens/services_screen.dart';
 import 'package:o2click/servicesModule/screens/view_documents_screen.dart';
 
+import '../chatModule/screens/open_media_full_screen.dart';
 import '../commonWidgets/btm_nav_bar.dart';
 import '../servicesModule/screens/service_request_summary_screen.dart';
 
@@ -74,7 +77,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.helpScreen:
       return _getPageRoute(HelpScreen());
     case NamedRoute.chatScreen:
-      return _getPageRoute(ChatScreen());
+      return _getPageRoute(
+          ChatScreen(serviceRequest: settings.arguments as ServiceRequest));
+    case NamedRoute.openMediaFullScreen:
+      return _getPageRoute(
+          OpenMediaFullScreen(message: settings.arguments as Message));
     case NamedRoute.addAddressScreen:
       return _getPageRoute(AddAddressScreen(
         addressToUpdate:

@@ -24,4 +24,8 @@ var endPoint = {
   'fetchServiceRequestsByUserId': '/api/service/fetchServiceRequestsByUserId',
   'updateServiceRequestTransactionStatus':
       '/api/service/updateServiceRequestTransactionStatus',
+
+  // Chat module
+  'createNewMessage': '/api/chat/createNewMessage',
+  'fetchMessages': '/api/chat/fetchMessages',
 };

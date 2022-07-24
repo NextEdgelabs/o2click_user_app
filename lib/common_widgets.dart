@@ -42,15 +42,18 @@ Widget getProfilePic(
   );
 }
 
-AppBar customAppBar({required BuildContext context, required String text}) =>
+AppBar customAppBar(
+        {required BuildContext context,
+        required String text,
+        bool darkTheme = false}) =>
     AppBar(
       elevation: 0.2,
       title: Text(text,
           style: Theme.of(context).textTheme.headline2!.copyWith(
-                color: Colors.black,
+                color: darkTheme ? Colors.white : Colors.black,
                 fontWeight: FontWeight.w600,
                 fontSize: MediaQuery.of(context).textScaleFactor * 17,
               )),
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
+      backgroundColor: darkTheme ? Colors.black : Colors.white,
+      foregroundColor: darkTheme ? Colors.white : Colors.black,
     );

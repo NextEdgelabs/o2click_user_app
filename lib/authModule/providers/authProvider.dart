@@ -115,6 +115,7 @@ class AuthProvider with ChangeNotifier {
           });
         }
         UserModal fetchedUser = UserModal(
+          id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
           currentAddress: responseData['result']['currentAddress'] != null
@@ -165,6 +166,7 @@ class AuthProvider with ChangeNotifier {
           });
         }
         UserModal fetchedUser = UserModal(
+          id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
           currentAddress: responseData['result']['currentAddress'] != null
@@ -254,6 +256,7 @@ class AuthProvider with ChangeNotifier {
           });
         }
         UserModal fetchedUser = UserModal(
+          id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
           currentAddress: responseData['result']['currentAddress'] != null
@@ -307,6 +310,7 @@ class AuthProvider with ChangeNotifier {
           });
         }
         UserModal fetchedUser = UserModal(
+          id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
           currentAddress: responseData['result']['currentAddress'] != null

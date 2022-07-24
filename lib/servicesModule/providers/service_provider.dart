@@ -52,10 +52,10 @@ class ServiceProvider with ChangeNotifier {
           files: files,
           accessToken: accessToken);
       if (response['success']) {
-        // final newServiceRequest =
-        //     ServiceRequest.jsonToServiceRequest(response['result']);
+        final newServiceRequest =
+            ServiceRequest.jsonToServiceRequest(response['result']);
         // _serviceRequests.insert(0, newServiceRequest);
-        // response['result'] = newServiceRequest;
+        response['result'] = newServiceRequest;
       }
       notifyListeners();
       return response;
