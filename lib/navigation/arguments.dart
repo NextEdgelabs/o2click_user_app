@@ -71,7 +71,9 @@ class PaymentScreenArguments {
 class ViewDocumentsScreenArguments {
   final List documents;
   final String type;
-  ViewDocumentsScreenArguments({required this.documents, required this.type});
+  final bool isLocal;
+  ViewDocumentsScreenArguments(
+      {required this.documents, required this.type, this.isLocal = false});
 }
 
 class ServiceRequestDetailsScreenArguments {

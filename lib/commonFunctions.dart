@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:open_file/open_file.dart';
 import 'dart:io' show Platform;
 
 import 'package:url_launcher/url_launcher.dart';
@@ -129,6 +130,22 @@ void callLaunch(mobileNumber) async {
   // } else {
   //   print('could not launch $command');
   // }
+}
+
+openDocument(String url) async {
+  if (await canLaunch(url))
+    await launch(url);
+  else
+    showSnackbar('Could not open file', Colors.red);
+}
+
+openLocalDocument(String path) {
+  try {
+    OpenFile.open(path);
+  } catch (e) {
+    print(e);
+    showSnackbar('Unable to view', Colors.red);
+  }
 }
 
 hideKeyBoard(BuildContext context) =>

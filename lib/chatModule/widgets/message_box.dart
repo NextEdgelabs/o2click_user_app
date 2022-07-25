@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/chatModule/models/message_model.dart';
 import 'package:o2click/colors.dart';
+import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../fontSizes.dart';
 
@@ -117,34 +119,42 @@ class _MessageBoxState extends State<MessageBox> {
                         ),
                       ),
                     if (widget.message.content.type == 'Document')
-                      Container(
-                        decoration: BoxDecoration(
-                            color: isMyMessage
-                                ? Colors.white
-                                : Colors.grey.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12)),
-                        padding: EdgeInsets.symmetric(
-                            horizontal: dW * 0.02, vertical: dW * 0.02),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(
-                                  right: dW * 0.015, top: dW * 0.007),
-                              child: SvgPicture.asset(
-                                  'assets/svgIcons/document_icon.svg',
-                                  height: dW * 0.05),
-                            ),
-                            Expanded(
-                              child: Container(
-                                child: Column(
-                                  children: [
-                                    Text(widget.message.content.docName),
-                                  ],
-                                ),
+                      GestureDetector(
+                        onTap: () {
+                          if (widget.message.isLocal)
+                            openLocalDocument(widget.message.content.url);
+                          else
+                            openDocument(widget.message.content.url);
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: isMyMessage
+                                  ? Colors.white
+                                  : Colors.grey.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12)),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: dW * 0.02, vertical: dW * 0.02),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.only(
+                                    right: dW * 0.015, top: dW * 0.007),
+                                child: SvgPicture.asset(
+                                    'assets/svgIcons/document_icon.svg',
+                                    height: dW * 0.05),
                               ),
-                            )
-                          ],
+                              Expanded(
+                                child: Container(
+                                  child: Column(
+                                    children: [
+                                      Text(widget.message.content.docName),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
                         ),
                       ),
                     if (widget.message.content.type == 'Text')

@@ -172,7 +172,9 @@ class _CreateServiceRequestScreenState
                         SvgPicture.asset('assets/svgIcons/arrow_right.svg'),
                     onTap: () => push(context, NamedRoute.viewDocumentsScreen,
                         arguments: ViewDocumentsScreenArguments(
-                            documents: selectedDocuments, type: type)),
+                            documents: selectedDocuments,
+                            type: type,
+                            isLocal: true)),
                   ),
                   ListTile(
                     dense: true,

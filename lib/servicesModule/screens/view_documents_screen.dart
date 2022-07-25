@@ -18,18 +18,14 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
   double dW = 0.0;
   double tS = 0.0;
 
-  openDocument(String path) {
-    try {
-      OpenFile.open(path);
-    } catch (e) {
-      print(e);
-      showSnackbar('Unable to view', Colors.red);
-    }
-  }
-
   customDocTile(Map doc) {
     return GestureDetector(
-      onTap: () => openDocument(doc['fileUrl']),
+      onTap: () {
+        if (widget.args.isLocal)
+          openLocalDocument(doc['fileUrl']);
+        else
+          openDocument(doc['fileUrl']);
+      },
       child: Container(
         constraints: BoxConstraints(minHeight: dW * 0.15),
         margin: EdgeInsets.only(bottom: dW * 0.04),
