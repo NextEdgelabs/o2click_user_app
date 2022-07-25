@@ -193,10 +193,11 @@ class _MessageBoxState extends State<MessageBox> {
                                     fontWeight: FontWeight.w400,
                                     fontSize: tS * 9,
                                   )),
-                          SvgPicture.asset(
-                            'assets/svgIcons/double_tick_icon.svg',
-                            height: dW * 0.04,
-                          )
+                          if (isMyMessage)
+                            SvgPicture.asset(
+                              'assets/svgIcons/double_tick_icon.svg',
+                              height: dW * 0.04,
+                            )
                         ],
                       ),
                     ),

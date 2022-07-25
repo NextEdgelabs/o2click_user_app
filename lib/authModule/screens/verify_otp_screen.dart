@@ -38,6 +38,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   bool isUsernameAlreadyExist = false;
   String errorText = 'Incorrect otp entered..';
   int endTime = DateTime.now().millisecondsSinceEpoch + 1000 * 30;
+  Map language = {};
   // int endTime = DateTime.now().millisecondsSinceEpoch + 1000 * 5;
 
   late Timer _timer;
@@ -236,6 +237,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,

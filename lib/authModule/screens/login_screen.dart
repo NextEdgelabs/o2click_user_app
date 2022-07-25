@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:localstorage/localstorage.dart';
+import 'package:o2click/colors.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
@@ -95,6 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
     return WillPopScope(
       onWillPop: _willPopCallback,
       child: Scaffold(
@@ -137,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 Text(
-                  "Mobile Number",
+                  language['mobileNumber'],
                   style: TextStyle(
                     fontSize: textScaleFactor * 20,
                     fontWeight: FontWeight.bold,
@@ -146,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 SizedBox(height: width * 0.014),
                 Text(
-                  "Enter your phone number to proceed",
+                  language['enterMobileNumberToProceed'],
                   style: TextStyle(
                     color: Color(0XFF77838F),
                     fontSize: textScaleFactor * 12,
@@ -189,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       color: Colors.black.withOpacity(0.7),
                                       fontSize: textScaleFactor * 15,
                                       fontWeight: FontWeight.w400),
-                                  hintText: "Enter your mobile number",
+                                  hintText: language['enterMobileNumber'],
                                   counterStyle: TextStyle(
                                     height: double.minPositive,
                                   ),
@@ -251,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   isLoading
                       ? circularForButton(width * 0.05)
                       : Text(
-                          'Get OTP',
+                          language['getOtp'],
                           style:
                               Theme.of(context).textTheme.headline2?.copyWith(
                                     fontSize: textScaleFactor * 16,

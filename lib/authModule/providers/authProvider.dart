@@ -17,6 +17,8 @@ class AuthProvider with ChangeNotifier {
   int adminContact = 0;
   List bannerImages = [];
 
+  Map selectedLanguage = {};
+
   late UserModal user;
 
 // get app config from DBDB
@@ -31,6 +33,10 @@ class AuthProvider with ChangeNotifier {
       if (responseData['success']) {
         if (type == "Razorpay") {
           razorPayId = responseData['result']['value'];
+        } else if (type == "English") {
+          selectedLanguage = responseData['result']['value'];
+        } else if (type == "Hindi") {
+          selectedLanguage = responseData['result']['value'];
         }
       }
       return responseData['result'];
@@ -420,5 +426,15 @@ class AuthProvider with ChangeNotifier {
     await storage.clear();
     notifyListeners();
     return true;
+  }
+
+  setLangaugeInStorage(String language) async {
+    await storage.ready;
+    storage.setItem(
+        'language',
+        json.encode(
+          {"language": language},
+        ));
+    notifyListeners();
   }
 }
