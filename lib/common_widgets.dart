@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_switch/flutter_switch.dart';
 import 'package:o2click/commonFunctions.dart';
 
 Widget getProfilePic(
@@ -57,3 +58,67 @@ AppBar customAppBar(
       backgroundColor: darkTheme ? Colors.black : Colors.white,
       foregroundColor: darkTheme ? Colors.white : Colors.black,
     );
+
+switchTiles(
+    {required BuildContext context,
+    required double dW,
+    required String switchName,
+    required bool switchBool,
+    required Function(bool) toggleFunction}) {
+  return Container(
+    padding: EdgeInsets.symmetric(
+      horizontal: dW * 0.04,
+      vertical: dW * 0.04,
+    ),
+    decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+              offset: Offset(0, 2),
+              spreadRadius: 0,
+              blurRadius: 3,
+              color: Colors.black12)
+        ],
+        borderRadius: BorderRadius.all(Radius.circular(8))),
+    height: dW * 0.15,
+    child: Row(
+      children: [
+        Text(
+          switchName,
+          style: Theme.of(context)
+              .textTheme
+              .headline3!
+              .copyWith(fontWeight: FontWeight.w500, color: Color(0xff3E3E3E)),
+        ),
+        Spacer(),
+        FlutterSwitch(
+            // borderRadius: 10,
+            // activeIcon: CircleAvatar(radius: dW * 0.12),
+            inactiveColor: Color(0xffBABABA),
+            padding: 1,
+            activeColor: Color(0xff3b82f6),
+            // toggleSize: 10,
+            width: dW * 0.105,
+            height: dW * 0.0625,
+            value: switchBool,
+            onToggle: (value) {
+              toggleFunction(value);
+            }),
+        // SizedBox(
+        //   width: dW * 0.08,
+        //   height: dW * 0.05,
+        //   child: FittedBox(
+        //     fit: BoxFit.fill,
+        //     child: Switch(
+        //         activeTrackColor: Color(0xff3B82F6),
+        //         activeColor: Colors.white,
+        //         value: serviceStatusAlert,
+        //         onChanged: (value) {
+        //           toggleServiceStatusAlert(value);
+        //         }),
+        //   ),
+        // )
+      ],
+    ),
+  );
+}

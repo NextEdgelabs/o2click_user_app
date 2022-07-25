@@ -28,6 +28,8 @@ class NamedRoute {
   static const String addAddressScreen = "/addAddressScreen";
   static const String settingsScreen = "/settingsScreen";
   static const String helpScreen = "/helpScreen";
+  static const String notificationScreen = "/notificationScreen";
+  static const String permissionScreen = "/permissionScreen";
 
   // Chat Module
   static const String chatScreen = "/chatScreen";

@@ -24,6 +24,8 @@ import 'package:o2click/servicesModule/screens/service_request_details_screen.da
 import 'package:o2click/servicesModule/screens/services_screen.dart';
 import 'package:o2click/servicesModule/screens/view_documents_screen.dart';
 
+import '../accountModule/notification_screen.dart';
+import '../accountModule/screens/permission_screen.dart';
 import '../chatModule/screens/open_media_full_screen.dart';
 import '../commonWidgets/btm_nav_bar.dart';
 import '../servicesModule/screens/service_request_summary_screen.dart';
@@ -76,6 +78,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(SettingsScreen());
     case NamedRoute.helpScreen:
       return _getPageRoute(HelpScreen());
+    case NamedRoute.notificationScreen:
+      return _getPageRoute(NotificationScreen());
+    case NamedRoute.permissionScreen:
+      return _getPageRoute(PermissionScreen());
     case NamedRoute.chatScreen:
       return _getPageRoute(
           ChatScreen(serviceRequest: settings.arguments as ServiceRequest));
