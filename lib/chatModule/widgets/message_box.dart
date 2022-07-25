@@ -74,7 +74,8 @@ class _MessageBoxState extends State<MessageBox> {
                           child: widget.message.isLocal
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.asset(widget.message.content.url,
+                                  child: Image.file(
+                                      File(widget.message.content.url),
                                       fit: BoxFit.fitWidth),
                                 )
                               : ClipRRect(

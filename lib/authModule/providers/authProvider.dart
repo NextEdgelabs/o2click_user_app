@@ -102,6 +102,7 @@ class AuthProvider with ChangeNotifier {
 
     final url = '${webApi['domain']}${endPoint['isUserExists']}';
     var str = json.encode({
+      "userRole": "Customer",
       "phone": phone,
       "email": email,
       "thirdPartyLoginId": thirdPartyLoginId,
@@ -239,6 +240,7 @@ class AuthProvider with ChangeNotifier {
       required String accessToken}) async {
     final body = json.encode({});
     try {
+      userBody['userRole'] = "Customer";
       final url = '${webApi['domain']}${endPoint['updateProfile']}';
       var request = http.MultipartRequest('PUT', Uri.parse(url));
       var headers = {
