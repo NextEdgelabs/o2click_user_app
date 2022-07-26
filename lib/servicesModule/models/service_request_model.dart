@@ -3,6 +3,7 @@ import 'package:o2click/servicesModule/models/service_model.dart';
 class ServiceRequest {
   final String id;
   final String query;
+  final String employee;
   final String instructions;
   final List? documents;
   final List? audioNotes;
@@ -22,6 +23,7 @@ class ServiceRequest {
     required this.instructions,
     this.documents,
     this.audioNotes,
+    this.employee = '',
     required this.serviceStatus,
     required this.service,
     required this.dueDate,
@@ -37,6 +39,7 @@ class ServiceRequest {
       id: requestData['_id'],
       query: requestData['query'],
       instructions: requestData['instructions'] ?? '',
+      employee: requestData['employee'] ?? '',
       documents: requestData['documents'],
       audioNotes: requestData['audioNotes'],
       serviceStatus: requestData['serviceStatus'],
