@@ -74,7 +74,8 @@ class _MessageBoxState extends State<MessageBox> {
                           child: widget.message.isLocal
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.asset(widget.message.content.url,
+                                  child: Image.file(
+                                      File(widget.message.content.url),
                                       fit: BoxFit.fitWidth),
                                 )
                               : ClipRRect(
@@ -193,10 +194,11 @@ class _MessageBoxState extends State<MessageBox> {
                                     fontWeight: FontWeight.w400,
                                     fontSize: tS * 9,
                                   )),
-                          SvgPicture.asset(
-                            'assets/svgIcons/double_tick_icon.svg',
-                            height: dW * 0.04,
-                          )
+                          if (isMyMessage)
+                            SvgPicture.asset(
+                              'assets/svgIcons/double_tick_icon.svg',
+                              height: dW * 0.04,
+                            )
                         ],
                       ),
                     ),

@@ -506,30 +506,38 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-              child: Stack(
-            alignment: AlignmentDirectional.topCenter,
-            children: [
-              SizedBox(
-                  height: dH,
-                  width: dW,
-                  child: NotificationListener<ScrollEndNotification>(
-                    onNotification: _handleScrollNotification,
-                    child: SingleChildScrollView(
-                        physics: BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics()),
-                        controller: _scrollController,
-                        child: Column(
-                          children: [
-                            ...messages
-                                .map((msg) => MessageBox(message: msg))
-                                .toList()
-                          ],
-                        )),
-                  )),
-              if (isLazyLoading)
-                CircularLoader(android: dW * 0.05, iOS: dW * 0.015)
-            ],
-          )),
+              child: isFetching
+                  ? Center(
+                      child: Container(
+                        child:
+                            CircularLoader(android: dW * 0.07, iOS: dW * 0.03),
+                      ),
+                    )
+                  : Stack(
+                      alignment: AlignmentDirectional.topCenter,
+                      children: [
+                        SizedBox(
+                            height: dH,
+                            width: dW,
+                            child: NotificationListener<ScrollEndNotification>(
+                              onNotification: _handleScrollNotification,
+                              child: SingleChildScrollView(
+                                  physics: BouncingScrollPhysics(
+                                      parent: AlwaysScrollableScrollPhysics()),
+                                  controller: _scrollController,
+                                  child: Column(
+                                    children: [
+                                      ...messages
+                                          .map(
+                                              (msg) => MessageBox(message: msg))
+                                          .toList()
+                                    ],
+                                  )),
+                            )),
+                        if (isLazyLoading)
+                          CircularLoader(android: dW * 0.05, iOS: dW * 0.015)
+                      ],
+                    )),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [chatTextField()],

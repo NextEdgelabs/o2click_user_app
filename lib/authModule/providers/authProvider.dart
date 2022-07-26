@@ -17,6 +17,8 @@ class AuthProvider with ChangeNotifier {
   int adminContact = 0;
   List bannerImages = [];
 
+  Map selectedLanguage = {};
+
   late UserModal user;
 
 // get app config from DBDB
@@ -31,6 +33,10 @@ class AuthProvider with ChangeNotifier {
       if (responseData['success']) {
         if (type == "Razorpay") {
           razorPayId = responseData['result']['value'];
+        } else if (type == "English") {
+          selectedLanguage = responseData['result']['value'];
+        } else if (type == "Hindi") {
+          selectedLanguage = responseData['result']['value'];
         }
       }
       return responseData['result'];
@@ -96,6 +102,7 @@ class AuthProvider with ChangeNotifier {
 
     final url = '${webApi['domain']}${endPoint['isUserExists']}';
     var str = json.encode({
+      "userRole": "Customer",
       "phone": phone,
       "email": email,
       "thirdPartyLoginId": thirdPartyLoginId,
@@ -233,6 +240,7 @@ class AuthProvider with ChangeNotifier {
       required String accessToken}) async {
     final body = json.encode({});
     try {
+      userBody['userRole'] = "Customer";
       final url = '${webApi['domain']}${endPoint['updateProfile']}';
       var request = http.MultipartRequest('PUT', Uri.parse(url));
       var headers = {
@@ -420,5 +428,15 @@ class AuthProvider with ChangeNotifier {
     await storage.clear();
     notifyListeners();
     return true;
+  }
+
+  setLangaugeInStorage(String language) async {
+    await storage.ready;
+    storage.setItem(
+        'language',
+        json.encode(
+          {"language": language},
+        ));
+    notifyListeners();
   }
 }

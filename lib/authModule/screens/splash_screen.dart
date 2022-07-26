@@ -89,6 +89,7 @@ class _SplashScreenState extends State<SplashScreen> {
   _checkForactiveUser() async {
     await storage.ready;
     final accessTokenString = storage.getItem('accessToken');
+    final response = await getLanguage();
     // final data =
     //     await Provider.of<AuthProvider>(context, listen: false).getAppConfig("Banner");
     // Provider.of<AuthProvider>(context, listen: false).bannerImages = data['images'];
@@ -98,7 +99,7 @@ class _SplashScreenState extends State<SplashScreen> {
         final user = await Provider.of<AuthProvider>(context, listen: false)
             .isUserExists(phone: accessToken['phone']);
 
-        if (user['message'] != "New User") {
+        if (user['message'] != "New User" && response['success']) {
           pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
         } else {
           goToOnBoardingScreen();
@@ -109,6 +110,25 @@ class _SplashScreenState extends State<SplashScreen> {
     } else {
       goToOnBoardingScreen();
     }
+  }
+
+  getLanguage() async {
+    await storage.ready;
+    var languageMap = storage.getItem('language');
+    String language = 'English';
+
+    if (languageMap != null) {
+      languageMap = json.decode(languageMap);
+      language = languageMap['language'];
+    } else {
+      Provider.of<AuthProvider>(context, listen: false)
+          .setLangaugeInStorage(language);
+    }
+
+    final response = await Provider.of<AuthProvider>(context, listen: false)
+        .getAppConfig(language);
+
+    return response;
   }
 
   @override
