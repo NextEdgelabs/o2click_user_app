@@ -39,7 +39,8 @@ class AuthProvider with ChangeNotifier {
           selectedLanguage = responseData['result']['value'];
         }
       }
-      return responseData['result'];
+      return responseData;
+      // return responseData['result'];
     } catch (error) {
       print(error);
       throw error;

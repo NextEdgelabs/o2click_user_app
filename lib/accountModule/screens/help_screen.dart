@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/common_widgets.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
 
 class HelpScreen extends StatefulWidget {
   const HelpScreen({Key? key}) : super(key: key);
@@ -13,15 +15,29 @@ class _HelpScreenState extends State<HelpScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
-  customOptionTile({required String text, required Function onTap}) {
+
+  customOptionTile(
+      {required String text,
+      required Function onTap,
+      bool borderRequired = true}) {
     return Column(
       children: [
         GestureDetector(
           onTap: () => onTap(),
           child: Container(
-            color: Colors.transparent,
+            decoration: BoxDecoration(
+                color: Colors.transparent,
+                border: Border(
+                    bottom: BorderSide(
+                        color: borderRequired
+                            ? Color(0xffD9D9D9)
+                            : Colors.transparent,
+                        width: 1))),
+            padding: EdgeInsets.symmetric(
+              vertical: dW * 0.04,
+            ),
             // margin: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.02),
-            height: dW * 0.13,
+            // height: dW * 0.13,
             child: Row(children: [
               SizedBox(width: dW * 0.03),
               Text(text,
@@ -58,14 +74,19 @@ class _HelpScreenState extends State<HelpScreen> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                      offset: Offset(1, 2),
-                      spreadRadius: 0.5,
+                      offset: Offset(0, 2),
+                      spreadRadius: 0,
                       blurRadius: 2,
-                      color: Colors.grey.withOpacity(0.5))
+                      color: Colors.black12)
                 ]),
             child: Column(children: [
               customOptionTile(text: 'FAQs', onTap: () {}),
-              customOptionTile(text: 'Legal Terms & Conditions', onTap: () {}),
+              customOptionTile(
+                  text: 'Legal Terms & Conditions',
+                  onTap: () {
+                    push(context, NamedRoute.legalTermsScreen);
+                  },
+                  borderRequired: false),
             ]))
       ]),
     );

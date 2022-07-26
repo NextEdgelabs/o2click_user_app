@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:o2click/common_widgets.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class PermissionScreen extends StatefulWidget {
   const PermissionScreen({Key? key}) : super(key: key);
@@ -17,7 +18,13 @@ class _PermissionScreenState extends State<PermissionScreen> {
   bool microphonePermission = false;
   bool storagePermission = false;
 
-  toggleCamera(bool status) {
+  toggleCamera(bool status) async {
+    if (status) {
+      await Permission.camera.request();
+    } else {
+      await Permission.camera.request().isDenied;
+    }
+
     setState(() {
       cameraPermission = status;
     });
@@ -44,6 +51,26 @@ class _PermissionScreenState extends State<PermissionScreen> {
   spaceSizeBox() => SizedBox(
         height: dW * 0.04,
       );
+
+  init() async {
+    await Permission.location.request();
+    var status = await Permission.location.status;
+
+    status.isGranted
+        ? print('Permission Granted')
+        : await Permission.location.request();
+
+    setState(() {
+      locationPermission = status.isGranted ? true : false;
+    });
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    init();
+    super.initState();
+  }
 
   double dW = 0;
   double dH = 0;
