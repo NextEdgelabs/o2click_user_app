@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
@@ -25,6 +27,9 @@ class _LegalTermsScreenState extends State<LegalTermsScreen> {
 
   myInit() async {
     var responseData;
+    setState(() {
+      isLoading = true;
+    });
     responseData = await Provider.of<AuthProvider>(context, listen: false)
         .getAppConfig('PrivacyPolicy');
 
@@ -47,6 +52,7 @@ class _LegalTermsScreenState extends State<LegalTermsScreen> {
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: customAppBar(context: context, text: 'Terms of Services'),
       body: screenBody(),
     );
@@ -55,9 +61,11 @@ class _LegalTermsScreenState extends State<LegalTermsScreen> {
   screenBody() {
     return SingleChildScrollView(
       physics: BouncingScrollPhysics(),
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: dW * 0.06),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+            vertical: Platform.isIOS ? dW * 0.06 : dW * 0.03,
+            horizontal: dW * 0.03),
+        child: SafeArea(
           child: isLoading
               ? Container(
                   alignment: Alignment.center,
@@ -65,7 +73,7 @@ class _LegalTermsScreenState extends State<LegalTermsScreen> {
                   child: CircularLoader(android: 12, iOS: 12),
                 )
               : Container(
-                  margin: EdgeInsets.only(top: dW * 0.05),
+                  // margin: EdgeInsets.only(top: dW * 0.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
