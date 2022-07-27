@@ -38,7 +38,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
     setState(() {
       isSubmitting = true;
     });
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    user = Provider.of<AuthProvider>(context, listen: false).user;
     Map<String, String> userBody = {
       "currentAddress": json.encode({
         "index": selectedAddress!.index,
@@ -201,7 +201,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
   }
 
   setCurrentAddress() async {
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    user = Provider.of<AuthProvider>(context, listen: false).user;
     if (user.currentAddress != null) {
       selectedAddress = user.currentAddress;
     }
@@ -212,6 +212,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
     // TODO: implement initState
     super.initState();
     setCurrentAddress();
+    print(user.addresses);
   }
 
   @override
@@ -232,54 +233,53 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        GestureDetector(
-                          onTap: () =>
-                              push(context, NamedRoute.addAddressScreen),
-                          child: Container(
-                            margin: EdgeInsets.only(
-                                top: dW * 0.06, bottom: dW * 0.04),
-                            padding: EdgeInsets.symmetric(
-                                horizontal: dW * 0.03, vertical: dW * 0.04),
-                            width: dW,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(
-                                    width: 1,
-                                    color: Colors.grey.withOpacity(0.1)),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                      offset: Offset(0, 2),
-                                      color: Colors.grey.withOpacity(0.15),
-                                      spreadRadius: 0.7,
-                                      blurRadius: 2)
-                                ]),
-                            child: Row(
-                              children: [
-                                SvgPicture.asset(
-                                    'assets/svgIcons/add_address_icon.svg',
-                                    color: Theme.of(context).primaryColor),
-                                Padding(
-                                  padding: EdgeInsets.only(left: dW * 0.03),
-                                  child: Text('Add new address',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline2!
-                                          .copyWith(
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: tS * headline16,
-                                          )),
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: dW * 0.02),
+                        // GestureDetector(
+                        //   onTap: () =>
+                        //       push(context, NamedRoute.addAddressScreen),
+                        //   child: Container(
+                        //     margin: EdgeInsets.only(
+                        //         top: dW * 0.06, bottom: dW * 0.04),
+                        //     padding: EdgeInsets.symmetric(
+                        //         horizontal: dW * 0.03, vertical: dW * 0.04),
+                        //     width: dW,
+                        //     decoration: BoxDecoration(
+                        //         color: Colors.white,
+                        //         border: Border.all(
+                        //             width: 1,
+                        //             color: Colors.grey.withOpacity(0.1)),
+                        //         borderRadius: BorderRadius.circular(10),
+                        //         boxShadow: [
+                        //           BoxShadow(
+                        //               offset: Offset(0, 2),
+                        //               color: Colors.grey.withOpacity(0.15),
+                        //               spreadRadius: 0.7,
+                        //               blurRadius: 2)
+                        //         ]),
+                        //     child: Row(
+                        //       children: [
+                        //         SvgPicture.asset(
+                        //             'assets/svgIcons/add_address_icon.svg',
+                        //             color: Theme.of(context).primaryColor),
+                        //         Padding(
+                        //           padding: EdgeInsets.only(left: dW * 0.03),
+                        //           child: Text('Add new address',
+                        //               style: Theme.of(context)
+                        //                   .textTheme
+                        //                   .headline2!
+                        //                   .copyWith(
+                        //                     color:
+                        //                         Theme.of(context).primaryColor,
+                        //                     fontWeight: FontWeight.w500,
+                        //                     fontSize: tS * headline16,
+                        //                   )),
+                        //         )
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
+                        // SizedBox(height: dW * 0.02),
                         if (user.addresses == null || user.addresses!.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.only(top: dW * 0.2),
+                          Center(
                             child: Text("You haven't added any address yet",
                                 style: Theme.of(context)
                                     .textTheme
@@ -290,39 +290,39 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                                       fontSize: tS * headline14,
                                     )),
                           ),
-                        if (user.addresses != null &&
-                            user.addresses!.isNotEmpty)
-                          ...user.addresses!
-                              .map((address) => customAddressTile(address))
-                              .toList()
+                        // if (user.addresses != null &&
+                        //     user.addresses!.isNotEmpty)
+                        //   ...user.addresses!
+                        //       .map((address) => customAddressTile(address))
+                        //       .toList()
                       ],
                     ),
                   ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
-                child: buildRaisedButton(
-                  dW,
-                  dW * 0.12,
-                  () => updateProfile(),
-                  isSubmitting
-                      ? circularForButton(dW * 0.05)
-                      : Text(
-                          'Save Address',
-                          style:
-                              Theme.of(context).textTheme.headline2?.copyWith(
-                                    fontSize: tS * 16,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: .50,
-                                    color: Colors.white,
-                                  ),
-                        ),
-                  TargetPlatform.android,
-                  Theme.of(context).primaryColor,
-                  10,
-                ),
-              ),
+              // Padding(
+              //   padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
+              //   child: buildRaisedButton(
+              //     dW,
+              //     dW * 0.12,
+              //     () => updateProfile(),
+              //     isSubmitting
+              //         ? circularForButton(dW * 0.05)
+              //         : Text(
+              //             'Save Address',
+              //             style:
+              //                 Theme.of(context).textTheme.headline2?.copyWith(
+              //                       fontSize: tS * 16,
+              //                       fontWeight: FontWeight.w600,
+              //                       letterSpacing: .50,
+              //                       color: Colors.white,
+              //                     ),
+              //           ),
+              //     TargetPlatform.android,
+              //     Theme.of(context).primaryColor,
+              //     10,
+              //   ),
+              // ),
             ],
           ),
         ));

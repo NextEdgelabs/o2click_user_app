@@ -34,28 +34,37 @@ class _MoreScreenState extends State<MoreScreen> {
         GestureDetector(
           onTap: () => onTap(),
           child: Container(
-            color: Colors.transparent,
+            decoration: BoxDecoration(
+                color: Colors.transparent,
+                border: showDivider
+                    ? Border(
+                        bottom: BorderSide(width: 1, color: Color(0xffD9D9D9)))
+                    : Border.all(style: BorderStyle.none)),
+            padding: EdgeInsets.only(
+                top: dW * 0.04,
+                bottom: dW * 0.04,
+                left: dW * 0.04,
+                right: dW * 0.05),
             // margin: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.02),
-            height: dW * 0.1,
+            // height: dW * 0.1,
             child: Row(children: [
               SvgPicture.asset(
                 svgIcon,
                 height: dW * 0.063,
+                width: dW * 0.063,
               ),
-              SizedBox(width: dW * 0.03),
+              SizedBox(width: dW * 0.04),
               Text(text,
                   style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w500,
-                        fontSize: tS * 15,
+                        color: Color(0xff3E3E3E),
+                        fontWeight: FontWeight.w400,
+                        fontSize: tS * 18,
                       )),
               Spacer(),
               SvgPicture.asset('assets/svgIcons/arrow_right.svg'),
             ]),
           ),
         ),
-        if (showDivider)
-          Divider(thickness: 1, color: Colors.grey.withOpacity(0.6))
       ],
     );
   }
@@ -124,17 +133,18 @@ class _MoreScreenState extends State<MoreScreen> {
             SizedBox(height: dW * 0.12),
             Container(
               margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
-              padding: EdgeInsets.symmetric(
-                  horizontal: dW * 0.03, vertical: dW * 0.03),
+              // padding: EdgeInsets.symmetric(
+              //     horizontal: dW * 0.03, vertical: dW * 0.03),
               decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                        offset: Offset(1, 2),
-                        spreadRadius: 0.5,
-                        blurRadius: 2,
-                        color: Colors.grey.withOpacity(0.5))
+                      offset: Offset(0, 2),
+                      spreadRadius: 0,
+                      blurRadius: 2,
+                      color: Colors.black12,
+                    )
                   ]),
               child: Column(
                 children: [
@@ -152,6 +162,11 @@ class _MoreScreenState extends State<MoreScreen> {
                           push(context, NamedRoute.selectLanguageScreen),
                       svgIcon: 'assets/svgIcons/language_icon.svg',
                       text: 'Language'),
+                  customOptionTile(
+                      onTap: () =>
+                          push(context, NamedRoute.selectAddressScreen),
+                      svgIcon: 'assets/svgIcons/location_icon.svg',
+                      text: 'Manage Address'),
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.settingsScreen),
                       svgIcon: 'assets/svgIcons/settings_icon.svg',
