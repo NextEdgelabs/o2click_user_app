@@ -126,10 +126,12 @@ class _ServiceRequestDetailsScreenState
   }
 
   Color get serviceStatusColor {
-    if (widget.args.serviceRequest.serviceStatus == 'Complete') {
+    if (widget.args.serviceRequest.serviceStatus == 'Completed') {
       return Colors.green;
     } else if (widget.args.serviceRequest.serviceStatus == 'Pending') {
       return Colors.yellow.shade700;
+    } else if (widget.args.serviceRequest.serviceStatus == 'Stuck') {
+      return Colors.orange.shade700;
     } else {
       return Colors.red;
     }

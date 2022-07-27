@@ -13,10 +13,12 @@ class ServiceRequestTile extends StatelessWidget {
   final ServiceRequest serviceRequest;
 
   Color get serviceStatusColor {
-    if (serviceRequest.serviceStatus == 'Complete') {
+    if (serviceRequest.serviceStatus == 'Completed') {
       return Colors.green;
     } else if (serviceRequest.serviceStatus == 'Pending') {
       return Colors.yellow.shade700;
+    } else if (serviceRequest.serviceStatus == 'Stuck') {
+      return Colors.orange.shade700;
     } else {
       return Colors.red;
     }
