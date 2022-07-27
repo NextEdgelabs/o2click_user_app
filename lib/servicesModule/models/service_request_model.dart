@@ -7,7 +7,7 @@ class ServiceRequest {
   final String instructions;
   final List? documents;
   final List? audioNotes;
-  final String serviceStatus;
+  String serviceStatus;
   final Service service;
   final DateTime dueDate;
   final num amount;

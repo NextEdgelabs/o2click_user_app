@@ -61,14 +61,14 @@ class _CreateServiceRequestScreenState
           child: Stack(
             children: [
               CupertinoDatePicker(
-                initialDateTime: selectedDate,
+                initialDateTime: DateTime.now(),
                 onDateTimeChanged: (DateTime date) {
                   selectedDate = date;
                   dueDateController.text =
                       DateFormat('dd-MMM-yyyy').format(selectedDate!);
                 },
-                minimumYear: 1950,
-                maximumYear: 2250,
+                minimumDate: DateTime.now(),
+                maximumDate: DateTime(DateTime.now().year + 2),
                 mode: CupertinoDatePickerMode.date,
               ),
               Positioned(
@@ -491,9 +491,9 @@ class _CreateServiceRequestScreenState
                               ? showCupertinoTimePicker(dW, dH)
                               : showDatePicker(
                                   context: context,
-                                  firstDate: DateTime(1900),
+                                  firstDate: DateTime.now(),
                                   initialDate: DateTime.now(),
-                                  lastDate: DateTime.now(),
+                                  lastDate: DateTime(DateTime.now().year + 2),
                                   initialEntryMode:
                                       DatePickerEntryMode.calendarOnly,
                                 ).then((date) {

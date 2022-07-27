@@ -54,7 +54,7 @@ class ServiceRequestTile extends StatelessWidget {
             children: [
               Text('${serviceRequest.service.name} Service',
                   style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black,
                         fontWeight: FontWeight.w600,
                         fontSize: tS * headline14,
                       )),
@@ -123,7 +123,7 @@ class ServiceRequestTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             height: dW * 0.04,
           ),
-          serviceRequest.serviceStatus != 'Complete'
+          serviceRequest.serviceStatus != 'Completed'
               ? Row(
                   children: [
                     SvgPicture.asset('assets/svgIcons/clock_icon.svg',
@@ -134,7 +134,7 @@ class ServiceRequestTile extends StatelessWidget {
                           "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.grey,
+                                    color: Colors.black.withOpacity(0.8),
                                     fontWeight: FontWeight.w400,
                                     fontSize: tS * headline12,
                                   )),
@@ -142,7 +142,7 @@ class ServiceRequestTile extends StatelessWidget {
                     Spacer(),
                     Text("\u20b9${serviceRequest.amount} paid",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black,
                               fontWeight: FontWeight.w500,
                               fontSize: tS * headline12,
                             )),
@@ -159,7 +159,7 @@ class ServiceRequestTile extends StatelessWidget {
                             "${DateFormat('dd MMM yyyy').format(serviceRequest.completedOn!)}",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.grey,
+                                      color: Colors.black.withOpacity(0.8),
                                       fontWeight: FontWeight.w400,
                                       fontSize: tS * headline12,
                                     )),
@@ -167,7 +167,7 @@ class ServiceRequestTile extends StatelessWidget {
                     Spacer(),
                     Text("\u20b9${serviceRequest.amount} paid",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black,
                               fontWeight: FontWeight.w500,
                               fontSize: tS * headline12,
                             )),

@@ -7,15 +7,19 @@ import '../../http_helper.dart';
 
 class ServiceProvider with ChangeNotifier {
   List<Service> _services = [];
-  List<Service> get services => [..._services];
   List<ServiceRequest> _serviceRequests = [];
-  List<ServiceRequest> get serviceRequests => [..._serviceRequests];
   List<ServiceRequest> _pendingServiceRequests = [];
+  List<ServiceRequest> _completedServiceRequests = [];
+  List<ServiceRequest> _cancelledServiceRequests = [];
+
+  List<Service> get services => [..._services];
+  List<ServiceRequest> get serviceRequests => [..._serviceRequests];
   List<ServiceRequest> get pendingServiceRequests =>
       [..._pendingServiceRequests];
-  List<ServiceRequest> _completedServiceRequests = [];
   List<ServiceRequest> get completedServiceRequests =>
       [..._completedServiceRequests];
+  List<ServiceRequest> get cancelledServiceRequests =>
+      [..._cancelledServiceRequests];
 
   fetchAllServices(
       {required Map serviceBody, required String accessToken}) async {
@@ -72,10 +76,12 @@ class ServiceProvider with ChangeNotifier {
       final body = serviceBody;
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
-      if (serviceBody['pending'] != null && serviceBody['pending']) {
+      if (serviceBody['type'] == 'Pending') {
         _pendingServiceRequests.clear();
-      } else if (serviceBody['completed'] != null && serviceBody['completed']) {
+      } else if (serviceBody['type'] == 'Completed') {
         _completedServiceRequests.clear();
+      } else if (serviceBody['type'] == 'Cancelled') {
+        _cancelledServiceRequests.clear();
       } else {
         _serviceRequests.clear();
       }
@@ -84,11 +90,12 @@ class ServiceProvider with ChangeNotifier {
         response['result'].forEach((request) {
           final newServiceRequest =
               ServiceRequest.jsonToServiceRequest(request);
-          if (serviceBody['pending'] != null && serviceBody['pending']) {
+          if (serviceBody['type'] == 'Pending') {
             _pendingServiceRequests.add(newServiceRequest);
-          } else if (serviceBody['completed'] != null &&
-              serviceBody['completed']) {
+          } else if (serviceBody['type'] == 'Completed') {
             _completedServiceRequests.add(newServiceRequest);
+          } else if (serviceBody['type'] == 'Cancelled') {
+            _cancelledServiceRequests.add(newServiceRequest);
           } else {
             _serviceRequests.add(newServiceRequest);
           }
@@ -119,6 +126,45 @@ class ServiceProvider with ChangeNotifier {
         'success': false,
         'message': 'Failed to update transaction status'
       };
+    }
+  }
+
+  addServiceByServiceStatus(String status, ServiceRequest request) {
+    if (status == 'Pending') {
+      _pendingServiceRequests.add(request);
+    } else if (status == 'Completed') {
+      _completedServiceRequests.add(request);
+    } else if (status == 'all') {
+      _serviceRequests.add(request);
+    }
+  }
+
+  updateServiceRequestStatus(
+      {required String currentStatus,
+      required String serviceRequestId,
+      required String status,
+      required String accessToken}) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['updateServiceRequestStatus']}';
+      final body = {"serviceRequestId": serviceRequestId, "status": status};
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {
+        if (currentStatus == 'Pending') {
+          int i = _pendingServiceRequests
+              .indexWhere((req) => req.id == serviceRequestId);
+          if (i != -1) {
+            _pendingServiceRequests[i].serviceStatus = status;
+            addServiceByServiceStatus(status, _pendingServiceRequests[i]);
+            _pendingServiceRequests.removeAt(i);
+          }
+        }
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to update service status'};
     }
   }
 

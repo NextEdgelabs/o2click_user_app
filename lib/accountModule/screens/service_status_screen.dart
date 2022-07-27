@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:o2click/accountModule/screens/services_by_service_status_screen.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/homeModule/widgets/service_request_tile.dart';
 import 'package:o2click/servicesModule/models/service_request_model.dart';
@@ -19,59 +20,22 @@ class ServiceStatusScreen extends StatefulWidget {
 
 class _ServiceStatusScreenState extends State<ServiceStatusScreen>
     with SingleTickerProviderStateMixin {
-  late List<bool> isSelected;
   late TabController tabBarController;
-  List<ServiceRequest> pendingServiceRequests = [];
-  List<ServiceRequest> completedServiceRequests = [];
-  bool isFetching = false;
-  String selectedTab = 'pending';
-
-  fetchServiceRequestsByUserId(String type) async {
-    setState(() {
-      isFetching = true;
-    });
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
-    final serviceBody = {"$type": true};
-    final response = await Provider.of<ServiceProvider>(context, listen: false)
-        .fetchServiceRequestsByUserId(
-            serviceBody: serviceBody, accessToken: user.accessToken);
-    if (response['success']) {
-    } else {
-      showSnackbar(response['message'], Colors.red);
-    }
-    setState(() {
-      isFetching = false;
-    });
-  }
 
   @override
   void initState() {
-    isSelected = [true, false];
-    tabBarController = TabController(length: 2, vsync: this);
-    tabBarController.addListener(onTabChanged);
-    fetchServiceRequestsByUserId("pending");
+    tabBarController = TabController(length: 3, vsync: this);
+    tabBarController.addListener(() {
+      setState(() {});
+    });
     super.initState();
-  }
-
-  onTabChanged() {
-    if (tabBarController.index == 0 && selectedTab == 'completed') {
-      setState(() {
-        selectedTab = 'pending';
-      });
-      fetchServiceRequestsByUserId("pending");
-    } else if (tabBarController.index == 1 && selectedTab == 'pending') {
-      setState(() {
-        selectedTab = 'completed';
-      });
-      fetchServiceRequestsByUserId("completed");
-    }
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    tabBarController.removeListener(() {});
+    tabBarController.dispose();
   }
 
   @override
@@ -79,10 +43,6 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
     final dH = MediaQuery.of(context).size.height;
     final dW = MediaQuery.of(context).size.width;
     final tS = MediaQuery.of(context).textScaleFactor;
-    pendingServiceRequests =
-        Provider.of<ServiceProvider>(context).pendingServiceRequests;
-    completedServiceRequests =
-        Provider.of<ServiceProvider>(context).completedServiceRequests;
     return GestureDetector(
       child: Scaffold(
         backgroundColor: Colors.white,
@@ -121,7 +81,7 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
                           Padding(
                             padding: const EdgeInsets.only(top: 4.0, left: 4.0),
                             child: Container(
-                              width: dW * 0.43,
+                              width: dW * 0.3,
                               height: dW * 0.1,
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
@@ -135,7 +95,7 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
                                       .textTheme
                                       .headline5!
                                       .copyWith(
-                                          fontSize: tS * headline16,
+                                          fontSize: tS * headline15,
                                           fontWeight: FontWeight.w400,
                                           color: tabBarController.index == 0
                                               ? Colors.white
@@ -148,7 +108,7 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
                             padding:
                                 const EdgeInsets.only(top: 4.0, right: 4.0),
                             child: Container(
-                              width: dW * 0.43,
+                              width: dW * 0.3,
                               height: dW * 0.1,
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
@@ -162,9 +122,36 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
                                       .textTheme
                                       .headline5!
                                       .copyWith(
-                                          fontSize: tS * headline16,
+                                          fontSize: tS * headline15,
                                           fontWeight: FontWeight.w400,
                                           color: tabBarController.index == 1
+                                              ? Colors.white
+                                              : Colors.black),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(top: 4.0, right: 4.0),
+                            child: Container(
+                              width: dW * 0.3,
+                              height: dW * 0.1,
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: tabBarController.index == 2
+                                      ? Theme.of(context).primaryColor
+                                      : Colors.transparent),
+                              child: Center(
+                                child: Text(
+                                  "Cancelled",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline5!
+                                      .copyWith(
+                                          fontSize: tS * headline15,
+                                          fontWeight: FontWeight.w400,
+                                          color: tabBarController.index == 2
                                               ? Colors.white
                                               : Colors.black),
                                 ),
@@ -181,57 +168,12 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
             SizedBox(height: dW * 0.02),
             Expanded(
                 child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-              child: SizedBox(
-                  child: isFetching
-                      ? Center(
-                          child: CircularLoader(
-                              android: dW * 0.07, iOS: dW * 0.03))
-                      : tabBarController.index == 0 &&
-                              pendingServiceRequests.isEmpty
-                          ? Center(
-                              child: Text('No pending services available',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.7),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * headline14,
-                                      )))
-                          : tabBarController.index == 1 &&
-                                  completedServiceRequests.isEmpty
-                              ? Center(
-                                  child: Text('No completed services available',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline2!
-                                          .copyWith(
-                                            color: Colors.grey.withOpacity(0.7),
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: tS * headline14,
-                                          )))
-                              : SingleChildScrollView(
-                                  child: tabBarController.index == 0
-                                      ? Column(
-                                          children: [
-                                            ...pendingServiceRequests
-                                                .map((ser) =>
-                                                    ServiceRequestTile(
-                                                        serviceRequest: ser))
-                                                .toList()
-                                          ],
-                                        )
-                                      : Column(
-                                          children: [
-                                            ...completedServiceRequests
-                                                .map((ser) =>
-                                                    ServiceRequestTile(
-                                                        serviceRequest: ser))
-                                                .toList()
-                                          ],
-                                        ))),
-            ))
+                    padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                    child: TabBarView(controller: tabBarController, children: [
+                      ServicesByServiceStatusScreen(status: 'Pending'),
+                      ServicesByServiceStatusScreen(status: 'Completed'),
+                      ServicesByServiceStatusScreen(status: 'Cancelled'),
+                    ])))
           ]),
         ),
       ),

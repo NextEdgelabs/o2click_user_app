@@ -37,6 +37,73 @@ Map sortMap(Map map) {
   return sortedMap;
 }
 
+String amountText(double amount) {
+  String amountString = amount.toStringAsFixed(2);
+
+  if (amountString.split('.')[1][1] == '0') {
+    amountString =
+        amountString.split('.')[0] + '.' + amountString.split('.')[1][0];
+    if (amountString.split('.')[1][0] == '0') {
+      amountString = amountString.split('.')[0];
+    }
+  }
+  return amountString;
+}
+
+String regExpText(String text) {
+  return text.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (match) => '${match[1]},');
+}
+
+String convertAmountString(double amount) {
+  var strToReturn;
+  String aS = amount.round().toStringAsFixed(0);
+  if (amount < 100000) {
+    return regExpText(aS);
+  }
+  final list = aS.split('.');
+  aS = list[0];
+  final length = aS.length;
+  if (length < 6) {
+    strToReturn = amountText(amount);
+  } else if (length == 6) {
+    String trail = aS.substring(length - 5, length);
+    String lead = aS.substring(0, length - 5);
+    if (trail[0] != '0') lead = lead + '.${trail[0]}';
+    strToReturn = lead + 'L';
+  } else if (length == 7) {
+    String trail = aS.substring(length - 6, length);
+    String lead = aS.substring(0, length - 6) + '0';
+    if (trail[0] != '0') lead = lead + '.${trail[0]}';
+    strToReturn = lead + 'L';
+  } else if (length > 7) {
+    String trail = aS.substring(length - 7, length);
+    String lead = aS.substring(0, length - 7);
+    if (trail[0] != '0') lead = lead + '.${trail[0]}';
+    strToReturn = lead + 'Cr';
+  }
+  return strToReturn;
+}
+
+getTimeDifferenceText(DateTime date1, DateTime date2) {
+  final Duration differnce = date2.difference(date1);
+
+  if (differnce.inDays != 0)
+    return '${differnce.inDays} ${differnce.inDays > 1 ? 'days' : 'day'}';
+
+  if (differnce.inHours != 0) {
+    return '${differnce.inHours} ${differnce.inHours > 1 ? 'hours' : 'hour'}';
+  }
+
+  if (differnce.inMinutes != 0) {
+    return '${differnce.inMinutes} ${differnce.inMinutes > 1 ? 'minutes' : 'minute'}';
+  }
+
+  if (differnce.inSeconds != 0) {
+    return '${differnce.inSeconds} ${differnce.inSeconds > 1 ? 'seconds' : 'second'}';
+  }
+}
+
 showSnackbar(String msg, Color color, [int duration = 2]) {
   ScaffoldMessenger.of(navigatorKey.currentContext!).hideCurrentSnackBar();
   ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(SnackBar(

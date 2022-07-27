@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
       isFetching = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    final serviceBody = {};
+    final serviceBody = {"type": ''};
     final response = await Provider.of<ServiceProvider>(context, listen: false)
         .fetchServiceRequestsByUserId(
             serviceBody: serviceBody, accessToken: user.accessToken);
@@ -57,9 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(children: [
       Container(
         margin: EdgeInsets.only(
-          top: dW * 0.04,
-          bottom: dW * 0.005,
-        ),
+            top: dW * 0.04,
+            bottom: dW * 0.005,
+            left: dW * 0.02,
+            right: dW * 0.02),
         height: dW * 0.4,
         child: Stack(
           children: [
@@ -161,79 +162,92 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+            Divider(
+                height: 1, thickness: 0.8, color: Colors.grey.withOpacity(0.2)),
             Expanded(
               child: Container(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: dW * 0.05),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       showBanners(),
-                      GestureDetector(
-                        onTap: () => push(context, NamedRoute.servicesScreen),
-                        child: Container(
-                          width: dW,
-                          height: dW * 0.14,
-                          margin: EdgeInsets.only(
-                              top: dW * 0.05, bottom: dW * 0.08),
-                          padding: EdgeInsets.symmetric(
-                              vertical: dW * 0.03, horizontal: dW * 0.05),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: BorderRadius.circular(10)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Book Services',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * headline16,
-                                      )),
-                              SvgPicture.asset(
-                                'assets/svgIcons/forward_arrow_long.svg',
-                                color: Colors.white,
-                                height: dW * 0.04,
-                              )
-                            ],
-                          ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: dW * 0.05),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  push(context, NamedRoute.servicesScreen),
+                              child: Container(
+                                width: dW,
+                                height: dW * 0.12,
+                                margin: EdgeInsets.only(
+                                    top: dW * 0.05, bottom: dW * 0.08),
+                                padding: EdgeInsets.symmetric(
+                                    vertical: dW * 0.03, horizontal: dW * 0.05),
+                                decoration: BoxDecoration(
+                                    color: Theme.of(context).primaryColor,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text('Book Services',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline2!
+                                            .copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: tS * headline16,
+                                            )),
+                                    SvgPicture.asset(
+                                      'assets/svgIcons/forward_arrow_long.svg',
+                                      color: Colors.white,
+                                      height: dW * 0.04,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Text("Your Service Status",
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline18,
+                                    )),
+                            if (serviceRequests.isEmpty || isFetching)
+                              Padding(
+                                padding: EdgeInsets.only(top: dW * 0.3),
+                                child: Center(
+                                    child: isFetching
+                                        ? CircularLoader(
+                                            android: dW * 0.07, iOS: dW * 0.03)
+                                        : Text(
+                                            'You haven\'t purchased any service yet',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headline2!
+                                                .copyWith(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.7),
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: tS * headline14,
+                                                ))),
+                              ),
+                            if (serviceRequests.isNotEmpty && !isFetching) ...[
+                              ...serviceRequests
+                                  .map((serviceRequest) => ServiceRequestTile(
+                                      serviceRequest: serviceRequest))
+                                  .toList(),
+                              SizedBox(height: dW * 0.06)
+                            ]
+                          ],
                         ),
-                      ),
-                      Text("Your Service Status",
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * headline18,
-                                  )),
-                      if (serviceRequests.isEmpty || isFetching)
-                        Padding(
-                          padding: EdgeInsets.only(top: dW * 0.3),
-                          child: Center(
-                              child: isFetching
-                                  ? CircularLoader(
-                                      android: dW * 0.07, iOS: dW * 0.03)
-                                  : Text(
-                                      'You haven\'t purchased any service yet',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline2!
-                                          .copyWith(
-                                            color: Colors.grey.withOpacity(0.7),
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: tS * headline14,
-                                          ))),
-                        ),
-                      if (serviceRequests.isNotEmpty && !isFetching) ...[
-                        ...serviceRequests
-                            .map((serviceRequest) => ServiceRequestTile(
-                                serviceRequest: serviceRequest))
-                            .toList(),
-                        SizedBox(height: dW * 0.06)
-                      ]
+                      )
                     ],
                   ),
                 ),
