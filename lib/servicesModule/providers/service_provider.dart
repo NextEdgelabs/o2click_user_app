@@ -141,22 +141,22 @@ class ServiceProvider with ChangeNotifier {
 
   updateServiceRequestStatus(
       {required String currentStatus,
-      required String serviceRequestId,
-      required String status,
+      required Map serviceBody,
       required String accessToken}) async {
     try {
       final url =
           '${webApi['domain']}${endPoint['updateServiceRequestStatus']}';
-      final body = {"serviceRequestId": serviceRequestId, "status": status};
+      final body = serviceBody;
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
       if (response['success']) {
         if (currentStatus == 'Pending') {
           int i = _pendingServiceRequests
-              .indexWhere((req) => req.id == serviceRequestId);
+              .indexWhere((req) => req.id == serviceBody['serviceRequestId']);
           if (i != -1) {
-            _pendingServiceRequests[i].serviceStatus = status;
-            addServiceByServiceStatus(status, _pendingServiceRequests[i]);
+            _pendingServiceRequests[i].serviceStatus = serviceBody['status'];
+            addServiceByServiceStatus(
+                serviceBody['status'], _pendingServiceRequests[i]);
             _pendingServiceRequests.removeAt(i);
           }
         }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:o2click/accountModule/screens/edit_profile_screen.dart';
+import 'package:o2click/accountModule/screens/faq_answer_screen.dart';
+import 'package:o2click/accountModule/screens/faq_screen.dart';
 import 'package:o2click/accountModule/screens/help_screen.dart';
 import 'package:o2click/accountModule/screens/select_address_screen.dart';
 import 'package:o2click/accountModule/screens/select_language_screen.dart';
@@ -85,6 +87,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(NotificationScreen());
     case NamedRoute.permissionScreen:
       return _getPageRoute(PermissionScreen());
+    case NamedRoute.faqScreen:
+      return _getPageRoute(FAQScreen());
+    case NamedRoute.faqAnswerScreen:
+      return _getPageRoute(
+          FAQAnserScreen(faq: settings.arguments as FAQQuestion));
     case NamedRoute.chatScreen:
       return _getPageRoute(
           ChatScreen(serviceRequest: settings.arguments as ServiceRequest));

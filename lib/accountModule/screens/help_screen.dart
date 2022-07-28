@@ -80,7 +80,9 @@ class _HelpScreenState extends State<HelpScreen> {
                       color: Colors.black12)
                 ]),
             child: Column(children: [
-              customOptionTile(text: 'FAQs', onTap: () {}),
+              customOptionTile(
+                  text: 'FAQs',
+                  onTap: () => push(context, NamedRoute.faqScreen)),
               customOptionTile(
                   text: 'Legal Terms & Conditions',
                   onTap: () {

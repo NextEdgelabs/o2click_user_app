@@ -2,6 +2,7 @@ const double headline14 = 14;
 const double headline15 = 15;
 const double headline16 = 16;
 const double headline18 = 18;
+const double headline19 = 19;
 const double headline20 = 20;
 const double headline22 = 22;
 const double headline24 = 24;

@@ -31,6 +31,8 @@ class NamedRoute {
   static const String legalTermsScreen = "/legalTermsScreen";
   static const String notificationScreen = "/notificationScreen";
   static const String permissionScreen = "/permissionScreen";
+  static const String faqScreen = "/faqScreen";
+  static const String faqAnswerScreen = "/faqAnswerScreen";
 
   // Chat Module
   static const String chatScreen = "/chatScreen";

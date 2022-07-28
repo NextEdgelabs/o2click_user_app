@@ -139,6 +139,67 @@ class _BottomNavBarState extends State<BottomNavBar> {
     return true;
   }
 
+  bottomNavigationBarItem(
+      {required String label,
+      required String selectedSvgIcon,
+      required String unselectedSvgIcon,
+      required Color selectedColor,
+      required Color unselectedColor,
+      required int index}) {
+    final dW = MediaQuery.of(context).size.width;
+    final tS = MediaQuery.of(context).textScaleFactor;
+    bool isSelected = index == _currentIndex;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _currentIndex = index;
+        });
+      },
+      child: Container(
+          color: Colors.transparent,
+          alignment: Alignment.center,
+          child: Column(
+            children: [
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: dW * 0.13),
+                decoration: BoxDecoration(
+                    color: isSelected ? selectedColor : Colors.transparent,
+                    borderRadius: BorderRadius.circular(50)),
+                height: 5,
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset(
+                        isSelected ? selectedSvgIcon : unselectedSvgIcon,
+                        color: isSelected ? selectedColor : unselectedColor,
+                        height: dW * 0.06),
+                    Padding(
+                      padding: EdgeInsets.only(left: dW * 0.03),
+                      child: Text(label,
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: isSelected
+                                        ? selectedColor
+                                        : unselectedColor,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: tS * 16,
+                                  )),
+                    )
+                  ],
+                ),
+              ),
+            ],
+          )),
+    );
+  }
+
+  final List<Widget> _children = [
+    HomeScreen(),
+    MoreScreen(),
+  ];
+
   @override
   void dispose() {
     // TODO: implement dispose
@@ -150,10 +211,6 @@ class _BottomNavBarState extends State<BottomNavBar> {
     final deviceWidth = MediaQuery.of(context).size.width;
     final deviceHeight = MediaQuery.of(context).size.height;
 
-    final List<Widget> _children = [
-      HomeScreen(),
-      MoreScreen(),
-    ];
     return WillPopScope(
       onWillPop: _willPopCallback,
       child: Scaffold(
@@ -177,69 +234,48 @@ class _BottomNavBarState extends State<BottomNavBar> {
           //     : deviceWidth * 0.165,
           height: Platform.isIOS ? null : deviceWidth * 0.165,
           child: Container(
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    offset: Offset(0, -1),
-                    blurRadius: 2,
-                    spreadRadius: 2)
-              ],
-              border: Border.all(
-                  width: 0, style: BorderStyle.none, color: Colors.transparent),
-              color: Colors.white,
-            ),
-            child: BottomNavigationBar(
-              elevation: 10,
-              currentIndex: _currentIndex,
-              onTap: onTapped,
-              selectedLabelStyle: TextStyle(
-                color: Theme.of(context).primaryColor,
-                fontWeight: FontWeight.w400,
-                fontSize: deviceWidth * 0.035,
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      offset: Offset(0, -1),
+                      blurRadius: 2,
+                      spreadRadius: 2)
+                ],
+                border: Border.all(
+                    width: 0,
+                    style: BorderStyle.none,
+                    color: Colors.transparent),
+                color: Colors.white,
               ),
-              unselectedLabelStyle: TextStyle(
-                color: Color(0xffAAAAAA),
-              ),
-              selectedFontSize: deviceWidth * 0.035,
-              unselectedFontSize: deviceWidth * 0.035,
-              selectedItemColor: Theme.of(context).primaryColor,
-              items: [
-                BottomNavigationBarItem(
-                  icon: Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
-                    child: SvgPicture.asset(
-                      _currentIndex == 0
-                          ? 'assets/svgIcons/home_screen_icon.svg'
-                          : 'assets/svgIcons/home_unselected_icon.svg',
-                      height: 25,
-                      width: 25,
-                      color: _currentIndex == 0
-                          ? Theme.of(context).primaryColor
-                          : Color(0xffAAAAAA),
-                    ),
-                  ),
-                  label: 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    margin: EdgeInsets.only(bottom: deviceWidth * 0.01),
-                    child: SvgPicture.asset(
-                      _currentIndex == 1
-                          ? 'assets/svgIcons/more_selected_icon.svg'
-                          : 'assets/svgIcons/more_screen_icon.svg',
-                      height: 25,
-                      width: 25,
-                      color: _currentIndex == 1
-                          ? Theme.of(context).primaryColor
-                          : Color(0xffAAAAAA),
-                    ),
-                  ),
-                  label: 'More',
-                ),
-              ],
-            ),
-          ),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: bottomNavigationBarItem(
+                          label: 'Home',
+                          selectedSvgIcon:
+                              'assets/svgIcons/home_screen_icon.svg',
+                          unselectedSvgIcon:
+                              'assets/svgIcons/home_unselected_icon.svg',
+                          selectedColor: Theme.of(context).primaryColor,
+                          unselectedColor: unselectedColor,
+                          index: 0)),
+                  Container(
+                      margin: EdgeInsets.symmetric(vertical: 10),
+                      width: 1.5,
+                      color: Theme.of(context).primaryColor.withOpacity(0.2)),
+                  Expanded(
+                      child: bottomNavigationBarItem(
+                          label: 'More',
+                          selectedSvgIcon:
+                              'assets/svgIcons/more_selected_icon.svg',
+                          unselectedSvgIcon:
+                              'assets/svgIcons/more_screen_icon.svg',
+                          selectedColor: Theme.of(context).primaryColor,
+                          unselectedColor: unselectedColor,
+                          index: 1))
+                ],
+              )),
           //   ],
           // ),
         ),

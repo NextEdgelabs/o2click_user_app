@@ -42,9 +42,9 @@ class ServiceRequest {
       employee: requestData['employee'] ?? '',
       documents: requestData['documents'],
       audioNotes: requestData['audioNotes'],
-      serviceStatus: requestData['serviceStatus'],
+      serviceStatus: requestData['customerServiceStatus'],
       service: Service.jsonToService(requestData['service']),
-      dueDate: DateTime.parse(requestData['dueDate']).toLocal(),
+      dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
       completedOn: requestData['completedOn'] != null
           ? DateTime.parse(requestData['completedOn']).toLocal()
           : null,

@@ -50,15 +50,19 @@ class _ServiceRequestDetailsScreenState
     return multiplier;
   }
 
-  updateServiceRequestStatus(String status, [bool showLoader = false]) async {
+  updateServiceRequestStatus(String status) async {
     isCancelling = true;
     setState(() {});
     final user = Provider.of<AuthProvider>(context, listen: false).user;
+    final serviceBody = {
+      "serviceRequestId": widget.args.serviceRequest.id,
+      "status": status,
+      "userRole": "Customer"
+    };
     final response = await Provider.of<ServiceProvider>(context, listen: false)
         .updateServiceRequestStatus(
             currentStatus: serviceRequest.serviceStatus,
-            serviceRequestId: serviceRequest.id,
-            status: status,
+            serviceBody: serviceBody,
             accessToken: user.accessToken);
     if (response['success']) {
       serviceRequest.serviceStatus = status;
