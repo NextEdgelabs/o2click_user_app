@@ -158,17 +158,17 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     landMarkController.text = widget.addressToUpdate!.landmark ?? '';
   }
 
-  addNewAddress() async {
+  manageAddress() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     if (widget.addressToUpdate == null) {
       if (selectedType == '') {
         showSnackbar('Please select the type of address', Colors.red);
         return;
       }
-      if (user.addresses != null && user.addresses!.isNotEmpty) {
-        for (int i = 0; i < user.addresses!.length; i++) {
-          if (user.addresses![i].type != 'Other' &&
-              user.addresses![i].type == selectedType) {
+      if (user.addresses.isNotEmpty) {
+        for (int i = 0; i < user.addresses.length; i++) {
+          if (user.addresses[i].type != 'Other' &&
+              user.addresses[i].type == selectedType) {
             showSnackbar('$selectedType address already exists', Colors.red);
             return;
           }
@@ -202,11 +202,14 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     Map<String, String> userBody = {
       "address": json.encode(
         {
-          "index": widget.addressToUpdate != null
-              ? widget.addressToUpdate!.index
-              : user.addresses != null
-                  ? user.addresses!.length + 1
-                  : 1,
+          // "index": widget.addressToUpdate != null
+          //     ? widget.addressToUpdate!.index
+          //     : user.addresses != null
+          //         ? user.addresses!.length + 1
+          //         : 1,
+          "id":
+              widget.addressToUpdate != null ? widget.addressToUpdate!.id : '',
+          "isDefault": user.addresses.isEmpty,
           "type": selectedType,
           if (buildingController.text.trim().isNotEmpty)
             "residence": buildingController.text.trim(),
@@ -219,11 +222,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
             "landmark": landMarkController.text.trim()
         },
       ),
-      "update": json.encode(widget.addressToUpdate != null ? true : false)
+      // "setDefault": "false"
+      // "update": json.encode(widget.addressToUpdate != null ? true : false)
     };
 
     final response = await Provider.of<AuthProvider>(context, listen: false)
-        .addNewAddress(userBody: userBody, accessToken: user.accessToken);
+        .manageAddress(userBody: userBody, accessToken: user.accessToken);
     if (response['success']) {
       pop(context);
       showSnackbar(response['message'], Theme.of(context).primaryColor);
@@ -436,7 +440,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
               child: buildRaisedButton(
                 dW,
                 dW * 0.12,
-                () => addNewAddress(),
+                () => manageAddress(),
                 isSavingAddress
                     ? circularForButton(dW * 0.05)
                     : Text(
