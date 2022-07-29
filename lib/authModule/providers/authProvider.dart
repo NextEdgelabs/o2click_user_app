@@ -338,8 +338,8 @@ class AuthProvider with ChangeNotifier {
       );
       user = fetchedUser;
       notifyListeners();
-      return responseData;
     }
+    return responseData;
   }
 
   //pass addressId and deleteAddress in map.
@@ -386,8 +386,8 @@ class AuthProvider with ChangeNotifier {
       );
       user = fetchedUser;
       notifyListeners();
-      return responseData;
     }
+    return responseData;
   }
 
   manageAddress(

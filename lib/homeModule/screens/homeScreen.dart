@@ -153,11 +153,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         radius: dW * 0.12,
                         tS: tS),
                   ),
-                  Container(
-                    padding: EdgeInsets.all(3),
-                    color: Colors.transparent,
-                    child: SvgPicture.asset(
-                        'assets/svgIcons/notification_icon.svg'),
+                  GestureDetector(
+                    onTap: () => push(context, NamedRoute.notificationScreen),
+                    child: Container(
+                      padding: EdgeInsets.all(3),
+                      color: Colors.transparent,
+                      child: SvgPicture.asset(
+                          'assets/svgIcons/notification_icon.svg'),
+                    ),
                   )
                 ],
               ),
