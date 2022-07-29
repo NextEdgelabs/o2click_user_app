@@ -794,7 +794,7 @@ class _ServiceRequestDetailsScreenState
                                     )),
                       ),
                     ),
-                    trailingText: 'View audio notes ',
+                    trailingText: 'View documents ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               if (serviceRequest.audioNotes != null &&
                   serviceRequest.audioNotes!.isNotEmpty)
@@ -838,7 +838,7 @@ class _ServiceRequestDetailsScreenState
                                   )),
                     ),
                   ),
-                  trailingText: 'View documents ',
+                  trailingText: 'View invoice ',
                   trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.chatScreen,

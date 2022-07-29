@@ -16,6 +16,7 @@ class NamedRoute {
       "/serviceRequestSummaryScreen";
   static const String paymentScreen = "/paymentScreen";
   static const String doneScreen = "/doneScreen";
+  static const String recordAudioNoteScreen = "/recordAudioNoteScreen";
   static const String viewDocumentsScreen = "/viewDocumentsScreen";
   static const String serivceRequestDetailsScreen =
       "/serivceRequestDetailsScreen";

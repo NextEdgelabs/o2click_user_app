@@ -122,3 +122,20 @@ switchTiles(
     ),
   );
 }
+
+playPauseButton(
+    {required Color color, required bool paused, double radius = 20}) {
+  return Container(
+    height: radius,
+    width: radius,
+    alignment: Alignment.center,
+    padding: EdgeInsets.all(radius * 0.1),
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+    ),
+    child: paused
+        ? FittedBox(child: Icon(Icons.play_arrow, color: Colors.white))
+        : FittedBox(child: Icon(Icons.pause, color: Colors.white)),
+  );
+}
