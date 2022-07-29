@@ -123,32 +123,8 @@ class ServiceRequestTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             height: dW * 0.04,
           ),
-          serviceRequest.serviceStatus != 'Completed'
+          serviceRequest.serviceStatus == 'Completed'
               ? Row(
-                  children: [
-                    SvgPicture.asset('assets/svgIcons/clock_icon.svg',
-                        height: dW * 0.05),
-                    Padding(
-                      padding: EdgeInsets.only(left: dW * 0.02),
-                      child: Text(
-                          "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black.withOpacity(0.8),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline12,
-                                  )),
-                    ),
-                    Spacer(),
-                    Text("\u20b9${serviceRequest.amount} paid",
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * headline12,
-                            )),
-                  ],
-                )
-              : Row(
                   children: [
                     SvgPicture.asset('assets/svgIcons/complete_icon.svg',
                         height: dW * 0.05),
@@ -172,7 +148,63 @@ class ServiceRequestTile extends StatelessWidget {
                               fontSize: tS * headline12,
                             )),
                   ],
-                ),
+                )
+              : serviceRequest.serviceStatus == 'Cancelled'
+                  ? Row(
+                      children: [
+                        SvgPicture.asset('assets/svgIcons/cancelled_icon.svg',
+                            height: dW * 0.05),
+                        if (serviceRequest.completedOn != null)
+                          Padding(
+                            padding: EdgeInsets.only(left: dW * 0.02),
+                            child: Text(
+                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(serviceRequest.completedOn!)}",
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black.withOpacity(0.8),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                          ),
+                        Spacer(),
+                        Text("\u20b9${serviceRequest.amount} paid",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline12,
+                                    )),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        SvgPicture.asset('assets/svgIcons/clock_icon.svg',
+                            height: dW * 0.05),
+                        Padding(
+                          padding: EdgeInsets.only(left: dW * 0.02),
+                          child: Text(
+                              "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black.withOpacity(0.8),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline12,
+                                  )),
+                        ),
+                        Spacer(),
+                        Text("\u20b9${serviceRequest.amount} paid",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline12,
+                                    )),
+                      ],
+                    ),
         ]),
       ),
     );

@@ -15,6 +15,7 @@ class ServiceRequest {
   final String chatRoomId;
   final String rzpOrderId;
   DateTime? completedOn;
+  DateTime? cancelledOn;
   final DateTime createdAt;
 
   ServiceRequest({
@@ -32,6 +33,7 @@ class ServiceRequest {
     required this.chatRoomId,
     required this.rzpOrderId,
     this.completedOn,
+    this.cancelledOn,
     required this.createdAt,
   });
 
@@ -47,6 +49,9 @@ class ServiceRequest {
       dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
       completedOn: requestData['completedOn'] != null
           ? DateTime.parse(requestData['completedOn']).toLocal()
+          : null,
+      cancelledOn: requestData['cancelledOn'] != null
+          ? DateTime.parse(requestData['cancelledOn']).toLocal()
           : null,
       createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
       amount: requestData['amount'],
