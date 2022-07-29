@@ -12,7 +12,7 @@ var endPoint = {
   'resendOTPtoUser': '/api/auth/resendOTPtoUser',
   'updateProfile': '/api/user/updateProfile',
   'deleteFCMToken': '/api/user/deleteFCMToken',
-  'addNewAddress': '/api/user/addNewAddress',
+  'manageAddress': '/api/user/manageAddress',
 
   //AppConfigs
   'fetchAppConfigByCommonType': '/api/appConfig/fetchAppConfigByCommonType',

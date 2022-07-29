@@ -174,16 +174,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   String getFullAddress() {
+    Address defaultAddress =
+        user.addresses.firstWhere((element) => element.isDefault);
+
     String address = '';
-    if (user.currentAddress!.residence != null)
-      address += user.currentAddress!.residence! + ', ';
-    if (user.currentAddress!.area != null)
-      address += user.currentAddress!.area! + ', ';
-    address += user.currentAddress!.city + ', ';
-    address += user.currentAddress!.state + ', ';
-    address += user.currentAddress!.pincode;
-    if (user.currentAddress!.landmark != null)
-      address += ', ' + user.currentAddress!.landmark!;
+    if (defaultAddress.residence != null)
+      address += defaultAddress.residence! + ', ';
+    if (defaultAddress.area != null) address += defaultAddress.area! + ', ';
+    address += defaultAddress.city + ', ';
+    address += defaultAddress.state + ', ';
+    address += defaultAddress.pincode;
+    if (defaultAddress.landmark != null)
+      address += ', ' + defaultAddress.landmark!;
     return address;
   }
 
@@ -194,8 +196,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     tS = MediaQuery.of(context).textScaleFactor;
     user = Provider.of<AuthProvider>(context).user;
 
-    addressController.text =
-        user.currentAddress != null ? getFullAddress() : '';
+    // addressController.text =
+    //     default= null ? getFullAddress() : '';
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -333,28 +335,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(bottom: dW * 0.08),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Address',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.grey.withOpacity(0.9),
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * 14,
-                            )),
-                    customTextField(
-                        controller: addressController,
-                        readOnly: true,
-                        onTap: () =>
-                            push(context, NamedRoute.selectAddressScreen),
-                        textCapitalization: TextCapitalization.words,
-                        hintText: 'Enter your address',
-                        validator: null)
-                  ],
-                ),
-              ),
+              // Padding(
+              //   padding: EdgeInsets.only(bottom: dW * 0.08),
+              //   child: Column(
+              //     crossAxisAlignment: CrossAxisAlignment.start,
+              //     children: [
+              //       Text('Address',
+              //           style: Theme.of(context).textTheme.headline2!.copyWith(
+              //                 color: Colors.grey.withOpacity(0.9),
+              //                 fontWeight: FontWeight.w500,
+              //                 fontSize: tS * 14,
+              //               )),
+              //       customTextField(
+              //           controller: addressController,
+              //           readOnly: true,
+              //           onTap: () =>
+              //               push(context, NamedRoute.selectAddressScreen),
+              //           textCapitalization: TextCapitalization.words,
+              //           hintText: 'Enter your address',
+              //           validator: null)
+              //     ],
+              //   ),
+              // ),
             ],
           ),
         ));

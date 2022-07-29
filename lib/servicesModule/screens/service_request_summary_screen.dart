@@ -248,6 +248,8 @@ class _ServiceReuqestSummaryScreenState
     tS = MediaQuery.of(context).textScaleFactor;
     totalAmount = widget.args.service.price + SGSTAmount + CGSTAmount;
     user = Provider.of<AuthProvider>(context).user;
+    Address defaultAddress =
+        user.addresses.firstWhere((element) => element.isDefault);
     return WillPopScope(
       onWillPop: () async {
         if (placedServiceRequest != null) {
@@ -365,13 +367,13 @@ class _ServiceReuqestSummaryScreenState
                       child: Divider(
                           thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
                     ),
-                    user.currentAddress != null
+                    defaultAddress == null
                         ? Row(
                             children: [
                               SvgPicture.asset(
                                   'assets/svgIcons/location_icon.svg',
                                   height: dW * 0.06),
-                              Text('  ${user.currentAddress!.type}  ',
+                              Text('  ${defaultAddress.type}  ',
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2
@@ -382,8 +384,7 @@ class _ServiceReuqestSummaryScreenState
                                       )),
                               Container(
                                 width: dW * 0.5,
-                                child: Text(
-                                    getFullAddress(user.currentAddress!),
+                                child: Text(getFullAddress(defaultAddress),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)

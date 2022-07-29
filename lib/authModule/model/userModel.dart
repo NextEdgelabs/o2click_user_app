@@ -8,18 +8,18 @@ class UserModal {
   String? fcmToken;
   String? gender;
   DateTime? dob;
-  Address? currentAddress;
-  List<Address>? addresses;
+  // Address? currentAddress;
+  List<Address> addresses;
   String? countryCode;
   String? userRole;
   UserModal({
-    required this.id,
+    this.id = '',
     required this.fullName,
     required this.accessToken,
     required this.phone,
     required this.email,
-    this.currentAddress,
-    this.addresses,
+    // this.currentAddress,
+    this.addresses = const [],
     this.gender,
     this.dob,
     this.avatar,
@@ -30,7 +30,8 @@ class UserModal {
 }
 
 class Address {
-  int index;
+  String id;
+  bool isDefault;
   String type;
   String? residence;
   String? area;
@@ -39,7 +40,8 @@ class Address {
   String pincode;
   String? landmark;
   Address({
-    required this.index,
+    required this.id,
+    this.isDefault = false,
     required this.type,
     required this.residence,
     required this.area,
@@ -50,7 +52,8 @@ class Address {
   });
 
   static Address jsonToAddress(Map addressData) => Address(
-      index: addressData['index'],
+      id: addressData['_id'],
+      isDefault: addressData['isDefault'] ?? false,
       type: addressData['type'],
       residence: addressData['residence'],
       area: addressData['area'],

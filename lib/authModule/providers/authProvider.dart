@@ -126,9 +126,9 @@ class AuthProvider with ChangeNotifier {
           id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
-          currentAddress: responseData['result']['currentAddress'] != null
-              ? Address.jsonToAddress(responseData['result']['currentAddress'])
-              : null,
+          // currentAddress: responseData['result']['currentAddress'] != null
+          //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+          //     : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           accessToken: responseData['accessToken'],
@@ -177,9 +177,9 @@ class AuthProvider with ChangeNotifier {
           id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
-          currentAddress: responseData['result']['currentAddress'] != null
-              ? Address.jsonToAddress(responseData['result']['currentAddress'])
-              : null,
+          // currentAddress: responseData['result']['currentAddress'] != null
+          //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+          //     : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           gender: responseData['result']['gender'] ?? '',
@@ -268,9 +268,9 @@ class AuthProvider with ChangeNotifier {
           id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
-          currentAddress: responseData['result']['currentAddress'] != null
-              ? Address.jsonToAddress(responseData['result']['currentAddress'])
-              : null,
+          // currentAddress: responseData['result']['currentAddress'] != null
+          //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+          //     : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           countryCode: user.countryCode,
@@ -295,12 +295,107 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  addNewAddress(
+  setDefaultAddress(
       {required Map<String, String> userBody,
       required String accessToken}) async {
-    final body = json.encode({});
+    final url = '${webApi['domain']}${endPoint['manageAddress']}';
+    var request = http.MultipartRequest('PUT', Uri.parse(url));
+
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $accessToken'
+    };
+    request.fields.addAll(userBody);
+    request.headers.addAll(headers);
+    http.StreamedResponse response = await request.send();
+    final respStr = await response.stream.bytesToString();
+    final responseData = json.decode(respStr);
+    if (responseData['success']) {
+      List<Address> addresses = [];
+      if (responseData['result']['addresses'] != []) {
+        responseData['result']['addresses'].forEach((address) {
+          addresses.add(Address.jsonToAddress(address));
+        });
+      }
+      UserModal fetchedUser = UserModal(
+        id: responseData['result']['_id'],
+        fullName: responseData['result']['fullName'],
+        addresses: addresses,
+        // currentAddress: responseData['result']['currentAddress'] != null
+        //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+        //     : null,
+        phone: responseData['result']['phone'],
+        email: responseData['result']['email'],
+        countryCode: user.countryCode,
+        userRole: user.userRole,
+        dob: DateTime.parse(responseData['result']['dob']),
+        gender: responseData['result']['gender'],
+        accessToken: accessToken,
+        fcmToken: user.fcmToken,
+        avatar: responseData['result']['avatar'] == null
+            ? ''
+            : responseData['result']['avatar'],
+      );
+      user = fetchedUser;
+      notifyListeners();
+      return responseData;
+    }
+  }
+
+  //pass addressId and deleteAddress in map.
+  deleteAddress(
+      {required Map<String, String> userBody,
+      required String accessToken}) async {
+    final url = '${webApi['domain']}${endPoint['manageAddress']}';
+    var request = http.MultipartRequest('PUT', Uri.parse(url));
+
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $accessToken'
+    };
+    request.fields.addAll(userBody);
+    request.headers.addAll(headers);
+    http.StreamedResponse response = await request.send();
+    final respStr = await response.stream.bytesToString();
+    final responseData = json.decode(respStr);
+    if (responseData['success']) {
+      List<Address> addresses = [];
+      if (responseData['result']['addresses'] != []) {
+        responseData['result']['addresses'].forEach((address) {
+          addresses.add(Address.jsonToAddress(address));
+        });
+      }
+      UserModal fetchedUser = UserModal(
+        id: responseData['result']['_id'],
+        fullName: responseData['result']['fullName'],
+        addresses: addresses,
+        // currentAddress: responseData['result']['currentAddress'] != null
+        //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+        //     : null,
+        phone: responseData['result']['phone'],
+        email: responseData['result']['email'],
+        countryCode: user.countryCode,
+        userRole: user.userRole,
+        dob: DateTime.parse(responseData['result']['dob']),
+        gender: responseData['result']['gender'],
+        accessToken: accessToken,
+        fcmToken: user.fcmToken,
+        avatar: responseData['result']['avatar'] == null
+            ? ''
+            : responseData['result']['avatar'],
+      );
+      user = fetchedUser;
+      notifyListeners();
+      return responseData;
+    }
+  }
+
+  manageAddress(
+      {required Map<String, String> userBody,
+      required String accessToken}) async {
+    // final body = json.encode({});
     try {
-      final url = '${webApi['domain']}${endPoint['addNewAddress']}';
+      final url = '${webApi['domain']}${endPoint['manageAddress']}';
       var request = http.MultipartRequest('PUT', Uri.parse(url));
       var headers = {
         'Content-Type': 'application/json',
@@ -313,7 +408,7 @@ class AuthProvider with ChangeNotifier {
       final responseData = json.decode(respStr);
       if (responseData['success']) {
         List<Address> addresses = [];
-        if (responseData['result']['addresses'] != null) {
+        if (responseData['result']['addresses'] != []) {
           responseData['result']['addresses'].forEach((address) {
             addresses.add(Address.jsonToAddress(address));
           });
@@ -322,9 +417,9 @@ class AuthProvider with ChangeNotifier {
           id: responseData['result']['_id'],
           fullName: responseData['result']['fullName'],
           addresses: addresses,
-          currentAddress: responseData['result']['currentAddress'] != null
-              ? Address.jsonToAddress(responseData['result']['currentAddress'])
-              : null,
+          // currentAddress: responseData['result']['currentAddress'] != null
+          //     ? Address.jsonToAddress(responseData['result']['currentAddress'])
+          //     : null,
           phone: responseData['result']['phone'],
           email: responseData['result']['email'],
           countryCode: user.countryCode,
