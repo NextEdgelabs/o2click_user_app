@@ -158,7 +158,7 @@ class ServiceRequestTile extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.only(left: dW * 0.02),
                             child: Text(
-                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(serviceRequest.completedOn!)}",
+                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(serviceRequest.cancelledOn!)}",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
