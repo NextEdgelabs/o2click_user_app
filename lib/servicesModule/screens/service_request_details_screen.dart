@@ -251,7 +251,13 @@ class _ServiceRequestDetailsScreenState
             ),
           ),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Padding(
+                padding: EdgeInsets.only(right: 8.0),
+                child: SvgPicture.asset('assets/svgIcons/info_icon.svg',
+                    height: dW * 0.05),
+              ),
               Expanded(
                 child: Container(
                   child: Column(
@@ -341,6 +347,7 @@ class _ServiceRequestDetailsScreenState
       {required String svgIcon,
       required Widget content,
       required Function onTap,
+      String? trailingText,
       String? trailingIcon}) {
     return GestureDetector(
       onTap: () => onTap(),
@@ -366,6 +373,20 @@ class _ServiceRequestDetailsScreenState
               color: Theme.of(context).primaryColor, height: dW * 0.06),
           Padding(padding: EdgeInsets.only(left: 8), child: content),
           Spacer(),
+          if (trailingText != null)
+            Container(
+              alignment: Alignment.centerRight,
+              constraints: BoxConstraints(maxWidth: dW * 0.3),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(trailingText,
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.black.withOpacity(0.6),
+                          fontWeight: FontWeight.w400,
+                          fontSize: tS * 13,
+                        )),
+              ),
+            ),
           if (trailingIcon != null)
             SvgPicture.asset(trailingIcon,
                 color: Colors.black, height: dW * 0.07),
@@ -758,13 +779,22 @@ class _ServiceRequestDetailsScreenState
                             documents: serviceRequest.documents!,
                             type: 'document')),
                     svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                    content: Text(
-                        'Document x ${serviceRequest.documents!.length}',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * headline14,
-                            )),
+                    content: Container(
+                      constraints: BoxConstraints(maxWidth: dW * 0.35),
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                            'Document x ${serviceRequest.documents!.length}',
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline14,
+                                    )),
+                      ),
+                    ),
+                    trailingText: 'View audio notes ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               if (serviceRequest.audioNotes != null &&
                   serviceRequest.audioNotes!.isNotEmpty)
@@ -774,23 +804,42 @@ class _ServiceRequestDetailsScreenState
                             documents: serviceRequest.audioNotes!,
                             type: 'audio')),
                     svgIcon: 'assets/svgIcons/audio_note_icon.svg',
-                    content: Text(
-                        'Audio Note x ${serviceRequest.audioNotes!.length}',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * headline14,
-                            )),
+                    content: Container(
+                      constraints: BoxConstraints(maxWidth: dW * 0.35),
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                            'Audio Note x ${serviceRequest.audioNotes!.length}',
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline14,
+                                    )),
+                      ),
+                    ),
+                    trailingText: 'View audio notes ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () {},
-                  svgIcon: 'assets/svgIcons/download_icon.svg',
-                  content: Text('Download Invoice',
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w400,
-                            fontSize: tS * headline14,
-                          ))),
+                  svgIcon: 'assets/svgIcons/invoice_icon.svg',
+                  content: Container(
+                    constraints: BoxConstraints(maxWidth: dW * 0.35),
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Invoice',
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline14,
+                                  )),
+                    ),
+                  ),
+                  trailingText: 'View documents ',
+                  trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.chatScreen,
                       arguments: serviceRequest),
