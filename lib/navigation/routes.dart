@@ -30,6 +30,7 @@ class NamedRoute {
   static const String settingsScreen = "/settingsScreen";
   static const String helpScreen = "/helpScreen";
   static const String legalTermsScreen = "/legalTermsScreen";
+  static const String notificationSettingScreen = "/notificationSettingScreen";
   static const String notificationScreen = "/notificationScreen";
   static const String permissionScreen = "/permissionScreen";
   static const String faqScreen = "/faqScreen";
