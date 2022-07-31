@@ -159,6 +159,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
           color: Colors.transparent,
           alignment: Alignment.center,
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 margin: EdgeInsets.symmetric(horizontal: dW * 0.13),
@@ -167,7 +168,8 @@ class _BottomNavBarState extends State<BottomNavBar> {
                     borderRadius: BorderRadius.circular(50)),
                 height: 5,
               ),
-              Expanded(
+              Container(
+                margin: EdgeInsets.only(top: dW * 0.04),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -217,22 +219,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
         body: isLoading
             ? Container(
                 child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(),
-                    ],
-                  ),
+                  child: CircularProgressIndicator(),
                 ),
               )
             : _children[_currentIndex],
         bottomNavigationBar: Container(
-          // height: Platform.isIOS && deviceHeight > 890
-          //     ? deviceWidth * 0.23
-          //     : deviceWidth * 0.165,
-          height: Platform.isIOS ? null : deviceWidth * 0.165,
+          height: Platform.isIOS && deviceHeight > 890
+              ? deviceWidth * 0.19
+              : deviceWidth * 0.165,
+          // height: Platform.isIOS ? null : deviceWidth * 0.165,
           child: Container(
               decoration: BoxDecoration(
                 boxShadow: [
