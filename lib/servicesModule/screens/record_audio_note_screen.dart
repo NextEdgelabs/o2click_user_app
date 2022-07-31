@@ -27,20 +27,22 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   int totalDuration = 0;
 
   initializeAudioRecording() async {
-    // PermissionStatus status = await Permission.microphone.request();
-    // if (status != PermissionStatus.granted)
-    //   throw RecordingPermissionException("Microphone permission not granted");
-    await myRecorder.openAudioSession().then((_) {
-      setState(() {
-        isInitialized = true;
+    PermissionStatus status = await Permission.microphone.request();
+    if (status != PermissionStatus.granted)
+      throw RecordingPermissionException("Microphone permission not granted");
+    else {
+      await myRecorder.openAudioSession().then((_) {
+        setState(() {
+          isInitialized = true;
+        });
       });
-    });
 
-    mySubscription = myRecorder.onProgress!.listen((event) {
-      totalDuration = event.duration.inSeconds;
-      print(totalDuration);
-      setState(() {});
-    });
+      mySubscription = myRecorder.onProgress!.listen((event) {
+        totalDuration = event.duration.inSeconds;
+        print(totalDuration);
+        setState(() {});
+      });
+    }
   }
 
   startRecordingAudio() {

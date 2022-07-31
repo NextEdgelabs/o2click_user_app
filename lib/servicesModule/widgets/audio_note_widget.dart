@@ -18,6 +18,7 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   double dW = 0.0;
   double tS = 0.0;
   bool isPlaying = false;
+  bool isPaused = false;
   FlutterSoundPlayer myPlayer = FlutterSoundPlayer();
   StreamSubscription? _mPlayerSubscription;
   double _mSubscriptionDuration = 0;
@@ -37,14 +38,35 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
     });
   }
 
+  seekToDuration(double d) async // v is between 0.0 and 2000 (milliseconds)
+  {
+    await myPlayer.seekToPlayer(Duration(milliseconds: d.floor()));
+    currentPos = d.floor();
+    setState(() {});
+  }
+
   play() async {
+    await myPlayer.setSubscriptionDuration(Duration(milliseconds: 100));
     await myPlayer.startPlayer(
         fromURI: widget.audioNote['fileUrl'],
         codec: Codec.aacADTS,
         whenFinished: () {
+          currentPos = totalDuration;
           isPlaying = false;
           setState(() {});
         });
+    isPlaying = true;
+    setState(() {});
+  }
+
+  pause() async {
+    await myPlayer.pausePlayer();
+    isPlaying = false;
+    setState(() {});
+  }
+
+  resume() async {
+    await myPlayer.resumePlayer();
     isPlaying = true;
     setState(() {});
   }
@@ -95,11 +117,18 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
         Expanded(
             child: Slider(
           value: currentPos.toDouble(),
-          onChanged: (_) {},
+          onChanged: seekToDuration,
           max: totalDuration.toDouble(),
         )),
         GestureDetector(
-          onTap: () => play(),
+          onTap: () {
+            if (myPlayer.isPaused)
+              resume();
+            else if (myPlayer.isPlaying)
+              pause();
+            else
+              play();
+          },
           child: playPauseButton(
               color: Theme.of(context).primaryColor, paused: !isPlaying),
         )
