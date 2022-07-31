@@ -54,6 +54,28 @@ class _ChatScreenState extends State<ChatScreen> {
             duration: Duration(milliseconds: 100), curve: Curves.easeIn);
       });
 
+  audioNoteTextField() {
+    return Container(
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.blue.shade100),
+        padding: EdgeInsets.only(
+            bottom: dW *
+                (Platform.isIOS &&
+                        dH > 890 &&
+                        MediaQuery.of(context).viewInsets.bottom == 0
+                    ? 0.045
+                    : 0.01),
+            left: dW * 0.03,
+            right: dW * 0.03),
+        width: dW * 0.92,
+        child: Row(
+          children: [
+            // SvgPicture.asset('assets/')
+          ],
+        ));
+  }
+
   chatTextField() {
     return Container(
         decoration: BoxDecoration(

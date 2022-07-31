@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_sound/flutter_sound.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/common_widgets.dart';
-import 'package:flutter_sound_lite/flutter_sound.dart';
-import 'package:flutter_sound_lite/public/flutter_sound_recorder.dart';
 import 'package:o2click/fontSizes.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/servicesModule/widgets/audio_note_widget.dart';
@@ -22,7 +21,6 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   FlutterSoundRecorder myRecorder = FlutterSoundRecorder();
   late StreamSubscription mySubscription;
   String? recordedAudio;
-  Track? track;
   var player;
   int totalDuration = 0;
 
@@ -31,7 +29,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
     if (status != PermissionStatus.granted)
       throw RecordingPermissionException("Microphone permission not granted");
     else {
-      await myRecorder.openAudioSession().then((_) {
+      await myRecorder.openRecorder().then((_) {
         setState(() {
           isInitialized = true;
         });
@@ -48,7 +46,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   startRecordingAudio() {
     recordedAudio = null;
     myRecorder
-        .startRecorder(toFile: 'NewAudio.aac', codec: Codec.aacADTS)
+        .startRecorder(toFile: 'newAudio.aac', codec: Codec.aacADTS)
         .then((value) => setState(() {}));
   }
 

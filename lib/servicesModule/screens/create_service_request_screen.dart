@@ -22,18 +22,6 @@ import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
 import '../models/service_model.dart';
 import '../providers/service_provider.dart';
-import 'package:flutter_sound_lite/flutter_sound.dart';
-import 'package:flutter_sound_lite/public/flutter_sound_player.dart';
-import 'package:flutter_sound_lite/public/flutter_sound_recorder.dart';
-import 'package:flutter_sound_lite/public/tau.dart';
-import 'package:flutter_sound_lite/public/ui/recorder_playback_controller.dart';
-import 'package:flutter_sound_lite/public/ui/sound_player_ui.dart';
-import 'package:flutter_sound_lite/public/ui/sound_recorder_ui.dart';
-import 'package:flutter_sound_lite/public/util/enum_helper.dart';
-import 'package:flutter_sound_lite/public/util/flutter_sound_ffmpeg.dart';
-import 'package:flutter_sound_lite/public/util/flutter_sound_helper.dart';
-import 'package:flutter_sound_lite/public/util/temp_file_system.dart';
-import 'package:flutter_sound_lite/public/util/wave_header.dart';
 
 class CreateServiceRequestScreen extends StatefulWidget {
   CreateServiceRequestScreen({required this.args});
@@ -54,7 +42,6 @@ class _CreateServiceRequestScreenState
   bool isSendingRequest = false;
   bool expandDocs = false;
   bool expandAudioNotes = false;
-  FlutterSoundRecorder? myRecorder;
   final _formKey = GlobalKey<FormState>();
   TextEditingController queryController = new TextEditingController();
   TextEditingController instructionsController = new TextEditingController();
@@ -111,7 +98,7 @@ class _CreateServiceRequestScreenState
       if (value != null) {
         print(value);
         selectedAudioNotes.add({
-          "name": "NewAudioNote_${selectedAudioNotes.length + 1}",
+          "name": "myLatestAudio${selectedAudioNotes.length + 1}.aac",
           "fileUrl": value
         });
         setState(() {});
@@ -408,15 +395,6 @@ class _CreateServiceRequestScreenState
     setState(() {
       isSendingRequest = false;
     });
-  }
-
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    if (myRecorder != null) {
-      myRecorder!.closeAudioSession();
-    }
   }
 
   @override

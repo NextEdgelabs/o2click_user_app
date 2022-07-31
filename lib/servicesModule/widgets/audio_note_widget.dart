@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_sound_lite/flutter_sound.dart';
+import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
 
 class AudioNoteWidget extends StatefulWidget {
@@ -21,17 +22,15 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   bool isPaused = false;
   FlutterSoundPlayer myPlayer = FlutterSoundPlayer();
   StreamSubscription? _mPlayerSubscription;
-  double _mSubscriptionDuration = 0;
   int currentPos = 0;
   int totalDuration = 0;
 
   initializeAudioRecording() async {
-    await myPlayer.openAudioSession().then((value) {});
+    await myPlayer.openPlayer().then((value) {});
     _mPlayerSubscription = myPlayer.onProgress!.listen((event) {
       setState(() {
         currentPos = event.position.inMilliseconds;
         totalDuration = event.duration.inMilliseconds;
-        print(currentPos);
       });
     }, onError: (e) {
       print('Error Occured : $e');
@@ -46,17 +45,24 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   }
 
   play() async {
-    await myPlayer.setSubscriptionDuration(Duration(milliseconds: 100));
-    await myPlayer.startPlayer(
-        fromURI: widget.audioNote['fileUrl'],
-        codec: Codec.aacADTS,
-        whenFinished: () {
-          currentPos = totalDuration;
-          isPlaying = false;
-          setState(() {});
-        });
-    isPlaying = true;
-    setState(() {});
+    var a = Uri.encodeComponent(widget.audioNote['fileUrl']);
+    print('URI : ' + a.toString());
+    try {
+      await myPlayer.setSubscriptionDuration(Duration(milliseconds: 100));
+      await myPlayer.startPlayer(
+          fromURI: 'https://flutter-sound.canardoux.xyz/extract/05.mp3',
+          codec: Codec.aacADTS,
+          whenFinished: () {
+            currentPos = totalDuration;
+            isPlaying = false;
+            setState(() {});
+          });
+      isPlaying = true;
+      setState(() {});
+    } catch (e) {
+      print(e);
+      showSnackbar('Failed to play audio note', Colors.red);
+    }
   }
 
   pause() async {
@@ -76,6 +82,14 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
     // TODO: implement initState
     super.initState();
     initializeAudioRecording();
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    myPlayer.closePlayer();
+    _mPlayerSubscription = null;
   }
 
   @override

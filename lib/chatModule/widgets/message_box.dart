@@ -139,8 +139,7 @@ class _MessageBoxState extends State<MessageBox> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: EdgeInsets.only(
-                                    right: dW * 0.015, top: dW * 0.007),
+                                padding: EdgeInsets.only(right: dW * 0.015),
                                 child: SvgPicture.asset(
                                     'assets/svgIcons/document_icon.svg',
                                     height: dW * 0.05),
