@@ -227,7 +227,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     };
 
     final response = await Provider.of<AuthProvider>(context, listen: false)
-        .manageAddress(userBody: userBody, accessToken: user.accessToken);
+        .manageAddress(
+            userBody: userBody,
+            accessToken: user.accessToken,
+            addressUpdate: widget.addressToUpdate != null);
     if (response['success']) {
       pop(context);
       showSnackbar(response['message'], Theme.of(context).primaryColor);

@@ -338,8 +338,8 @@ class AuthProvider with ChangeNotifier {
       );
       user = fetchedUser;
       notifyListeners();
-      return responseData;
     }
+    return responseData;
   }
 
   //pass addressId and deleteAddress in map.
@@ -386,13 +386,15 @@ class AuthProvider with ChangeNotifier {
       );
       user = fetchedUser;
       notifyListeners();
-      return responseData;
     }
+    return responseData;
   }
 
-  manageAddress(
-      {required Map<String, String> userBody,
-      required String accessToken}) async {
+  manageAddress({
+    required Map<String, String> userBody,
+    required String accessToken,
+    bool addressUpdate = false,
+  }) async {
     // final body = json.encode({});
     try {
       final url = '${webApi['domain']}${endPoint['manageAddress']}';
@@ -438,8 +440,7 @@ class AuthProvider with ChangeNotifier {
       } else {
         return {
           "success": false,
-          "message":
-              "Failed to ${userBody['update']} ? 'update' : 'add'} address"
+          "message": "Failed to ${addressUpdate ? 'update' : 'add'} address"
         };
       }
     } catch (e) {
