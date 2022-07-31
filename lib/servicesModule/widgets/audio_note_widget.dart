@@ -92,7 +92,12 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
                     )),
           ),
         ),
-        Spacer(),
+        Expanded(
+            child: Slider(
+          value: currentPos.toDouble(),
+          onChanged: (_) {},
+          max: totalDuration.toDouble(),
+        )),
         GestureDetector(
           onTap: () => play(),
           child: playPauseButton(

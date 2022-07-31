@@ -154,7 +154,7 @@ class ServiceRequestTile extends StatelessWidget {
                       children: [
                         SvgPicture.asset('assets/svgIcons/cancelled_icon.svg',
                             height: dW * 0.05),
-                        if (serviceRequest.completedOn != null)
+                        if (serviceRequest.cancelledOn != null)
                           Padding(
                             padding: EdgeInsets.only(left: dW * 0.02),
                             child: Text(
