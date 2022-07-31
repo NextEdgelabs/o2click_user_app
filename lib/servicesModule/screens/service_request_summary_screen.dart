@@ -241,6 +241,14 @@ class _ServiceReuqestSummaryScreenState
     return address;
   }
 
+  Address? getDefaultAddress() {
+    int i = user.addresses.indexWhere((element) => element.isDefault);
+    if (i != -1) {
+      return user.addresses[i];
+    } else
+      return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
@@ -248,8 +256,8 @@ class _ServiceReuqestSummaryScreenState
     tS = MediaQuery.of(context).textScaleFactor;
     totalAmount = widget.args.service.price + SGSTAmount + CGSTAmount;
     user = Provider.of<AuthProvider>(context).user;
-    Address defaultAddress =
-        user.addresses.firstWhere((element) => element.isDefault);
+    Address? defaultAddress = getDefaultAddress();
+
     return WillPopScope(
       onWillPop: () async {
         if (placedServiceRequest != null) {
@@ -367,7 +375,7 @@ class _ServiceReuqestSummaryScreenState
                       child: Divider(
                           thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
                     ),
-                    defaultAddress == null
+                    defaultAddress != null
                         ? Row(
                             children: [
                               SvgPicture.asset(
