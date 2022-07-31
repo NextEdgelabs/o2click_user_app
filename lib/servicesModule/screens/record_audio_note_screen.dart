@@ -46,7 +46,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   startRecordingAudio() {
     recordedAudio = null;
     myRecorder
-        .startRecorder(toFile: 'NewAudio.mp4', codec: Codec.aacMP4)
+        .startRecorder(toFile: 'NewAudio.aac', codec: Codec.aacADTS)
         .then((value) => setState(() {}));
   }
 
