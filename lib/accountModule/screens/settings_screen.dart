@@ -84,7 +84,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // customOptionTile(text: 'Change Password', onTap: () {}),
               customOptionTile(
                   text: 'Notifications',
-                  onTap: () => push(context, NamedRoute.notificationScreen)),
+                  onTap: () =>
+                      push(context, NamedRoute.notificationSettingScreen)),
               customOptionTile(
                   text: 'Permissions',
                   onTap: () => push(context, NamedRoute.permissionScreen)),

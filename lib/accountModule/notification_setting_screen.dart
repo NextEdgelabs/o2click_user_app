@@ -4,14 +4,15 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:o2click/common_widgets.dart';
 
-class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({Key? key}) : super(key: key);
+class NotificationSettingScreen extends StatefulWidget {
+  const NotificationSettingScreen({Key? key}) : super(key: key);
 
   @override
-  State<NotificationScreen> createState() => _NotificationScreenState();
+  State<NotificationSettingScreen> createState() =>
+      _NotificationSettingScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
+class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
   bool serviceStatusAlert = false;
 
   toggleServiceStatusAlert(bool status) {

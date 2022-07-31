@@ -154,7 +154,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         tS: tS),
                   ),
                   GestureDetector(
-                    onTap: () => push(context, NamedRoute.notificationScreen),
+                    onTap: () =>
+                        push(context, NamedRoute.notificationSettingScreen),
                     child: Container(
                       padding: EdgeInsets.all(3),
                       color: Colors.transparent,
