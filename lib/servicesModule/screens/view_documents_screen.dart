@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/servicesModule/widgets/audio_note_widget.dart';
 import 'package:open_file/open_file.dart';
 
 import '../../commonFunctions.dart';
@@ -81,7 +82,12 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
         padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
         child: Column(children: [
           SizedBox(height: dW * 0.06),
-          ...widget.args.documents.map((doc) => customDocTile(doc)).toList(),
+          if (widget.args.type == 'audio')
+            ...widget.args.documents
+                .map((doc) => AudioNoteWidget(audioNote: doc))
+                .toList(),
+          if (widget.args.type != 'audio')
+            ...widget.args.documents.map((doc) => customDocTile(doc)).toList(),
           SizedBox(height: dW * 0.03),
         ]),
       ),

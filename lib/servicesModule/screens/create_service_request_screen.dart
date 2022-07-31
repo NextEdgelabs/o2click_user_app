@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:open_file/open_file.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -21,6 +22,18 @@ import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
 import '../models/service_model.dart';
 import '../providers/service_provider.dart';
+import 'package:flutter_sound_lite/flutter_sound.dart';
+import 'package:flutter_sound_lite/public/flutter_sound_player.dart';
+import 'package:flutter_sound_lite/public/flutter_sound_recorder.dart';
+import 'package:flutter_sound_lite/public/tau.dart';
+import 'package:flutter_sound_lite/public/ui/recorder_playback_controller.dart';
+import 'package:flutter_sound_lite/public/ui/sound_player_ui.dart';
+import 'package:flutter_sound_lite/public/ui/sound_recorder_ui.dart';
+import 'package:flutter_sound_lite/public/util/enum_helper.dart';
+import 'package:flutter_sound_lite/public/util/flutter_sound_ffmpeg.dart';
+import 'package:flutter_sound_lite/public/util/flutter_sound_helper.dart';
+import 'package:flutter_sound_lite/public/util/temp_file_system.dart';
+import 'package:flutter_sound_lite/public/util/wave_header.dart';
 
 class CreateServiceRequestScreen extends StatefulWidget {
   CreateServiceRequestScreen({required this.args});
@@ -41,6 +54,7 @@ class _CreateServiceRequestScreenState
   bool isSendingRequest = false;
   bool expandDocs = false;
   bool expandAudioNotes = false;
+  FlutterSoundRecorder? myRecorder;
   final _formKey = GlobalKey<FormState>();
   TextEditingController queryController = new TextEditingController();
   TextEditingController instructionsController = new TextEditingController();
@@ -92,6 +106,19 @@ class _CreateServiceRequestScreenState
     });
   }
 
+  pickAudioNote() {
+    push(context, NamedRoute.recordAudioNoteScreen).then((value) {
+      if (value != null) {
+        print(value);
+        selectedAudioNotes.add({
+          "name": "NewAudioNote_${selectedAudioNotes.length + 1}",
+          "fileUrl": value
+        });
+        setState(() {});
+      }
+    });
+  }
+
   customAddDocumentButton(
       {required String type,
       required String svgIcon,
@@ -103,6 +130,14 @@ class _CreateServiceRequestScreenState
         if (type == 'document') {
           if (selectedFiles.isEmpty) {
             pickDocument();
+          } else {
+            setState(() {
+              expandDocs = !expandDocs;
+            });
+          }
+        } else if (type == 'audio') {
+          if (selectedFiles.isEmpty) {
+            pickAudioNote();
           } else {
             setState(() {
               expandDocs = !expandDocs;
@@ -190,6 +225,46 @@ class _CreateServiceRequestScreenState
                     trailing:
                         SvgPicture.asset('assets/svgIcons/add_doc_icon.svg'),
                     onTap: () => pickDocument(),
+                  )
+                ],
+              ),
+            if (type == 'audio' && expandDocs && selectedFiles.isNotEmpty)
+              Column(
+                children: [
+                  SizedBox(height: 10),
+                  ListTile(
+                    visualDensity: VisualDensity(horizontal: 0, vertical: -2),
+                    dense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                        vertical: 2, horizontal: dW * 0.02),
+                    title: Text('View Audio Notes',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * 14,
+                            )),
+                    trailing:
+                        SvgPicture.asset('assets/svgIcons/arrow_right.svg'),
+                    onTap: () => push(context, NamedRoute.viewDocumentsScreen,
+                        arguments: ViewDocumentsScreenArguments(
+                            documents: selectedAudioNotes,
+                            type: type,
+                            isLocal: true)),
+                  ),
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+                    contentPadding: EdgeInsets.symmetric(
+                        vertical: 2, horizontal: dW * 0.02),
+                    title: Text('Add Audio Notes',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * 14,
+                            )),
+                    trailing:
+                        SvgPicture.asset('assets/svgIcons/add_doc_icon.svg'),
+                    onTap: () => pickAudioNote(),
                   )
                 ],
               )
@@ -312,14 +387,15 @@ class _CreateServiceRequestScreenState
       "instructions": instructionsController.text.trim(),
       "dueDate": selectedDate.toString(),
       "service": widget.args.service.id,
+      "selectedAudioNotes": json.encode(selectedAudioNotes)
     };
     Map<String, String> files = {};
     selectedDocuments.forEach((doc) {
       files[doc['name']] = doc['fileUrl'];
     });
-    selectedAudioNotes.forEach((audio) {
-      files[audio['name']] = audio['fileUrl'];
-    });
+    // selectedAudioNotes.forEach((audio) {
+    //   files[audio['name']] = audio['fileUrl'];
+    // });
 
     if (Provider.of<AuthProvider>(context, listen: false).razorPayId == '') {
       await Provider.of<AuthProvider>(context, listen: false)
@@ -332,6 +408,15 @@ class _CreateServiceRequestScreenState
     setState(() {
       isSendingRequest = false;
     });
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    if (myRecorder != null) {
+      myRecorder!.closeAudioSession();
+    }
   }
 
   @override

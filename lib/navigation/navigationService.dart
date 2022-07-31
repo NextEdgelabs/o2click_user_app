@@ -22,6 +22,7 @@ import 'package:o2click/servicesModule/models/service_request_model.dart';
 import 'package:o2click/servicesModule/screens/create_service_request_screen.dart';
 import 'package:o2click/servicesModule/screens/done_screen.dart';
 import 'package:o2click/servicesModule/screens/payment_screen.dart';
+import 'package:o2click/servicesModule/screens/record_audio_note_screen.dart';
 import 'package:o2click/servicesModule/screens/service_request_details_screen.dart';
 import 'package:o2click/servicesModule/screens/services_screen.dart';
 import 'package:o2click/servicesModule/screens/view_documents_screen.dart';
@@ -88,6 +89,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(NotificationSettingScreen());
     case NamedRoute.notificationScreen:
       return _getPageRoute(NotificationScreen());
+    case NamedRoute.recordAudioNoteScreen:
+      return _getPageRoute(RecordAudioNoteScreen());
     case NamedRoute.permissionScreen:
       return _getPageRoute(PermissionScreen());
     case NamedRoute.faqScreen:
