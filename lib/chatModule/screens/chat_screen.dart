@@ -44,6 +44,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool isFetching = false;
   String? pickedImage;
   String? pickedVideo;
+  String? recordedAudio;
   Map? pickedDoc;
   File? thumbnail;
   List<Message> messages = [];
@@ -347,7 +348,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? "Video"
                 : pickedDoc != null
                     ? "Document"
-                    : "Text",
+                    : recordedAudio != null
+                        ? 'Audio'
+                        : "Text",
         if (pickedDoc != null) "docName": pickedDoc!['docName'],
         if (chatController.text.trim().isNotEmpty)
           "text": chatController.text.trim()
@@ -355,12 +358,17 @@ class _ChatScreenState extends State<ChatScreen> {
     };
 
     Map<String, String> files = {
-      if (pickedImage != null || pickedVideo != null || pickedDoc != null)
+      if (pickedImage != null ||
+          pickedVideo != null ||
+          pickedDoc != null ||
+          recordedAudio != null)
         "url": pickedImage != null
             ? pickedImage
             : pickedVideo != null
                 ? pickedVideo
-                : pickedDoc!['fileUrl']
+                : recordedAudio != null
+                    ? recordedAudio
+                    : pickedDoc!['fileUrl']
     };
 
     String uniqueKey = UniqueKey().toString();
@@ -392,14 +400,18 @@ class _ChatScreenState extends State<ChatScreen> {
                     ? "Video"
                     : pickedDoc != null
                         ? "Document"
-                        : "Text",
+                        : recordedAudio != null
+                            ? 'Audio'
+                            : "Text",
             url: pickedImage != null
                 ? pickedImage
                 : pickedVideo != null
                     ? pickedVideo
                     : pickedDoc != null
                         ? pickedDoc!['fileUrl']
-                        : '',
+                        : recordedAudio != null
+                            ? recordedAudio
+                            : '',
             docName: pickedDoc != null ? pickedDoc!['docName'] : '',
             text: chatController.text.trim().isNotEmpty
                 ? chatController.text.trim()
@@ -411,6 +423,7 @@ class _ChatScreenState extends State<ChatScreen> {
     pickedDoc = null;
     pickedImage = null;
     pickedVideo = null;
+    recordedAudio = null;
     chatController.clear();
     hideKeyBoard(context);
     scrollDown();
