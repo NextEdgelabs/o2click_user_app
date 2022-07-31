@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -267,14 +269,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   10,
                 ),
                 Spacer(),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    margin: EdgeInsets.only(bottom: height * 0.004),
-                    child: buildPolicyText(
-                      width,
-                      context,
-                      textScaleFactor,
+                Padding(
+                  padding: EdgeInsets.only(
+                      bottom: Platform.isIOS && width > 890
+                          ? width * 0.05
+                          : width * 0.03),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: height * 0.004),
+                      child: buildPolicyText(
+                        width,
+                        context,
+                        textScaleFactor,
+                      ),
                     ),
                   ),
                 ),

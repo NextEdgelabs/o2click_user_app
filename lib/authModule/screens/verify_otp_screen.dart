@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
@@ -500,7 +501,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
-                    margin: EdgeInsets.only(bottom: width * 0.08),
+                    margin: EdgeInsets.only(
+                        bottom: Platform.isIOS && width > 890
+                            ? width * 0.05
+                            : width * 0.03),
                     child: buildPolicyText(
                       width,
                       context,
