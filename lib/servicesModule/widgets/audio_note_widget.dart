@@ -18,8 +18,6 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
-  bool isPlaying = false;
-  bool isPaused = false;
   FlutterSoundPlayer myPlayer = FlutterSoundPlayer();
   StreamSubscription? _mPlayerSubscription;
   int currentPos = 0;
@@ -54,10 +52,8 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
           codec: Codec.aacADTS,
           whenFinished: () {
             currentPos = totalDuration;
-            isPlaying = false;
             setState(() {});
           });
-      isPlaying = true;
       setState(() {});
     } catch (e) {
       print(e);
@@ -67,13 +63,11 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
 
   pause() async {
     await myPlayer.pausePlayer();
-    isPlaying = false;
     setState(() {});
   }
 
   resume() async {
     await myPlayer.resumePlayer();
-    isPlaying = true;
     setState(() {});
   }
 
@@ -144,7 +138,8 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
               play();
           },
           child: playPauseButton(
-              color: Theme.of(context).primaryColor, paused: !isPlaying),
+              color: Theme.of(context).primaryColor,
+              paused: myPlayer.isPaused || myPlayer.isStopped),
         )
       ]),
     );

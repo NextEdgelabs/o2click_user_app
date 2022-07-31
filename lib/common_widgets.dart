@@ -124,7 +124,10 @@ switchTiles(
 }
 
 playPauseButton(
-    {required Color color, required bool paused, double radius = 20}) {
+    {required Color color,
+    Color iconColor = Colors.white,
+    required bool paused,
+    double radius = 20}) {
   return Container(
     padding: EdgeInsets.all(5),
     color: Colors.transparent,
@@ -138,8 +141,8 @@ playPauseButton(
         shape: BoxShape.circle,
       ),
       child: paused
-          ? FittedBox(child: Icon(Icons.play_arrow, color: Colors.white))
-          : FittedBox(child: Icon(Icons.pause, color: Colors.white)),
+          ? FittedBox(child: Icon(Icons.play_arrow, color: iconColor))
+          : FittedBox(child: Icon(Icons.pause, color: iconColor)),
     ),
   );
 }

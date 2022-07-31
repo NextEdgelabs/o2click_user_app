@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/chatModule/models/message_model.dart';
 import 'package:o2click/colors.dart';
 import 'package:o2click/commonFunctions.dart';
+import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
@@ -26,9 +30,84 @@ class _MessageBoxState extends State<MessageBox> {
   double dW = 0.0;
   double dH = 0.0;
   double tS = 0.0;
+  FlutterSoundPlayer? myPlayer;
+  StreamSubscription? _mPlayerSubscription;
+  int currentPos = 0;
+  int totalDuration = 0;
+
+  initializeAudioPlayer() async {
+    myPlayer = FlutterSoundPlayer();
+    await myPlayer!.openPlayer().then((value) {});
+    _mPlayerSubscription = myPlayer!.onProgress!.listen((event) {
+      setState(() {
+        currentPos = event.position.inMilliseconds;
+        totalDuration = event.duration.inMilliseconds;
+      });
+    }, onError: (e) {
+      print('Error Occured : $e');
+    });
+  }
+
+  seekToDuration(double d) async // v is between 0.0 and 2000 (milliseconds)
+  {
+    await myPlayer!.seekToPlayer(Duration(milliseconds: d.floor()));
+    currentPos = d.floor();
+    setState(() {});
+  }
+
+  play() async {
+    // var a = Uri.encodeComponent(widget.audioNote['fileUrl']);
+    // print('URI : ' + a.toString());
+    try {
+      await myPlayer!.setSubscriptionDuration(Duration(milliseconds: 100));
+      await myPlayer!.startPlayer(
+          fromURI: 'https://flutter-sound.canardoux.xyz/extract/05.mp3',
+          codec: Codec.aacADTS,
+          whenFinished: () {
+            currentPos = totalDuration;
+            setState(() {});
+          });
+      setState(() {});
+    } catch (e) {
+      print(e);
+      showSnackbar('Failed to play audio note', Colors.red);
+    }
+  }
+
+  pause() async {
+    await myPlayer!.pausePlayer();
+    setState(() {});
+  }
+
+  resume() async {
+    await myPlayer!.resumePlayer();
+    setState(() {});
+  }
 
   openInFullScreen() {
     push(context, NamedRoute.openMediaFullScreen, arguments: widget.message);
+  }
+
+  getAudioDurationText(int milliseconds) {
+    int seconds = (milliseconds / 1000).floor();
+    int minutes = (seconds / 60).floor();
+    return '${minutes < 10 ? '0$minutes' : minutes} : ${seconds < 10 ? '0$seconds' : seconds}';
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if (widget.message.content.type == 'Audio') initializeAudioPlayer();
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    if (myPlayer != null) myPlayer!.closePlayer();
+    myPlayer = null;
+    _mPlayerSubscription = null;
   }
 
   bool isMyMessage = false;
@@ -168,6 +247,47 @@ class _MessageBoxState extends State<MessageBox> {
                                 fontWeight: FontWeight.w500,
                                 fontSize: tS * headline14,
                               )),
+                    if (widget.message.content.type == 'Audio')
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              if (myPlayer!.isPaused)
+                                resume();
+                              else if (myPlayer!.isPlaying)
+                                pause();
+                              else
+                                play();
+                            },
+                            child: playPauseButton(
+                                color: Colors.white,
+                                iconColor: violetPrimaryColor,
+                                paused: true,
+                                radius: dW * 0.06),
+                          ),
+                          Expanded(
+                              child: Slider(
+                            value: currentPos.toDouble(),
+                            onChanged: seekToDuration,
+                            max: totalDuration.toDouble(),
+                          )),
+                          if (myPlayer != null)
+                            Text(
+                                myPlayer!.isStopped
+                                    ? getAudioDurationText(totalDuration)
+                                    : getAudioDurationText(currentPos),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: isMyMessage
+                                          ? Colors.white
+                                          : Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline12,
+                                    )),
+                        ],
+                      ),
                     SizedBox(height: dW * 0.06),
                   ],
                 ),
