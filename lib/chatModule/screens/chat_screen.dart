@@ -48,6 +48,7 @@ class _ChatScreenState extends State<ChatScreen> {
   File? thumbnail;
   List<Message> messages = [];
   bool isLazyLoading = false;
+  bool isAudioSelected = false;
 
   scrollDown() => Future.delayed(Duration(milliseconds: 100), () {
         _scrollController.animateTo(_scrollController.position.maxScrollExtent,
@@ -59,19 +60,27 @@ class _ChatScreenState extends State<ChatScreen> {
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: Colors.blue.shade100),
-        padding: EdgeInsets.only(
+        margin: EdgeInsets.only(
             bottom: dW *
                 (Platform.isIOS &&
                         dH > 890 &&
                         MediaQuery.of(context).viewInsets.bottom == 0
                     ? 0.045
-                    : 0.01),
+                    : 0.01)),
+        padding: EdgeInsets.only(
+            top: dW * 0.025,
+            bottom: dW * 0.025,
             left: dW * 0.03,
             right: dW * 0.03),
         width: dW * 0.92,
         child: Row(
           children: [
-            // SvgPicture.asset('assets/')
+            SvgPicture.asset('assets/svgIcons/trashbin_icon.svg',
+                height: dW * 0.08),
+            Spacer(),
+            Text('00.04'),
+            SvgPicture.asset('assets/svgIcons/upload_audio_note_icon.svg',
+                height: dW * 0.06),
           ],
         ));
   }
@@ -81,15 +90,15 @@ class _ChatScreenState extends State<ChatScreen> {
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: Colors.blue.shade100),
-        padding: EdgeInsets.only(
+        margin: EdgeInsets.only(
             bottom: dW *
                 (Platform.isIOS &&
                         dH > 890 &&
                         MediaQuery.of(context).viewInsets.bottom == 0
                     ? 0.045
-                    : 0.01),
-            left: dW * 0.03,
-            right: dW * 0.03),
+                    : 0.01)),
+        padding: EdgeInsets.only(
+            bottom: dW * 0.01, left: dW * 0.03, right: dW * 0.03),
         width: dW * 0.92,
         child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -179,7 +188,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     Padding(
                       padding: EdgeInsets.only(right: dW * 0.03),
                       child: GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          setState(() {
+                            isAudioSelected = true;
+                          });
+                        },
                         child: SvgPicture.asset(
                           'assets/svgIcons/chat_audio_icon.svg',
                           color: Colors.black.withOpacity(0.6),
@@ -562,7 +575,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     )),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [chatTextField()],
+            children: [
+              isAudioSelected ? audioNoteTextField() : chatTextField()
+            ],
           )
         ],
       ),
