@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
@@ -18,42 +18,33 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
-  FlutterSoundPlayer myPlayer = FlutterSoundPlayer();
-  StreamSubscription? _mPlayerSubscription;
-  int currentPos = 0;
-  int totalDuration = 0;
+  Duration currentPos = Duration.zero;
+  Duration duration = Duration.zero;
+  final player = AudioPlayer();
+  bool isPlaying = false;
 
-  initializeAudioRecording() async {
-    await myPlayer.openPlayer().then((value) {});
-    _mPlayerSubscription = myPlayer.onProgress!.listen((event) {
-      setState(() {
-        currentPos = event.position.inMilliseconds;
-        totalDuration = event.duration.inMilliseconds;
-      });
-    }, onError: (e) {
-      print('Error Occured : $e');
-    });
-  }
+  // initializeAudioRecording() async {
+  //   await myPlayer.openPlayer().then((value) {});
+  //   _mPlayerSubscription = myPlayer.onProgress!.listen((event) {
+  //     setState(() {
+  //       currentPos = event.position.inMilliseconds;
+  //       totalDuration = event.duration.inMilliseconds;
+  //     });
+  //   }, onError: (e) {
+  //     print('Error Occured : $e');
+  //   });
+  // }
 
   seekToDuration(double d) async // v is between 0.0 and 2000 (milliseconds)
   {
-    await myPlayer.seekToPlayer(Duration(milliseconds: d.floor()));
-    currentPos = d.floor();
-    setState(() {});
+    await player.seek(Duration(milliseconds: d.toInt()));
   }
 
   play() async {
-    var a = Uri.encodeComponent(widget.audioNote['fileUrl']);
-    print('URI : ' + a.toString());
+    print('URL : ' + widget.audioNote['fileUrl']);
     try {
-      await myPlayer.setSubscriptionDuration(Duration(milliseconds: 100));
-      await myPlayer.startPlayer(
-          fromURI: 'https://flutter-sound.canardoux.xyz/extract/05.mp3',
-          codec: Codec.aacADTS,
-          whenFinished: () {
-            currentPos = totalDuration;
-            setState(() {});
-          });
+      await player.play(UrlSource(
+          widget.audioNote['fileUrl'])); // "https://s3.amazonaws.com/kargopolov/kukushka.mp3"  // 'https://flutter-sound.canardoux.xyz/extract/05.mp3'
       setState(() {});
     } catch (e) {
       print(e);
@@ -62,28 +53,59 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   }
 
   pause() async {
-    await myPlayer.pausePlayer();
+    await player.pause();
     setState(() {});
   }
 
   resume() async {
-    await myPlayer.resumePlayer();
+    await player.resume();
     setState(() {});
+  }
+
+  initAudioPlayer() {
+    player.onPlayerStateChanged.listen((state) {
+      setState(() {
+        isPlaying = state == PlayerState.playing;
+      });
+    });
+
+    player.onDurationChanged.listen((newDuration) {
+      setState(() {
+        duration = newDuration;
+      });
+    });
+
+    player.onPositionChanged.listen((newPos) {
+      setState(() {
+        currentPos = newPos;
+      });
+    });
+
+    player.onPlayerComplete.listen((event) {
+      setState(() {
+        isPlaying = false;
+        currentPos = Duration.zero;
+      });
+    });
+  }
+
+  releasePlayer() async {
+    await player.release();
   }
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    initializeAudioRecording();
+    initAudioPlayer();
+    // initializeAudioRecording();
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    myPlayer.closePlayer();
-    _mPlayerSubscription = null;
+    releasePlayer();
   }
 
   @override
@@ -124,22 +146,19 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
         ),
         Expanded(
             child: Slider(
-          value: currentPos.toDouble(),
+          value: currentPos.inMilliseconds.toDouble(),
           onChanged: seekToDuration,
-          max: totalDuration.toDouble(),
+          max: duration.inMilliseconds.toDouble(),
         )),
         GestureDetector(
           onTap: () {
-            if (myPlayer.isPaused)
-              resume();
-            else if (myPlayer.isPlaying)
+            if (isPlaying)
               pause();
             else
               play();
           },
           child: playPauseButton(
-              color: Theme.of(context).primaryColor,
-              paused: myPlayer.isPaused || myPlayer.isStopped),
+              color: Theme.of(context).primaryColor, paused: !isPlaying),
         )
       ]),
     );

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sound/flutter_sound.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
@@ -14,7 +14,6 @@ import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../fontSizes.dart';
 
@@ -30,43 +29,32 @@ class _MessageBoxState extends State<MessageBox> {
   double dW = 0.0;
   double dH = 0.0;
   double tS = 0.0;
-  FlutterSoundPlayer? myPlayer;
-  StreamSubscription? _mPlayerSubscription;
-  int currentPos = 0;
-  int totalDuration = 0;
+  Duration currentPos = Duration.zero;
+  Duration duration = Duration.zero;
+  final player = AudioPlayer();
+  bool isPlaying = false;
+  bool isPaused = false;
 
-  initializeAudioPlayer() async {
-    myPlayer = FlutterSoundPlayer();
-    await myPlayer!.openPlayer().then((value) {});
-    _mPlayerSubscription = myPlayer!.onProgress!.listen((event) {
-      setState(() {
-        currentPos = event.position.inMilliseconds;
-        totalDuration = event.duration.inMilliseconds;
-      });
-    }, onError: (e) {
-      print('Error Occured : $e');
-    });
-  }
+  // initializeAudioRecording() async {
+  //   await myPlayer.openPlayer().then((value) {});
+  //   _mPlayerSubscription = myPlayer.onProgress!.listen((event) {
+  //     setState(() {
+  //       currentPos = event.position.inMilliseconds;
+  //       totalDuration = event.duration.inMilliseconds;
+  //     });
+  //   }, onError: (e) {
+  //     print('Error Occured : $e');
+  //   });
+  // }
 
   seekToDuration(double d) async // v is between 0.0 and 2000 (milliseconds)
   {
-    await myPlayer!.seekToPlayer(Duration(milliseconds: d.floor()));
-    currentPos = d.floor();
-    setState(() {});
+    await player.seek(Duration(milliseconds: d.toInt()));
   }
 
-  play() async {
-    // var a = Uri.encodeComponent(widget.audioNote['fileUrl']);
-    // print('URI : ' + a.toString());
+  play({required String url}) async {
     try {
-      await myPlayer!.setSubscriptionDuration(Duration(milliseconds: 100));
-      await myPlayer!.startPlayer(
-          fromURI: 'https://flutter-sound.canardoux.xyz/extract/05.mp3',
-          codec: Codec.aacADTS,
-          whenFinished: () {
-            currentPos = totalDuration;
-            setState(() {});
-          });
+      await player.play(UrlSource(url));
       setState(() {});
     } catch (e) {
       print(e);
@@ -75,13 +63,45 @@ class _MessageBoxState extends State<MessageBox> {
   }
 
   pause() async {
-    await myPlayer!.pausePlayer();
+    await player.pause();
     setState(() {});
   }
 
   resume() async {
-    await myPlayer!.resumePlayer();
+    await player.resume();
     setState(() {});
+  }
+
+  initAudioPlayer() {
+    player.onPlayerStateChanged.listen((state) {
+      setState(() {
+        isPlaying = state == PlayerState.playing;
+        isPaused = state == PlayerState.paused;
+      });
+    });
+
+    player.onDurationChanged.listen((newDuration) {
+      setState(() {
+        duration = newDuration;
+      });
+    });
+
+    player.onPositionChanged.listen((newPos) {
+      setState(() {
+        currentPos = newPos;
+      });
+    });
+
+    player.onPlayerComplete.listen((event) {
+      setState(() {
+        isPlaying = false;
+        currentPos = Duration.zero;
+      });
+    });
+  }
+
+  releasePlayer() async {
+    await player.release();
   }
 
   openInFullScreen() {
@@ -98,16 +118,14 @@ class _MessageBoxState extends State<MessageBox> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    if (widget.message.content.type == 'Audio') initializeAudioPlayer();
+    if (widget.message.content.type == 'Audio') initAudioPlayer();
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    if (myPlayer != null) myPlayer!.closePlayer();
-    myPlayer = null;
-    _mPlayerSubscription = null;
+    releasePlayer();
   }
 
   bool isMyMessage = false;
@@ -252,30 +270,41 @@ class _MessageBoxState extends State<MessageBox> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              if (myPlayer!.isPaused)
-                                resume();
-                              else if (myPlayer!.isPlaying)
+                              if (isPlaying)
                                 pause();
                               else
-                                play();
+                                play(url: widget.message.content.url);
                             },
                             child: playPauseButton(
-                                color: Colors.white,
-                                iconColor: violetPrimaryColor,
-                                paused: true,
+                                color: isMyMessage
+                                    ? Colors.white
+                                    : violetPrimaryColor,
+                                iconColor: isMyMessage
+                                    ? violetPrimaryColor
+                                    : Colors.white,
+                                paused: !isPlaying,
                                 radius: dW * 0.06),
                           ),
                           Expanded(
                               child: Slider(
-                            value: currentPos.toDouble(),
+                            activeColor:
+                                isMyMessage ? Colors.white : violetPrimaryColor,
+                            thumbColor:
+                                isMyMessage ? Colors.white : violetPrimaryColor,
+                            inactiveColor: isMyMessage
+                                ? Colors.white.withOpacity(0.3)
+                                : violetPrimaryColor.withOpacity(0.3),
+                            value: currentPos.inMilliseconds.toDouble(),
                             onChanged: seekToDuration,
-                            max: totalDuration.toDouble(),
+                            max: duration.inMilliseconds.toDouble(),
                           )),
-                          if (myPlayer != null)
+                          if (isPlaying)
                             Text(
-                                myPlayer!.isStopped
-                                    ? getAudioDurationText(totalDuration)
-                                    : getAudioDurationText(currentPos),
+                                // !isPlaying && !isPaused
+                                //     ? getAudioDurationText(
+                                //         duration.inMilliseconds)
+                                // :
+                                getAudioDurationText(currentPos.inMilliseconds),
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -284,7 +313,7 @@ class _MessageBoxState extends State<MessageBox> {
                                           ? Colors.white
                                           : Colors.black,
                                       fontWeight: FontWeight.w500,
-                                      fontSize: tS * headline12,
+                                      fontSize: tS * headline10,
                                     )),
                         ],
                       ),
@@ -314,10 +343,15 @@ class _MessageBoxState extends State<MessageBox> {
                                     fontSize: tS * 9,
                                   )),
                           if (isMyMessage)
-                            SvgPicture.asset(
-                              'assets/svgIcons/double_tick_icon.svg',
-                              height: dW * 0.04,
-                            )
+                            widget.message.isDelivered
+                                ? SvgPicture.asset(
+                                    'assets/svgIcons/double_tick_icon.svg',
+                                    height: dW * 0.04,
+                                  )
+                                : SvgPicture.asset(
+                                    'assets/svgIcons/single_tick_icon.svg',
+                                    height: dW * 0.04,
+                                  )
                         ],
                       ),
                     ),

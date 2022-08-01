@@ -13,7 +13,10 @@ import 'package:o2click/commonWidgets/bottom_sheet_holder.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:record_mp3/record_mp3.dart';
 import 'package:video_compress/video_compress.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -50,6 +53,113 @@ class _ChatScreenState extends State<ChatScreen> {
   List<Message> messages = [];
   bool isLazyLoading = false;
   bool isAudioSelected = false;
+  int totalDuration = 0;
+  String statusText = '';
+  String? recordFilePath;
+  bool isStarted = false;
+  Timer? _timer;
+  int recordDuration = 0;
+
+  getAudioDurationText(int seconds) {
+    int minutes = (seconds / 60).floor();
+    return '${minutes < 10 ? '0$minutes' : minutes} : ${seconds < 10 ? '0$seconds' : seconds}';
+  }
+
+  void startTimer() {
+    _timer = Timer.periodic(
+      Duration(seconds: 1),
+      (Timer timer) {
+        setState(() {
+          recordDuration++;
+        });
+      },
+    );
+  }
+
+  Future<bool> checkPermission() async {
+    if (!await Permission.microphone.isGranted) {
+      PermissionStatus status = await Permission.microphone.request();
+      if (status != PermissionStatus.granted) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void startRecord() async {
+    bool hasPermission = await checkPermission();
+    if (hasPermission) {
+      statusText = "Recording...";
+      recordFilePath = await getFilePath();
+
+      RecordMp3.instance.start(recordFilePath!, (type) {
+        statusText = "Record error--->$type";
+        setState(() {});
+      });
+      isStarted = true;
+      startTimer();
+    } else {
+      statusText = "No microphone permission";
+    }
+    setState(() {});
+  }
+
+  void pauseRecord() {
+    if (RecordMp3.instance.status == RecordStatus.PAUSE) {
+      bool s = RecordMp3.instance.resume();
+      if (s) {
+        statusText = "Recording...";
+        setState(() {});
+      }
+    } else {
+      bool s = RecordMp3.instance.pause();
+      if (s) {
+        statusText = "Recording pause...";
+        setState(() {});
+      }
+    }
+  }
+
+  void stopRecord({bool send = false}) {
+    bool s = RecordMp3.instance.stop();
+    _timer!.cancel();
+    _timer = null;
+    if (send) {
+      if (s) {
+        statusText = "Record complete";
+        isStarted = false;
+        recordedAudio = recordFilePath;
+        isAudioSelected = false;
+        setState(() {});
+      }
+      createNewMessage();
+    } else {
+      recordedAudio = null;
+      statusText = "Record complete";
+      isStarted = false;
+      isAudioSelected = false;
+    }
+    recordDuration = 0;
+    setState(() {});
+  }
+
+  void resumeRecord() {
+    bool s = RecordMp3.instance.resume();
+    if (s) {
+      statusText = "Recording...";
+      setState(() {});
+    }
+  }
+
+  Future<String> getFilePath() async {
+    Directory storageDirectory = await getApplicationDocumentsDirectory();
+    String sdPath = storageDirectory.path + "/record";
+    var d = Directory(sdPath);
+    if (!d.existsSync()) {
+      d.createSync(recursive: true);
+    }
+    return sdPath + "/new_voice_note.mp3";
+  }
 
   scrollDown() => Future.delayed(Duration(milliseconds: 100), () {
         _scrollController.animateTo(_scrollController.position.maxScrollExtent,
@@ -76,12 +186,28 @@ class _ChatScreenState extends State<ChatScreen> {
         width: dW * 0.92,
         child: Row(
           children: [
-            SvgPicture.asset('assets/svgIcons/trashbin_icon.svg',
-                height: dW * 0.08),
+            GestureDetector(
+              onTap: () => stopRecord(),
+              child: SvgPicture.asset('assets/svgIcons/trashbin_icon.svg',
+                  height: dW * 0.08),
+            ),
             Spacer(),
-            Text('00.04'),
-            SvgPicture.asset('assets/svgIcons/upload_audio_note_icon.svg',
-                height: dW * 0.06),
+            Text(getAudioDurationText(recordDuration),
+                style: Theme.of(context).textTheme.headline2!.copyWith(
+                      color: Colors.black.withOpacity(0.6),
+                      fontWeight: FontWeight.w400,
+                      fontSize: tS * headline12,
+                    )),
+            GestureDetector(
+              onTap: () => stopRecord(send: true),
+              child: Container(
+                padding: EdgeInsets.all(5),
+                color: Colors.transparent,
+                child: SvgPicture.asset(
+                    'assets/svgIcons/upload_audio_note_icon.svg',
+                    height: dW * 0.06),
+              ),
+            ),
           ],
         ));
   }
@@ -193,6 +319,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           setState(() {
                             isAudioSelected = true;
                           });
+                          startRecord();
                         },
                         child: SvgPicture.asset(
                           'assets/svgIcons/chat_audio_icon.svg',
@@ -331,6 +458,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (pickedImage == null &&
         pickedVideo == null &&
         pickedDoc == null &&
+        recordedAudio == null &&
         chatController.text.trim().isEmpty) return;
 
     setState(() {
@@ -425,6 +553,8 @@ class _ChatScreenState extends State<ChatScreen> {
     pickedVideo = null;
     recordedAudio = null;
     chatController.clear();
+    isAudioSelected = false;
+    recordedAudio = null;
     hideKeyBoard(context);
     scrollDown();
 
@@ -540,6 +670,8 @@ class _ChatScreenState extends State<ChatScreen> {
     // TODO: implement dispose
     super.dispose();
     longPullTimer.cancel();
+    RecordMp3.instance.stop();
+    if (_timer != null) _timer!.cancel();
   }
 
   @override
@@ -575,6 +707,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   controller: _scrollController,
                                   child: Column(
                                     children: [
+                                      SizedBox(height: dW * 0.03),
                                       ...messages
                                           .map(
                                               (msg) => MessageBox(message: msg))

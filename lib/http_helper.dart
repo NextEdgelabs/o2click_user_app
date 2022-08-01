@@ -59,7 +59,8 @@ class RemoteServices {
       request.fields.addAll(body);
 
       files.forEach((key, value) async {
-        request.files.add(await http.MultipartFile.fromPath(key, value));
+        request.files.add(await http.MultipartFile.fromBytes(
+            key, File(value).readAsBytesSync()));
       });
 //
       http.StreamedResponse response = await request.send();

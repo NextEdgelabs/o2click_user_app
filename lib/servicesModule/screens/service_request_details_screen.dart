@@ -57,7 +57,7 @@ class _ServiceRequestDetailsScreenState
     final serviceBody = {
       "serviceRequestId": widget.args.serviceRequest.id,
       "status": status,
-      "userRole": "Customer"
+      "roleToUpdate": "Customer"
     };
     final response = await Provider.of<ServiceProvider>(context, listen: false)
         .updateServiceRequestStatus(
@@ -67,10 +67,38 @@ class _ServiceRequestDetailsScreenState
     if (response['success']) {
       serviceRequest.serviceStatus = status;
     } else {
-      showSnackbar(response['message'], Colors.red);
+      if (response['result'] != null) {
+        serviceRequest = response['result'];
+        showCannotCancelDialogBox();
+      } else
+        showSnackbar(response['message'], Colors.red);
     }
     isCancelling = false;
     setState(() {});
+  }
+
+  showCannotCancelDialogBox() {
+    customDialogBox(
+        context: context,
+        title: 'Alert!',
+        titleStyle: Theme.of(context).textTheme.headline2!.copyWith(
+              color: Colors.red,
+              fontWeight: FontWeight.w600,
+              fontSize: tS * 18,
+            ),
+        content: 'Cannot cancel service after 24 hours',
+        contentStyle: Theme.of(context).textTheme.headline2!.copyWith(
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+              fontSize: tS * 14,
+            ),
+        okBtnText: 'OK',
+        okBtnPress: () => pop(context),
+        okBtnStyle: Theme.of(context).textTheme.headline2!.copyWith(
+              color: Theme.of(context).primaryColor,
+              fontWeight: FontWeight.w400,
+              fontSize: tS * 14,
+            ));
   }
 
   showCustomDialogBox() {

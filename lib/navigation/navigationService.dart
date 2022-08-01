@@ -90,7 +90,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.notificationScreen:
       return _getPageRoute(NotificationScreen());
     case NamedRoute.recordAudioNoteScreen:
-      return _getPageRoute(RecordAudioNoteScreen());
+      return _getPageRoute(
+          RecordAudioNoteScreen(index: settings.arguments as int));
     case NamedRoute.permissionScreen:
       return _getPageRoute(PermissionScreen());
     case NamedRoute.faqScreen:

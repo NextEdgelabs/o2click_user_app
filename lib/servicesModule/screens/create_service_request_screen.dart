@@ -94,11 +94,13 @@ class _CreateServiceRequestScreenState
   }
 
   pickAudioNote() {
-    push(context, NamedRoute.recordAudioNoteScreen).then((value) {
+    push(context, NamedRoute.recordAudioNoteScreen,
+            arguments: selectedAudioNotes.length + 1)
+        .then((value) {
       if (value != null) {
         print(value);
         selectedAudioNotes.add({
-          "name": "myLatestAudio${selectedAudioNotes.length + 1}.aac",
+          "name": "audio_${selectedAudioNotes.length + 1}.mp3",
           "fileUrl": value
         });
         setState(() {});
@@ -127,7 +129,7 @@ class _CreateServiceRequestScreenState
             pickAudioNote();
           } else {
             setState(() {
-              expandDocs = !expandDocs;
+              expandAudioNotes = !expandAudioNotes;
             });
           }
         }
@@ -163,15 +165,29 @@ class _CreateServiceRequestScreenState
                       )),
               Spacer(),
               selectedFiles.isNotEmpty
-                  ? expandDocs
-                      ? Transform.scale(
-                          scaleY: -1,
-                          child: SvgPicture.asset(
+                  ? type == 'document'
+                      ? expandDocs
+                          ? Transform.scale(
+                              scaleY: -1,
+                              child: SvgPicture.asset(
+                                  'assets/svgIcons/arrow_downward.svg',
+                                  color: Colors.black,
+                                  height: dW * 0.05))
+                          : SvgPicture.asset(
                               'assets/svgIcons/arrow_downward.svg',
                               color: Colors.black,
-                              height: dW * 0.05))
-                      : SvgPicture.asset('assets/svgIcons/arrow_downward.svg',
-                          color: Colors.black, height: dW * 0.05)
+                              height: dW * 0.05)
+                      : expandAudioNotes
+                          ? Transform.scale(
+                              scaleY: -1,
+                              child: SvgPicture.asset(
+                                  'assets/svgIcons/arrow_downward.svg',
+                                  color: Colors.black,
+                                  height: dW * 0.05))
+                          : SvgPicture.asset(
+                              'assets/svgIcons/arrow_downward.svg',
+                              color: Colors.black,
+                              height: dW * 0.05)
                   : Icon(Icons.add,
                       color: Theme.of(context).primaryColor, size: dW * 0.07)
             ]),
@@ -215,7 +231,7 @@ class _CreateServiceRequestScreenState
                   )
                 ],
               ),
-            if (type == 'audio' && expandDocs && selectedFiles.isNotEmpty)
+            if (type == 'audio' && expandAudioNotes && selectedFiles.isNotEmpty)
               Column(
                 children: [
                   SizedBox(height: 10),
@@ -374,15 +390,14 @@ class _CreateServiceRequestScreenState
       "instructions": instructionsController.text.trim(),
       "dueDate": selectedDate.toString(),
       "service": widget.args.service.id,
-      "selectedAudioNotes": json.encode(selectedAudioNotes)
     };
     Map<String, String> files = {};
     selectedDocuments.forEach((doc) {
       files[doc['name']] = doc['fileUrl'];
     });
-    // selectedAudioNotes.forEach((audio) {
-    //   files[audio['name']] = audio['fileUrl'];
-    // });
+    selectedAudioNotes.forEach((audio) {
+      files[audio['name']] = audio['fileUrl'];
+    });
 
     if (Provider.of<AuthProvider>(context, listen: false).razorPayId == '') {
       await Provider.of<AuthProvider>(context, listen: false)

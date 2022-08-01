@@ -142,6 +142,7 @@ class ServiceProvider with ChangeNotifier {
   updateServiceRequestStatus(
       {required String currentStatus,
       required Map serviceBody,
+      bool fromHomeScreen = false,
       required String accessToken}) async {
     try {
       final url =
@@ -150,15 +151,34 @@ class ServiceProvider with ChangeNotifier {
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
       if (response['success']) {
-        if (currentStatus == 'Pending') {
+        final updatedRequest =
+            ServiceRequest.jsonToServiceRequest(response['result']);
+        if (fromHomeScreen) {
+          int i = _serviceRequests
+              .indexWhere((req) => req.id == serviceBody['serviceRequestId']);
+          if (i != -1) {
+            _serviceRequests[i] = updatedRequest;
+            addServiceByServiceStatus(
+                serviceBody['status'], _serviceRequests[i]);
+          }
+        } else if (currentStatus == 'Pending') {
           int i = _pendingServiceRequests
               .indexWhere((req) => req.id == serviceBody['serviceRequestId']);
           if (i != -1) {
-            _pendingServiceRequests[i].serviceStatus = serviceBody['status'];
+            _pendingServiceRequests[i] = updatedRequest;
             addServiceByServiceStatus(
                 serviceBody['status'], _pendingServiceRequests[i]);
             _pendingServiceRequests.removeAt(i);
           }
+        }
+      } else if (response['result'] != null) {
+        final updatedRequest =
+            ServiceRequest.jsonToServiceRequest(response['result']);
+        int i = _serviceRequests
+            .indexWhere((req) => req.id == serviceBody['serviceRequestId']);
+        if (i != -1) {
+          _serviceRequests[i] = updatedRequest;
+          response['result'] = updatedRequest;
         }
       }
       notifyListeners();

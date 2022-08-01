@@ -22,11 +22,15 @@ var endPoint = {
 
   // Service Module
   'fetchAllServices': '/api/service/fetchAllServices',
-  'createServiceRequest': '/api/service/createServiceRequest',
-  'fetchServiceRequestsByUserId': '/api/service/fetchServiceRequestsByUserId',
+
+  // Service Request Module
+  'createServiceRequest': '/api/serviceRequest/createServiceRequest',
+  'fetchServiceRequestsByUserId':
+      '/api/serviceRequest/fetchServiceRequestsByUserId',
   'updateServiceRequestTransactionStatus':
-      '/api/service/updateServiceRequestTransactionStatus',
-  'updateServiceRequestStatus': '/api/service/updateServiceRequestStatus',
+      '/api/serviceRequest/updateServiceRequestTransactionStatus',
+  'updateServiceRequestStatus':
+      '/api/serviceRequest/updateServiceRequestStatus',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',

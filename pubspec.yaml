@@ -49,7 +49,9 @@ dependencies:
   flutter_switch: ^0.3.2
   permission_handler: ^10.0.0
   webview_flutter: ^3.0.4
-  flutter_sound: ^9.2.13
+  record_mp3: ^3.0.0
+  path_provider: ^2.0.11
+  audioplayers: ^1.0.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

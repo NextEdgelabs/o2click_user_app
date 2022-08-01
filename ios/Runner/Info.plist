@@ -48,6 +48,8 @@
 		<string>To take Images from Camera</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>To Enable access to Photo Library</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>To record audio notes</string>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>
