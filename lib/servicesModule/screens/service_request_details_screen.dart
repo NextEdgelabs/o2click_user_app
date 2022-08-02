@@ -11,6 +11,7 @@ import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
+import '../../colors.dart';
 import '../../commonWidgets/circular_loader.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
@@ -467,6 +468,23 @@ class _ServiceRequestDetailsScreenState
           child: Column(
             children: [
               SizedBox(height: dW * 0.06),
+              if (widget.args.serviceRequest.isUrgent) ...[
+                Container(
+                    width: dW,
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(
+                        horizontal: dW * 0.03, vertical: dW * 0.02),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: greenPrimary.withOpacity(0.1)),
+                    child: Text('Express Service',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: greenPrimary,
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * headline16,
+                            ))),
+                SizedBox(height: dW * 0.06)
+              ],
               Row(
                 children: [
                   Text('${serviceRequest.service.name} Service',
