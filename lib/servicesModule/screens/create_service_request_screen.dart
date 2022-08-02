@@ -73,7 +73,7 @@ class _CreateServiceRequestScreenState
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: titleColor,
                               fontWeight: FontWeight.w500,
-                              fontSize: tS * headline14,
+                              fontSize: tS * headline15,
                             )),
                     Padding(
                       padding: EdgeInsets.only(top: dW * 0.025),
@@ -578,7 +578,7 @@ class _CreateServiceRequestScreenState
                               .copyWith(
                                   fontSize: tS * 15,
                                   color: Colors.black,
-                                  fontWeight: FontWeight.w500),
+                                  fontWeight: FontWeight.w400),
                         ),
                       ),
                       Container(
@@ -603,7 +603,7 @@ class _CreateServiceRequestScreenState
                               .copyWith(
                                   fontSize: tS * 15,
                                   color: Colors.black,
-                                  fontWeight: FontWeight.w500),
+                                  fontWeight: FontWeight.w400),
                         ),
                       ),
                       Container(
@@ -624,7 +624,7 @@ class _CreateServiceRequestScreenState
                               .copyWith(
                                   fontSize: tS * 15,
                                   color: Colors.black,
-                                  fontWeight: FontWeight.w500),
+                                  fontWeight: FontWeight.w400),
                         ),
                       ),
                       Container(
@@ -730,34 +730,49 @@ class _CreateServiceRequestScreenState
                         ),
                       ),
                       SizedBox(height: dW * 0.08),
-                      Container(
-                        width: dW,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: dW * 0.04, vertical: dW * 0.04),
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(
-                                width: 1, color: Colors.grey.withOpacity(0.12)),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                  offset: Offset(0, 6),
-                                  color: Colors.grey.withOpacity(0.25),
-                                  spreadRadius: 2,
-                                  blurRadius: 5)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Service Delivery Type',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline15,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400)),
+                          Container(
+                            margin: EdgeInsets.only(top: dW * 0.02),
+                            width: dW,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: dW * 0.04, vertical: dW * 0.04),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(
+                                    width: 1,
+                                    color: Colors.grey.withOpacity(0.12)),
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                      offset: Offset(0, 6),
+                                      color: Colors.grey.withOpacity(0.25),
+                                      spreadRadius: 2,
+                                      blurRadius: 5)
+                                ]),
+                            child: Column(children: [
+                              deliveryTypeTile(
+                                  title: 'Normal Service',
+                                  description: '',
+                                  value: 'normal'),
+                              deliveryTypeTile(
+                                  title: 'Express Service',
+                                  titleColor: greenPrimary,
+                                  description:
+                                      'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
+                                  value: 'express'),
                             ]),
-                        child: Column(children: [
-                          deliveryTypeTile(
-                              title: 'Normal Service',
-                              description: '',
-                              value: 'normal'),
-                          deliveryTypeTile(
-                              title: 'Express Service',
-                              titleColor: greenPrimary,
-                              description:
-                                  'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
-                              value: 'express'),
-                        ]),
+                          ),
+                        ],
                       ),
                       SizedBox(height: dW * 0.06),
                       Column(
