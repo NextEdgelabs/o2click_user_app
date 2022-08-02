@@ -31,6 +31,7 @@ var endPoint = {
       '/api/serviceRequest/updateServiceRequestTransactionStatus',
   'updateServiceRequestStatus':
       '/api/serviceRequest/updateServiceRequestStatus',
+  'submitFeedback': '/api/serviceRequest/submitFeedback',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',

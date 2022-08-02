@@ -16,6 +16,7 @@ class ServiceRequest {
   final String rzpOrderId;
   DateTime? completedOn;
   DateTime? cancelledOn;
+  Map? feedback;
   final DateTime createdAt;
   final bool isUrgent;
 
@@ -35,6 +36,7 @@ class ServiceRequest {
     required this.rzpOrderId,
     this.completedOn,
     this.cancelledOn,
+    this.feedback,
     this.isUrgent = false,
     required this.createdAt,
   });
@@ -59,6 +61,7 @@ class ServiceRequest {
       amount: requestData['amount'],
       isUrgent: requestData['isUrgent'] ?? false,
       invoice: requestData['invoice'] ?? '',
+      feedback: requestData['feedback'],
       rzpOrderId: requestData['rzpOrderId'] ?? '',
       chatRoomId: requestData['chatRoomId'] ?? '');
 }

@@ -35,6 +35,7 @@ class _ServiceRequestDetailsScreenState
   double tS = 0.0;
   bool isSubmittingFeedback = false;
   bool isCancelling = false;
+  int starRating = 0;
   late ServiceRequest serviceRequest;
   final feedBackController = new TextEditingController();
 
@@ -76,6 +77,38 @@ class _ServiceRequestDetailsScreenState
         showSnackbar(response['message'], Colors.red);
     }
     isCancelling = false;
+    setState(() {});
+  }
+
+  submitFeedback() async {
+    if (starRating == 0) {
+      showSnackbar('Atleast 1-star rating is required', Colors.red);
+      return;
+    }
+    isSubmittingFeedback = true;
+    setState(() {});
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    final feedbackBody = {
+      "serviceRequestId": widget.args.serviceRequest.id,
+      "rating": starRating,
+      "feedback": feedBackController.text.trim().isEmpty
+          ? ''
+          : feedBackController.text.trim()
+    };
+    final response = await Provider.of<ServiceProvider>(context, listen: false)
+        .submitFeedback(
+            feedbackBody: feedbackBody,
+            fromHomeScreen: widget.args.fromHomeScreen,
+            accessToken: user.accessToken);
+    if (response['success']) {
+      serviceRequest = response['result'];
+      feedBackController.clear();
+      showSnackbar(response['message'], Theme.of(context).primaryColor);
+    } else {
+      showSnackbar(response['message'], Colors.red);
+    }
+
+    isSubmittingFeedback = false;
     setState(() {});
   }
 
@@ -307,6 +340,177 @@ class _ServiceRequestDetailsScreenState
             ],
           )
         ]),
+      ),
+    );
+  }
+
+  finalResponseContainer() {
+    return Container(
+        margin: EdgeInsets.only(bottom: dW * 0.03),
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Theme.of(context).primaryColor.withOpacity(0.1)),
+        padding:
+            EdgeInsets.symmetric(horizontal: dW * 0.02, vertical: dW * 0.02),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Find Reasponse',
+                style: Theme.of(context).textTheme.headline2!.copyWith(
+                      color: Theme.of(context).primaryColor,
+                      fontWeight: FontWeight.w500,
+                      fontSize: tS * headline14,
+                    )),
+            Padding(
+              padding: EdgeInsets.only(top: dW * 0.03),
+              child: Text(
+                  'Your application is submitted successfully. You can download the attached file from below',
+                  style: Theme.of(context).textTheme.headline2!.copyWith(
+                        color: Theme.of(context).primaryColor,
+                        fontWeight: FontWeight.w500,
+                        fontSize: tS * headline12,
+                      )),
+            ),
+            Container(
+              width: dW,
+              constraints: BoxConstraints(minHeight: dW * 0.1),
+              padding: EdgeInsets.symmetric(
+                  horizontal: dW * 0.04, vertical: dW * 0.03),
+              margin: EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.03),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(
+                      width: 1, color: Colors.grey.withOpacity(0.12)),
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                        offset: Offset(0, 6),
+                        color: Colors.grey.withOpacity(0.25),
+                        spreadRadius: 1,
+                        blurRadius: 3)
+                  ]),
+              child: Row(children: [
+                SvgPicture.asset('assets/svgIcons/document_icon_thin.svg',
+                    color: Theme.of(context).primaryColor, height: dW * 0.06),
+                Padding(
+                    padding: EdgeInsets.only(left: 8),
+                    child: Text(
+                        'Document x ${serviceRequest.documents!.length}',
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * headline14,
+                            ))),
+                Spacer(),
+                GestureDetector(
+                  onTap: () {},
+                  child: Container(
+                    padding: EdgeInsets.all(2),
+                    color: Colors.transparent,
+                    child: SvgPicture.asset('assets/svgIcons/download_icon.svg',
+                        color: Theme.of(context).primaryColor,
+                        height: dW * 0.06),
+                  ),
+                ),
+              ]),
+            ),
+          ],
+        ));
+  }
+
+  feedbackContainer() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.01, bottom: dW * 0.04),
+          child: Divider(thickness: 1, color: Colors.grey.withOpacity(0.5)),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.01, bottom: dW * 0.04),
+          child: Text("Give feedback",
+              style: Theme.of(context).textTheme.headline2!.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: tS * headline16,
+                  )),
+        ),
+        Text("Rate your experience",
+            style: Theme.of(context).textTheme.headline2!.copyWith(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w400,
+                  fontSize: tS * headline14,
+                )),
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.02),
+          child: Row(
+            children: [
+              customRatingStar(value: 1),
+              customRatingStar(value: 2),
+              customRatingStar(value: 3),
+              customRatingStar(value: 4),
+              customRatingStar(value: 5),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.06, bottom: dW * 0.02),
+          child: Text("Give your feedback, your feedback is valuable for us",
+              style: Theme.of(context).textTheme.headline2!.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                    fontSize: tS * headline12,
+                  )),
+        ),
+        feedBackTextField(
+            controller: feedBackController,
+            textCapitalization: TextCapitalization.sentences,
+            hintText: 'Write your feedback here...',
+            validator: null),
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.04, bottom: dW * 0.03),
+          child: buildRaisedButton(
+            dW,
+            dW * 0.12,
+            isSubmittingFeedback ? () {} : () => submitFeedback(),
+            isSubmittingFeedback
+                ? circularForButton(dW * 0.05)
+                : Text(
+                    'Submit Feedback',
+                    style: Theme.of(context).textTheme.headline2?.copyWith(
+                          fontSize: tS * 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: .50,
+                          color: Colors.white,
+                        ),
+                  ),
+            TargetPlatform.android,
+            Theme.of(context).primaryColor,
+            10,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: dW * 0.02),
+          child: Divider(thickness: 1, color: Colors.grey.withOpacity(0.5)),
+        )
+      ],
+    );
+  }
+
+  customRatingStar({required int value}) {
+    return Padding(
+      padding: EdgeInsets.only(right: dW * 0.03),
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            starRating = value;
+          });
+        },
+        child: value <= starRating
+            ? SvgPicture.asset('assets/svgIcons/star_selected_icon.svg',
+                height: dW * 0.07)
+            : SvgPicture.asset('assets/svgIcons/star_unselected_icon.svg',
+                height: dW * 0.07),
       ),
     );
   }
@@ -660,163 +864,10 @@ class _ServiceRequestDetailsScreenState
                   ),
                 ),
               ),
-              if (serviceRequest.serviceStatus == "Completed")
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withOpacity(0.1)),
-                        padding: EdgeInsets.symmetric(
-                            horizontal: dW * 0.02, vertical: dW * 0.02),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Find Reasponse',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: tS * headline14,
-                                    )),
-                            Padding(
-                              padding: EdgeInsets.only(top: dW * 0.03),
-                              child: Text(
-                                  'Your application is submitted successfully. You can download the attached file from below',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Theme.of(context).primaryColor,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * headline12,
-                                      )),
-                            ),
-                            Container(
-                              width: dW,
-                              constraints: BoxConstraints(minHeight: dW * 0.1),
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: dW * 0.04, vertical: dW * 0.03),
-                              margin: EdgeInsets.only(
-                                  bottom: dW * 0.02, top: dW * 0.03),
-                              decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(
-                                      width: 1,
-                                      color: Colors.grey.withOpacity(0.12)),
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        offset: Offset(0, 6),
-                                        color: Colors.grey.withOpacity(0.25),
-                                        spreadRadius: 1,
-                                        blurRadius: 3)
-                                  ]),
-                              child: Row(children: [
-                                SvgPicture.asset(
-                                    'assets/svgIcons/document_icon_thin.svg',
-                                    color: Theme.of(context).primaryColor,
-                                    height: dW * 0.06),
-                                Padding(
-                                    padding: EdgeInsets.only(left: 8),
-                                    child: Text(
-                                        'Document x ${serviceRequest.documents!.length}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headline2!
-                                            .copyWith(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: tS * headline14,
-                                            ))),
-                                Spacer(),
-                                GestureDetector(
-                                  onTap: () {},
-                                  child: Container(
-                                    padding: EdgeInsets.all(2),
-                                    color: Colors.transparent,
-                                    child: SvgPicture.asset(
-                                        'assets/svgIcons/download_icon.svg',
-                                        color: Theme.of(context).primaryColor,
-                                        height: dW * 0.06),
-                                  ),
-                                ),
-                              ]),
-                            ),
-                          ],
-                        )),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(top: dW * 0.1, bottom: dW * 0.04),
-                      child: Text("Give feedback",
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * headline16,
-                                  )),
-                    ),
-                    Text("Rate your experience",
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * headline14,
-                            )),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(top: dW * 0.05, bottom: dW * 0.02),
-                      child: Text(
-                          "Give your feedback, your feedback is valuable for us",
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline12,
-                                  )),
-                    ),
-                    feedBackTextField(
-                        controller: feedBackController,
-                        hintText: 'Write your feedback here...',
-                        validator: null),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(top: dW * 0.04, bottom: dW * 0.03),
-                      child: buildRaisedButton(
-                        dW,
-                        dW * 0.12,
-                        () {},
-                        isSubmittingFeedback
-                            ? circularForButton(dW * 0.05)
-                            : Text(
-                                'Submit Feedback',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2
-                                    ?.copyWith(
-                                      fontSize: tS * 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: .50,
-                                      color: Colors.white,
-                                    ),
-                              ),
-                        TargetPlatform.android,
-                        Theme.of(context).primaryColor,
-                        10,
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: dW * 0.02),
-                      child: Divider(
-                          thickness: 1, color: Colors.grey.withOpacity(0.5)),
-                    )
-                  ],
-                ),
-
+              if (serviceRequest.serviceStatus == "Completed") ...[
+                finalResponseContainer(),
+                if (serviceRequest.feedback == null) feedbackContainer(),
+              ],
               SizedBox(height: dW * 0.02),
               if (serviceRequest.documents != null &&
                   serviceRequest.documents!.isNotEmpty)

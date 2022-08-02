@@ -108,6 +108,40 @@ class ServiceProvider with ChangeNotifier {
     }
   }
 
+  submitFeedback(
+      {bool fromHomeScreen = false,
+      required Map feedbackBody,
+      required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['submitFeedback']}';
+      final body = feedbackBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {
+        final updatedRequest =
+            ServiceRequest.jsonToServiceRequest(response['result']);
+        if (fromHomeScreen) {
+          int i = _serviceRequests
+              .indexWhere((req) => req.id == feedbackBody['serviceRequestId']);
+          if (i != -1) {
+            _serviceRequests[i] = updatedRequest;
+          }
+        } else {
+          int i = _completedServiceRequests
+              .indexWhere((req) => req.id == feedbackBody['serviceRequestId']);
+          if (i != -1) {
+            _completedServiceRequests[i] = updatedRequest;
+          }
+        }
+        response['result'] = updatedRequest;
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to submit feedback'};
+    }
+  }
+
   updateServiceRequestTransactionStatus(
       {required String serviceRequestId,
       required String status,
