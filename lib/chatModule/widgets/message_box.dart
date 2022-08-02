@@ -171,15 +171,20 @@ class _MessageBoxState extends State<MessageBox> {
                           child: widget.message.isLocal
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.file(
-                                      File(widget.message.content.url),
-                                      fit: BoxFit.fitWidth),
-                                )
+                                  child: FadeInImage(
+                                      fit: BoxFit.fitWidth,
+                                      placeholder: AssetImage(
+                                          'assets/placeholders/placeholder.jpg'),
+                                      image: FileImage(
+                                          File(widget.message.content.url))))
                               : ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(
-                                      widget.message.content.url,
-                                      fit: BoxFit.fitWidth),
+                                  child: FadeInImage(
+                                      fit: BoxFit.fitWidth,
+                                      placeholder: AssetImage(
+                                          'assets/placeholders/placeholder.jpg'),
+                                      image: NetworkImage(
+                                          widget.message.content.url)),
                                 ),
                         ),
                       ),
@@ -298,7 +303,7 @@ class _MessageBoxState extends State<MessageBox> {
                             onChanged: seekToDuration,
                             max: duration.inMilliseconds.toDouble(),
                           )),
-                          if (isPlaying)
+                          if (isPlaying || isPaused)
                             Text(
                                 // !isPlaying && !isPaused
                                 //     ? getAudioDurationText(
