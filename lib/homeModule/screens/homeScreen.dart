@@ -7,6 +7,7 @@ import 'package:o2click/common_widgets.dart';
 import 'package:o2click/homeModule/models/promotional_banner_model.dart';
 import 'package:o2click/homeModule/providers/homeProvider.dart';
 import 'package:o2click/homeModule/widgets/service_request_tile.dart';
+import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/servicesModule/models/service_request_model.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
@@ -245,7 +246,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (serviceRequests.isNotEmpty && !isFetching) ...[
                               ...serviceRequests
                                   .map((serviceRequest) => ServiceRequestTile(
-                                      serviceRequest: serviceRequest))
+                                      args: ServiceRequestTileArguments(
+                                          serviceRequest: serviceRequest,
+                                          fromHomeScreen: true)))
                                   .toList(),
                               SizedBox(height: dW * 0.06)
                             ]

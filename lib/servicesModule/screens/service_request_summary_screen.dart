@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:o2click/colors.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/commonWidgets/dialog_Box.dart';
 import 'package:o2click/navigation/arguments.dart';
@@ -81,15 +82,88 @@ class _ServiceReuqestSummaryScreenState
                           fontWeight: FontWeight.w400,
                           fontSize: tS * 14,
                         )),
-                Text(':  \u20b9 ${widget.args.service.price}',
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * 14,
-                        )),
+                Container(
+                  width: dW * 0.18,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(":",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                      Container(
+                        width: dW * 0.15,
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                              '\u20b9 ${widget.args.service.price['normal']}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
+          if (widget.args.isExpressDelivery)
+            Padding(
+              padding: EdgeInsets.only(top: dW * 0.02),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Express Service',
+                      style: Theme.of(context).textTheme.headline2!.copyWith(
+                            color: greenPrimary,
+                            fontWeight: FontWeight.w400,
+                            fontSize: tS * 14,
+                          )),
+                  Container(
+                    width: dW * 0.18,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(":",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: greenPrimary,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 14,
+                                    )),
+                        Container(
+                          width: dW * 0.15,
+                          child: FittedBox(
+                            alignment: Alignment.centerRight,
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                                '\u20b9 ${widget.args.service.price['express'] - widget.args.service.price['normal']}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: greenPrimary,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 14,
+                                    )),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: EdgeInsets.only(top: dW * 0.02),
             child: Row(
@@ -101,12 +175,37 @@ class _ServiceReuqestSummaryScreenState
                           fontWeight: FontWeight.w400,
                           fontSize: tS * 14,
                         )),
-                Text(':  \u20b9 ${SGSTAmount}',
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * 14,
-                        )),
+                Container(
+                  width: dW * 0.18,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(":",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                      Container(
+                        width: dW * 0.15,
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: Text('\u20b9 ${SGSTAmount}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -121,12 +220,37 @@ class _ServiceReuqestSummaryScreenState
                           fontWeight: FontWeight.w400,
                           fontSize: tS * 14,
                         )),
-                Text(':  \u20b9 ${CGSTAmount}',
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * 14,
-                        )),
+                Container(
+                  width: dW * 0.18,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(":",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                      Container(
+                        width: dW * 0.15,
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: Text('\u20b9 ${CGSTAmount}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -142,12 +266,37 @@ class _ServiceReuqestSummaryScreenState
                           fontWeight: FontWeight.w400,
                           fontSize: tS * 14,
                         )),
-                Text(':  \u20b9 ${totalAmount}',
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Theme.of(context).primaryColor,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * 14,
-                        )),
+                Container(
+                  width: dW * 0.18,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(":",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Theme.of(context).primaryColor,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                      Container(
+                        width: dW * 0.15,
+                        child: FittedBox(
+                          alignment: Alignment.centerRight,
+                          fit: BoxFit.scaleDown,
+                          child: Text('\u20b9 ${totalAmount}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Theme.of(context).primaryColor,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 14,
+                                  )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           )
@@ -254,7 +403,11 @@ class _ServiceReuqestSummaryScreenState
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
-    totalAmount = widget.args.service.price + SGSTAmount + CGSTAmount;
+    totalAmount = (widget.args.isExpressDelivery
+            ? widget.args.service.price['express']
+            : widget.args.service.price['normal']) +
+        SGSTAmount +
+        CGSTAmount;
     user = Provider.of<AuthProvider>(context).user;
     Address? defaultAddress = getDefaultAddress();
 
@@ -332,7 +485,7 @@ class _ServiceReuqestSummaryScreenState
                               Padding(
                                 padding: EdgeInsets.only(top: dW * 0.015),
                                 child: Text(
-                                    "\u20b9${widget.args.service.price}",
+                                    "\u20b9${widget.args.service.price['normal']}",
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline2

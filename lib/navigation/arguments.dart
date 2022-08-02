@@ -45,12 +45,23 @@ class CreateServiceRequestScreenArguments {
   CreateServiceRequestScreenArguments({required this.service});
 }
 
+class ServiceRequestTileArguments {
+  final ServiceRequest serviceRequest;
+  final bool fromHomeScreen;
+  ServiceRequestTileArguments(
+      {required this.serviceRequest, this.fromHomeScreen = false});
+}
+
 class ServiceReuqestSummaryScreenArguments {
   final Service service;
+  final bool isExpressDelivery;
   final Map<String, String> body;
   final Map<String, String> files;
   ServiceReuqestSummaryScreenArguments(
-      {required this.service, required this.body, required this.files});
+      {required this.service,
+      required this.body,
+      required this.isExpressDelivery,
+      required this.files});
 }
 
 class PaymentScreenArguments {
@@ -78,5 +89,7 @@ class ViewDocumentsScreenArguments {
 
 class ServiceRequestDetailsScreenArguments {
   final ServiceRequest serviceRequest;
-  ServiceRequestDetailsScreenArguments({required this.serviceRequest});
+  final bool fromHomeScreen;
+  ServiceRequestDetailsScreenArguments(
+      {required this.serviceRequest, this.fromHomeScreen = false});
 }

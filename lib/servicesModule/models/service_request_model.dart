@@ -17,6 +17,7 @@ class ServiceRequest {
   DateTime? completedOn;
   DateTime? cancelledOn;
   final DateTime createdAt;
+  final bool isUrgent;
 
   ServiceRequest({
     required this.id,
@@ -34,6 +35,7 @@ class ServiceRequest {
     required this.rzpOrderId,
     this.completedOn,
     this.cancelledOn,
+    this.isUrgent = false,
     required this.createdAt,
   });
 
@@ -55,6 +57,7 @@ class ServiceRequest {
           : null,
       createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
       amount: requestData['amount'],
+      isUrgent: requestData['isUrgent'] ?? false,
       invoice: requestData['invoice'] ?? '',
       rzpOrderId: requestData['rzpOrderId'] ?? '',
       chatRoomId: requestData['chatRoomId'] ?? '');

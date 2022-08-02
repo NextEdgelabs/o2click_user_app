@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:o2click/navigation/arguments.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -73,7 +74,9 @@ class _ServicesByServiceStatusScreenState
                     child: Column(
                     children: [
                       ...serviceRequests
-                          .map((ser) => ServiceRequestTile(serviceRequest: ser))
+                          .map((ser) => ServiceRequestTile(
+                              args: ServiceRequestTileArguments(
+                                  serviceRequest: ser)))
                           .toList()
                     ],
                   )));

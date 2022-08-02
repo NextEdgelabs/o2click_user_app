@@ -63,6 +63,7 @@ class _ServiceRequestDetailsScreenState
         .updateServiceRequestStatus(
             currentStatus: serviceRequest.serviceStatus,
             serviceBody: serviceBody,
+            fromHomeScreen: widget.args.fromHomeScreen,
             accessToken: user.accessToken);
     if (response['success']) {
       serviceRequest.serviceStatus = status;
@@ -86,7 +87,7 @@ class _ServiceRequestDetailsScreenState
               fontWeight: FontWeight.w600,
               fontSize: tS * 18,
             ),
-        content: 'Cannot cancel service after 24 hours',
+        content: 'You cannot cancel service after 24 hours',
         contentStyle: Theme.of(context).textTheme.headline2!.copyWith(
               color: Colors.black,
               fontWeight: FontWeight.w400,

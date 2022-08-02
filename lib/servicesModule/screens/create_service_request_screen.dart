@@ -15,6 +15,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
+import '../../colors.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
@@ -42,10 +43,61 @@ class _CreateServiceRequestScreenState
   bool isSendingRequest = false;
   bool expandDocs = false;
   bool expandAudioNotes = false;
+  String selectedDeliveryType = 'normal';
   final _formKey = GlobalKey<FormState>();
   TextEditingController queryController = new TextEditingController();
   TextEditingController instructionsController = new TextEditingController();
   TextEditingController dueDateController = new TextEditingController();
+
+  deliveryTypeTile(
+      {required String title,
+      required String description,
+      required String value,
+      Color titleColor = Colors.black}) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedDeliveryType = value;
+        });
+      },
+      child: Container(
+          color: Colors.transparent,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: titleColor,
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * headline14,
+                            )),
+                    Padding(
+                      padding: EdgeInsets.only(top: dW * 0.025),
+                      child: Text(description,
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black.withOpacity(0.5),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline12,
+                                  )),
+                    )
+                  ],
+                ),
+              ),
+              SizedBox(width: dW * 0.03),
+              SvgPicture.asset(
+                  selectedDeliveryType == value
+                      ? 'assets/svgIcons/selected_bullet_icon.svg'
+                      : 'assets/svgIcons/unselected_bullet_icon.svg',
+                  height: dW * 0.06),
+            ],
+          )),
+    );
+  }
 
   showCupertinoTimePicker(double width, double height) {
     showModalBottomSheet(
@@ -390,6 +442,7 @@ class _CreateServiceRequestScreenState
       "instructions": instructionsController.text.trim(),
       "dueDate": selectedDate.toString(),
       "service": widget.args.service.id,
+      "isUrgent": json.encode(selectedDeliveryType == 'express'),
     };
     Map<String, String> files = {};
     selectedDocuments.forEach((doc) {
@@ -406,7 +459,10 @@ class _CreateServiceRequestScreenState
 
     push(context, NamedRoute.serviceRequestSummaryScreen,
         arguments: ServiceReuqestSummaryScreenArguments(
-            service: widget.args.service, body: serviceBody, files: files));
+            service: widget.args.service,
+            body: serviceBody,
+            isExpressDelivery: selectedDeliveryType == 'express',
+            files: files));
     setState(() {
       isSendingRequest = false;
     });
@@ -430,287 +486,327 @@ class _CreateServiceRequestScreenState
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
       ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Expanded(
-                  child: SizedBox(
-                child: SingleChildScrollView(
-                    child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: dW * 0.05),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                            height: dW * 0.17,
-                            width: dW * 0.31,
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    width: 1,
-                                    color: Theme.of(context).primaryColor),
-                                borderRadius: BorderRadius.circular(7)),
-                            child: widget.args.service.imageUrl != ''
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(7),
-                                    child: Image.network(
-                                        widget.args.service.imageUrl,
-                                        fit: BoxFit.cover),
-                                  )
-                                : ClipRRect(
-                                    borderRadius: BorderRadius.circular(7),
-                                    child: Image.asset(
-                                        'assets/placeholders/placeholder.jpg',
-                                        fit: BoxFit.cover),
-                                  )),
-                        Padding(
-                          padding: EdgeInsets.only(left: dW * 0.04),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('${widget.args.service.name} Service',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2
-                                      ?.copyWith(
-                                        fontSize: tS * headline16,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
-                                      )),
-                              Padding(
-                                padding: EdgeInsets.only(top: dW * 0.015),
-                                child: Text(
-                                    "\u20b9${widget.args.service.price}",
+      body: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            Expanded(
+                child: SizedBox(
+              child: SingleChildScrollView(
+                  physics: BouncingScrollPhysics(),
+                  padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: dW * 0.05),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                              height: dW * 0.17,
+                              width: dW * 0.31,
+                              decoration: BoxDecoration(
+                                  border: Border.all(
+                                      width: 1,
+                                      color: Theme.of(context).primaryColor),
+                                  borderRadius: BorderRadius.circular(7)),
+                              child: widget.args.service.imageUrl != ''
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(7),
+                                      child: Image.network(
+                                          widget.args.service.imageUrl,
+                                          fit: BoxFit.cover),
+                                    )
+                                  : ClipRRect(
+                                      borderRadius: BorderRadius.circular(7),
+                                      child: Image.asset(
+                                          'assets/placeholders/placeholder.jpg',
+                                          fit: BoxFit.cover),
+                                    )),
+                          Padding(
+                            padding: EdgeInsets.only(left: dW * 0.04),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${widget.args.service.name} Service',
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline2
                                         ?.copyWith(
-                                          fontSize: tS * headline12,
+                                          fontSize: tS * headline16,
                                           fontWeight: FontWeight.w500,
-                                          color: Theme.of(context).primaryColor,
+                                          color: Colors.black,
                                         )),
-                              )
-                            ],
-                          ),
-                        )
-                      ],
-                    ),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.04),
-                      child: Text("${widget.args.service.name} Details",
-                          style:
-                              Theme.of(context).textTheme.headline2?.copyWith(
-                                    fontSize: tS * headline16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Theme.of(context).primaryColor,
-                                  )),
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(bottom: dW * 0.01),
-                      constraints: BoxConstraints(maxWidth: dW * 0.7),
-                      child: Text(
-                        'Add Query',
-                        style: Theme.of(context).textTheme.headline5!.copyWith(
-                            fontSize: tS * 15,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500),
+                                Padding(
+                                  padding: EdgeInsets.only(top: dW * 0.015),
+                                  child: Text(
+                                      "\u20b9${widget.args.service.price['normal']}",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2
+                                          ?.copyWith(
+                                            fontSize: tS * headline12,
+                                            fontWeight: FontWeight.w500,
+                                            color:
+                                                Theme.of(context).primaryColor,
+                                          )),
+                                )
+                              ],
+                            ),
+                          )
+                        ],
                       ),
-                    ),
-                    Container(
-                        child: customTextField(
-                            controller: queryController,
-                            textCapitalization: TextCapitalization.sentences,
-                            hintText: 'Write your description here',
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter your query';
-                              }
-                            })),
-                    SizedBox(height: dW * 0.08),
-                    Container(
-                      margin: EdgeInsets.only(bottom: dW * 0.01),
-                      constraints: BoxConstraints(maxWidth: dW * 0.7),
-                      child: Text(
-                        'Add Instructions',
-                        style: Theme.of(context).textTheme.headline5!.copyWith(
-                            fontSize: tS * 15,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.04),
+                        child: Text("${widget.args.service.name} Details",
+                            style:
+                                Theme.of(context).textTheme.headline2?.copyWith(
+                                      fontSize: tS * headline16,
+                                      fontWeight: FontWeight.w500,
+                                      color: Theme.of(context).primaryColor,
+                                    )),
                       ),
-                    ),
-                    Container(
-                        child: customTextField(
-                            controller: instructionsController,
-                            textCapitalization: TextCapitalization.sentences,
-                            hintText: 'Write your instructions here',
-                            validator: null)),
-                    SizedBox(height: dW * 0.08),
-                    Container(
-                      margin: EdgeInsets.only(bottom: dW * 0.01),
-                      constraints: BoxConstraints(maxWidth: dW * 0.7),
-                      child: Text(
-                        'Add Due Date',
-                        style: Theme.of(context).textTheme.headline5!.copyWith(
-                            fontSize: tS * 15,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                    Container(
-                      child: InkWell(
-                        splashColor: Colors.white,
-                        onTap: () {
-                          Platform.isIOS
-                              ? showCupertinoTimePicker(dW, dH)
-                              : showDatePicker(
-                                  context: context,
-                                  firstDate: DateTime.now(),
-                                  initialDate: DateTime.now(),
-                                  lastDate: DateTime(DateTime.now().year + 2),
-                                  initialEntryMode:
-                                      DatePickerEntryMode.calendarOnly,
-                                ).then((date) {
-                                  if (date != null) {
-                                    setState(() {
-                                      selectedDate = date;
-                                      dueDateController.text =
-                                          DateFormat('dd-MMM-yyyy')
-                                              .format(selectedDate!);
-                                    });
-                                  }
-                                });
-                        },
-                        child: IgnorePointer(
-                          child: TextFormField(
-                              // inputFormatters: [
-                              //   FilteringTextInputFormatter.digitsOnly
-                              // ],
-
-                              style: TextStyle(
-                                  fontSize: tS * headline14,
+                      Container(
+                        margin: EdgeInsets.only(bottom: dW * 0.01),
+                        constraints: BoxConstraints(maxWidth: dW * 0.7),
+                        child: Text(
+                          'Add Query',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headline5!
+                              .copyWith(
+                                  fontSize: tS * 15,
+                                  color: Colors.black,
                                   fontWeight: FontWeight.w500),
-                              decoration: InputDecoration(
-                                hintStyle: Theme.of(context)
-                                    .textTheme
-                                    .headline5!
-                                    .copyWith(
-                                        fontSize: tS * headline14,
-                                        color: Colors.black.withOpacity(0.4),
-                                        fontWeight: FontWeight.w500),
-                                contentPadding: EdgeInsets.symmetric(
-                                    vertical: dW * 0.03,
-                                    horizontal: dW * 0.034),
-                                hintText: "Choose due date",
-                                fillColor: Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.1),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(
-                                      color: Theme.of(context).primaryColor),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(
-                                      color: Theme.of(context).primaryColor),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                      color: Theme.of(context).primaryColor),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: BorderSide(
-                                      color: Theme.of(context).primaryColor),
-                                ),
-                                disabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                filled: true,
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                  borderSide:
-                                      BorderSide(color: Colors.grey.shade300),
-                                ),
-                                suffixIcon: Container(
-                                  padding: EdgeInsets.all(12),
-                                  child: SvgPicture.asset(
-                                    'assets/svgIcons/calendar_icon.svg',
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                ),
-                              ),
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              cursorColor: Colors.black,
-                              textCapitalization: TextCapitalization.words,
-                              controller: dueDateController,
-                              keyboardType: TextInputType.text,
-                              onChanged: (value) {
-                                // widget.args.setExitValue();
-                              },
+                        ),
+                      ),
+                      Container(
+                          child: customTextField(
+                              controller: queryController,
+                              textCapitalization: TextCapitalization.sentences,
+                              hintText: 'Write your description here',
                               validator: (value) {
                                 if (value!.isEmpty) {
-                                  return 'Please select the due date';
+                                  return 'Please enter your query';
                                 }
-                              }),
+                              })),
+                      SizedBox(height: dW * 0.08),
+                      Container(
+                        margin: EdgeInsets.only(bottom: dW * 0.01),
+                        constraints: BoxConstraints(maxWidth: dW * 0.7),
+                        child: Text(
+                          'Add Instructions',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headline5!
+                              .copyWith(
+                                  fontSize: tS * 15,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500),
                         ),
                       ),
-                    ),
-                    SizedBox(height: dW * 0.08),
-                    Column(
-                      children: [
-                        customAddDocumentButton(
-                            type: 'document',
-                            svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                            text: "Add Document",
-                            viewText: "Documents",
-                            selectedFiles: selectedDocuments),
-                        SizedBox(height: dW * 0.03),
-                        customAddDocumentButton(
-                            type: 'audio',
-                            svgIcon: 'assets/svgIcons/audio_note_icon.svg',
-                            text: "Add Audio Note",
-                            viewText: "Audio Notes",
-                            selectedFiles: selectedAudioNotes)
-                      ],
-                    )
-                  ],
-                )),
-              )),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: dW * 0.03),
-                child: buildRaisedButton(
-                  dW,
-                  dW * 0.12,
-                  () {
-                    goToSummaryScreen();
-                  },
-                  isSendingRequest
-                      ? circularForButton(dW * 0.05)
-                      : Text(
-                          'Continue',
-                          style:
-                              Theme.of(context).textTheme.headline2?.copyWith(
-                                    fontSize: tS * 16,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: .50,
-                                    color: Colors.white,
-                                  ),
+                      Container(
+                          child: customTextField(
+                              controller: instructionsController,
+                              textCapitalization: TextCapitalization.sentences,
+                              hintText: 'Write your instructions here',
+                              validator: null)),
+                      SizedBox(height: dW * 0.08),
+                      Container(
+                        margin: EdgeInsets.only(bottom: dW * 0.01),
+                        constraints: BoxConstraints(maxWidth: dW * 0.7),
+                        child: Text(
+                          'Add Due Date',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headline5!
+                              .copyWith(
+                                  fontSize: tS * 15,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500),
                         ),
-                  TargetPlatform.android,
-                  Theme.of(context).primaryColor,
-                  10,
-                ),
-              )
-            ],
-          ),
+                      ),
+                      Container(
+                        child: InkWell(
+                          splashColor: Colors.white,
+                          onTap: () {
+                            Platform.isIOS
+                                ? showCupertinoTimePicker(dW, dH)
+                                : showDatePicker(
+                                    context: context,
+                                    firstDate: DateTime.now(),
+                                    initialDate: DateTime.now(),
+                                    lastDate: DateTime(DateTime.now().year + 2),
+                                    initialEntryMode:
+                                        DatePickerEntryMode.calendarOnly,
+                                  ).then((date) {
+                                    if (date != null) {
+                                      setState(() {
+                                        selectedDate = date;
+                                        dueDateController.text =
+                                            DateFormat('dd-MMM-yyyy')
+                                                .format(selectedDate!);
+                                      });
+                                    }
+                                  });
+                          },
+                          child: IgnorePointer(
+                            child: TextFormField(
+                                // inputFormatters: [
+                                //   FilteringTextInputFormatter.digitsOnly
+                                // ],
+
+                                style: TextStyle(
+                                    fontSize: tS * headline14,
+                                    fontWeight: FontWeight.w500),
+                                decoration: InputDecoration(
+                                  hintStyle: Theme.of(context)
+                                      .textTheme
+                                      .headline5!
+                                      .copyWith(
+                                          fontSize: tS * headline14,
+                                          color: Colors.black.withOpacity(0.4),
+                                          fontWeight: FontWeight.w500),
+                                  contentPadding: EdgeInsets.symmetric(
+                                      vertical: dW * 0.03,
+                                      horizontal: dW * 0.034),
+                                  hintText: "Choose due date",
+                                  fillColor: Theme.of(context)
+                                      .primaryColor
+                                      .withOpacity(0.1),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                        color: Theme.of(context).primaryColor),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                        color: Theme.of(context).primaryColor),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                        color: Theme.of(context).primaryColor),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                        color: Theme.of(context).primaryColor),
+                                  ),
+                                  disabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  filled: true,
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(30),
+                                    borderSide:
+                                        BorderSide(color: Colors.grey.shade300),
+                                  ),
+                                  suffixIcon: Container(
+                                    padding: EdgeInsets.all(12),
+                                    child: SvgPicture.asset(
+                                      'assets/svgIcons/calendar_icon.svg',
+                                      color: Theme.of(context).primaryColor,
+                                    ),
+                                  ),
+                                ),
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                cursorColor: Colors.black,
+                                textCapitalization: TextCapitalization.words,
+                                controller: dueDateController,
+                                keyboardType: TextInputType.text,
+                                onChanged: (value) {
+                                  // widget.args.setExitValue();
+                                },
+                                validator: (value) {
+                                  if (value!.isEmpty) {
+                                    return 'Please select the due date';
+                                  }
+                                }),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: dW * 0.08),
+                      Container(
+                        width: dW,
+                        padding: EdgeInsets.symmetric(
+                            horizontal: dW * 0.04, vertical: dW * 0.04),
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(
+                                width: 1, color: Colors.grey.withOpacity(0.12)),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                  offset: Offset(0, 6),
+                                  color: Colors.grey.withOpacity(0.25),
+                                  spreadRadius: 2,
+                                  blurRadius: 5)
+                            ]),
+                        child: Column(children: [
+                          deliveryTypeTile(
+                              title: 'Normal Service',
+                              description: '',
+                              value: 'normal'),
+                          deliveryTypeTile(
+                              title: 'Express Service',
+                              titleColor: greenPrimary,
+                              description:
+                                  'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
+                              value: 'express'),
+                        ]),
+                      ),
+                      SizedBox(height: dW * 0.06),
+                      Column(
+                        children: [
+                          customAddDocumentButton(
+                              type: 'document',
+                              svgIcon: 'assets/svgIcons/document_icon_thin.svg',
+                              text: "Add Document",
+                              viewText: "Documents",
+                              selectedFiles: selectedDocuments),
+                          SizedBox(height: dW * 0.03),
+                          customAddDocumentButton(
+                              type: 'audio',
+                              svgIcon: 'assets/svgIcons/audio_note_icon.svg',
+                              text: "Add Audio Note",
+                              viewText: "Audio Notes",
+                              selectedFiles: selectedAudioNotes)
+                        ],
+                      ),
+                      SizedBox(height: dW * 0.1)
+                    ],
+                  )),
+            )),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  vertical: dW * 0.03, horizontal: dW * 0.04),
+              child: buildRaisedButton(
+                dW,
+                dW * 0.12,
+                () {
+                  goToSummaryScreen();
+                },
+                isSendingRequest
+                    ? circularForButton(dW * 0.05)
+                    : Text(
+                        'Continue',
+                        style: Theme.of(context).textTheme.headline2?.copyWith(
+                              fontSize: tS * 16,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: .50,
+                              color: Colors.white,
+                            ),
+                      ),
+                TargetPlatform.android,
+                Theme.of(context).primaryColor,
+                10,
+              ),
+            )
+          ],
         ),
       ),
     );

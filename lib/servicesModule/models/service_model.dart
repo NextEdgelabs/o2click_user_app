@@ -3,7 +3,7 @@ class Service {
   final String name;
   final String description;
   final String imageUrl;
-  final num price;
+  final Map price;
 
   Service(
       {required this.id,

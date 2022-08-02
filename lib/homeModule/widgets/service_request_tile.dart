@@ -9,15 +9,15 @@ import 'package:o2click/servicesModule/models/service_request_model.dart';
 import '../../fontSizes.dart';
 
 class ServiceRequestTile extends StatelessWidget {
-  ServiceRequestTile({required this.serviceRequest});
-  final ServiceRequest serviceRequest;
+  ServiceRequestTile({required this.args});
+  final ServiceRequestTileArguments args;
 
   Color get serviceStatusColor {
-    if (serviceRequest.serviceStatus == 'Completed') {
+    if (args.serviceRequest.serviceStatus == 'Completed') {
       return Colors.green;
-    } else if (serviceRequest.serviceStatus == 'Pending') {
+    } else if (args.serviceRequest.serviceStatus == 'Pending') {
       return Colors.yellow.shade700;
-    } else if (serviceRequest.serviceStatus == 'Stuck') {
+    } else if (args.serviceRequest.serviceStatus == 'Stuck') {
       return Colors.orange.shade700;
     } else {
       return Colors.red;
@@ -32,7 +32,8 @@ class ServiceRequestTile extends StatelessWidget {
     return GestureDetector(
       onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
           arguments: ServiceRequestDetailsScreenArguments(
-              serviceRequest: serviceRequest)),
+              serviceRequest: args.serviceRequest,
+              fromHomeScreen: args.fromHomeScreen)),
       child: Container(
         width: dW,
         margin: EdgeInsets.only(top: dW * 0.04),
@@ -52,7 +53,7 @@ class ServiceRequestTile extends StatelessWidget {
         child: Column(children: [
           Row(
             children: [
-              Text('${serviceRequest.service.name} Service',
+              Text('${args.serviceRequest.service.name} Service',
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.black,
                         fontWeight: FontWeight.w600,
@@ -67,7 +68,7 @@ class ServiceRequestTile extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.only(left: dW * 0.02),
-                child: Text(serviceRequest.serviceStatus,
+                child: Text(args.serviceRequest.serviceStatus,
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: serviceStatusColor,
                           fontWeight: FontWeight.w400,
@@ -76,8 +77,8 @@ class ServiceRequestTile extends StatelessWidget {
               )
             ],
           ),
-          if (serviceRequest.documents != null &&
-              serviceRequest.documents!.isNotEmpty)
+          if (args.serviceRequest.documents != null &&
+              args.serviceRequest.documents!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.02),
               child: Row(
@@ -87,7 +88,7 @@ class ServiceRequestTile extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: dW * 0.02),
                     child: Text(
-                        "Document x ${serviceRequest.documents!.length}",
+                        "Document x ${args.serviceRequest.documents!.length}",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -97,8 +98,8 @@ class ServiceRequestTile extends StatelessWidget {
                 ],
               ),
             ),
-          if (serviceRequest.audioNotes != null &&
-              serviceRequest.audioNotes!.isNotEmpty)
+          if (args.serviceRequest.audioNotes != null &&
+              args.serviceRequest.audioNotes!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: dW * 0.015, bottom: dW * 0.02),
               child: Row(
@@ -108,7 +109,7 @@ class ServiceRequestTile extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: dW * 0.02),
                     child: Text(
-                        "Audio Notes x ${serviceRequest.audioNotes!.length}",
+                        "Audio Notes x ${args.serviceRequest.audioNotes!.length}",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -123,16 +124,16 @@ class ServiceRequestTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             height: dW * 0.04,
           ),
-          serviceRequest.serviceStatus == 'Completed'
+          args.serviceRequest.serviceStatus == 'Completed'
               ? Row(
                   children: [
                     SvgPicture.asset('assets/svgIcons/complete_icon.svg',
                         height: dW * 0.05),
-                    if (serviceRequest.completedOn != null)
+                    if (args.serviceRequest.completedOn != null)
                       Padding(
                         padding: EdgeInsets.only(left: dW * 0.02),
                         child: Text(
-                            "${DateFormat('dd MMM yyyy').format(serviceRequest.completedOn!)}",
+                            "${DateFormat('dd MMM yyyy').format(args.serviceRequest.completedOn!)}",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black.withOpacity(0.8),
@@ -141,7 +142,7 @@ class ServiceRequestTile extends StatelessWidget {
                                     )),
                       ),
                     Spacer(),
-                    Text("\u20b9${serviceRequest.amount} paid",
+                    Text("\u20b9${args.serviceRequest.amount} paid",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w500,
@@ -149,16 +150,16 @@ class ServiceRequestTile extends StatelessWidget {
                             )),
                   ],
                 )
-              : serviceRequest.serviceStatus == 'Cancelled'
+              : args.serviceRequest.serviceStatus == 'Cancelled'
                   ? Row(
                       children: [
                         SvgPicture.asset('assets/svgIcons/cancelled_icon.svg',
                             height: dW * 0.05),
-                        if (serviceRequest.cancelledOn != null)
+                        if (args.serviceRequest.cancelledOn != null)
                           Padding(
                             padding: EdgeInsets.only(left: dW * 0.02),
                             child: Text(
-                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(serviceRequest.cancelledOn!)}",
+                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(args.serviceRequest.cancelledOn!)}",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -169,7 +170,7 @@ class ServiceRequestTile extends StatelessWidget {
                                     )),
                           ),
                         Spacer(),
-                        Text("\u20b9${serviceRequest.amount} paid",
+                        Text("\u20b9${args.serviceRequest.amount} paid",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -185,7 +186,7 @@ class ServiceRequestTile extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(left: dW * 0.02),
                           child: Text(
-                              "Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.dueDate)}",
+                              "Due date - ${DateFormat('dd MMM yyyy').format(args.serviceRequest.dueDate)}",
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -196,7 +197,7 @@ class ServiceRequestTile extends StatelessWidget {
                                   )),
                         ),
                         Spacer(),
-                        Text("\u20b9${serviceRequest.amount} paid",
+                        Text("\u20b9${args.serviceRequest.amount} paid",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
