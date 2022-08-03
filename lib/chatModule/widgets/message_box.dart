@@ -13,6 +13,7 @@ import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
 
 import '../../fontSizes.dart';
@@ -34,6 +35,30 @@ class _MessageBoxState extends State<MessageBox> {
   final player = AudioPlayer();
   bool isPlaying = false;
   bool isPaused = false;
+  bool isDownloading = false;
+
+  Future openFile({required String url, String? fileName}) async {
+    setState(() {
+      isDownloading = true;
+    });
+    final file = await downloadFile(url, fileName!);
+    if (file == null) {
+      showSnackbar('Unable to view', Colors.red);
+      return;
+    }
+    print('Path: ${file.path}');
+    try {
+      final a = await OpenFile.open(file.path);
+      print(a.message);
+    } catch (e) {
+      print(e);
+      showSnackbar('Unable to view', Colors.red);
+      return;
+    }
+    setState(() {
+      isDownloading = false;
+    });
+  }
 
   // initializeAudioRecording() async {
   //   await myPlayer.openPlayer().then((value) {});
@@ -134,8 +159,7 @@ class _MessageBoxState extends State<MessageBox> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
-    isMyMessage =
-        Provider.of<AuthProvider>(context).user.id == widget.message.creator.id;
+    isMyMessage = widget.message.sentBy == 'Customer';
     return Padding(
       padding:
           EdgeInsets.only(bottom: dW * 0.03, left: dW * 0.03, right: dW * 0.03),
@@ -227,7 +251,9 @@ class _MessageBoxState extends State<MessageBox> {
                           if (widget.message.isLocal)
                             openLocalDocument(widget.message.content.url);
                           else
-                            openDocument(widget.message.content.url);
+                            openFile(
+                                url: widget.message.content.url,
+                                fileName: widget.message.content.docName);
                         },
                         child: Container(
                           decoration: BoxDecoration(

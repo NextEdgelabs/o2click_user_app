@@ -16,62 +16,61 @@ import '../../commonWidgets/circular_loader.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
-import '../models/service_request_model.dart';
-import '../providers/service_provider.dart';
+import '../../workOrderModule/models/service_request_model.dart';
+import '../providers/work_order_provider.dart';
 
-class ServiceRequestDetailsScreen extends StatefulWidget {
-  ServiceRequestDetailsScreen({required this.args});
-  final ServiceRequestDetailsScreenArguments args;
+class workOrderDetailsScreen extends StatefulWidget {
+  workOrderDetailsScreen({required this.args});
+  final workOrderDetailsScreenArguments args;
 
   @override
-  State<ServiceRequestDetailsScreen> createState() =>
-      _ServiceRequestDetailsScreenState();
+  State<workOrderDetailsScreen> createState() => _workOrderDetailsScreenState();
 }
 
-class _ServiceRequestDetailsScreenState
-    extends State<ServiceRequestDetailsScreen> {
+class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
   bool isSubmittingFeedback = false;
   bool isCancelling = false;
   int starRating = 0;
-  late ServiceRequest serviceRequest;
+  late WorkOrder workOrder;
   final feedBackController = new TextEditingController();
 
   getTimeLeftForCancellation() {
-    DateTime dateAfter24hrs = serviceRequest.createdAt.add(Duration(hours: 24));
+    DateTime dateAfter24hrs = workOrder.createdAt.add(Duration(hours: 24));
 
     return getTimeDifferenceText(DateTime.now(), dateAfter24hrs);
   }
 
   getTimeMultiplier() {
-    DateTime dateAfter24hrs = serviceRequest.createdAt.add(Duration(hours: 24));
+    DateTime dateAfter24hrs = workOrder.createdAt.add(Duration(hours: 24));
     num diff = dateAfter24hrs.difference(DateTime.now()).inHours;
     num multiplier = (24 - diff) / 24;
     return multiplier;
   }
 
-  updateServiceRequestStatus(String status) async {
+  updateWorkOrderStatus(String status) async {
     isCancelling = true;
     setState(() {});
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final serviceBody = {
-      "serviceRequestId": widget.args.serviceRequest.id,
+      "workOrderId": widget.args.workOrder.id,
       "status": status,
       "roleToUpdate": "Customer"
     };
-    final response = await Provider.of<ServiceProvider>(context, listen: false)
-        .updateServiceRequestStatus(
-            currentStatus: serviceRequest.serviceStatus,
-            serviceBody: serviceBody,
-            fromHomeScreen: widget.args.fromHomeScreen,
-            accessToken: user.accessToken);
+    final response =
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .updateWorkOrderStatus(
+                currentStatus: workOrder.serviceStatus,
+                serviceBody: serviceBody,
+                fromHomeScreen: widget.args.fromHomeScreen,
+                accessToken: user.accessToken);
     if (response['success']) {
-      serviceRequest.serviceStatus = status;
+      workOrder.serviceStatus = status;
     } else {
       if (response['result'] != null) {
-        serviceRequest = response['result'];
+        workOrder = response['result'];
         showCannotCancelDialogBox();
       } else
         showSnackbar(response['message'], Colors.red);
@@ -89,19 +88,20 @@ class _ServiceRequestDetailsScreenState
     setState(() {});
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final feedbackBody = {
-      "serviceRequestId": widget.args.serviceRequest.id,
+      "workOrderId": widget.args.workOrder.id,
       "rating": starRating,
       "feedback": feedBackController.text.trim().isEmpty
           ? ''
           : feedBackController.text.trim()
     };
-    final response = await Provider.of<ServiceProvider>(context, listen: false)
-        .submitFeedback(
-            feedbackBody: feedbackBody,
-            fromHomeScreen: widget.args.fromHomeScreen,
-            accessToken: user.accessToken);
+    final response =
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .submitFeedback(
+                feedbackBody: feedbackBody,
+                fromHomeScreen: widget.args.fromHomeScreen,
+                accessToken: user.accessToken);
     if (response['success']) {
-      serviceRequest = response['result'];
+      workOrder = response['result'];
       feedBackController.clear();
       showSnackbar(response['message'], Theme.of(context).primaryColor);
     } else {
@@ -177,7 +177,7 @@ class _ServiceRequestDetailsScreenState
                   ),
                   onPressed: () => () {
                     pop(context);
-                    updateServiceRequestStatus('Cancelled');
+                    updateWorkOrderStatus('Cancelled');
                   },
                 ),
               ],
@@ -228,7 +228,7 @@ class _ServiceRequestDetailsScreenState
                           backgroundColor: Theme.of(context).primaryColor),
                       onPressed: () {
                         pop(context);
-                        updateServiceRequestStatus('Cancelled');
+                        updateWorkOrderStatus('Cancelled');
                       },
                       child: Text(
                         'Cancel Service',
@@ -344,6 +344,65 @@ class _ServiceRequestDetailsScreenState
     );
   }
 
+  finalResponseTile({required String type, required int count}) {
+    return Container(
+      width: dW,
+      constraints: BoxConstraints(minHeight: dW * 0.1),
+      padding: EdgeInsets.symmetric(horizontal: dW * 0.02, vertical: dW * 0.02),
+      margin: EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.015),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(width: 1, color: Colors.grey.withOpacity(0.12)),
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+                offset: Offset(0, 6),
+                color: Colors.grey.withOpacity(0.25),
+                spreadRadius: 1,
+                blurRadius: 3)
+          ]),
+      child: Row(children: [
+        SvgPicture.asset(
+            type == 'document'
+                ? 'assets/svgIcons/document_icon_thin.svg'
+                : 'assets/svgIcons/audio_note_icon.svg',
+            color: Theme.of(context).primaryColor,
+            height: dW * 0.06),
+        Padding(
+            padding: EdgeInsets.only(left: 8),
+            child: Text(
+                '${type == 'document' ? 'Document' : 'Audio Note'} x ${count}',
+                style: Theme.of(context).textTheme.headline2!.copyWith(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                      fontSize: tS * headline14,
+                    ))),
+        Spacer(),
+        GestureDetector(
+          onTap: () => push(context, NamedRoute.viewDocumentsScreen,
+              arguments: ViewDocumentsScreenArguments(
+                  documents: type == 'document'
+                      ? widget.args.workOrder.finalResponse!.documents!
+                      : widget.args.workOrder.finalResponse!.audioNotes!,
+                  type: type)),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: dW * 0.04, vertical: dW * 0.02),
+            decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: BorderRadius.circular(10)),
+            child: Text('View',
+                style: Theme.of(context).textTheme.headline2!.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: tS * headline12,
+                    )),
+          ),
+        ),
+      ]),
+    );
+  }
+
   finalResponseContainer() {
     return Container(
         margin: EdgeInsets.only(bottom: dW * 0.03),
@@ -364,56 +423,32 @@ class _ServiceRequestDetailsScreenState
             Padding(
               padding: EdgeInsets.only(top: dW * 0.03),
               child: Text(
-                  'Your application is submitted successfully. You can download the attached file from below',
+                  'Your application is submitted successfully. ${workOrder.finalResponse!.documents == null && workOrder.finalResponse!.audioNotes == null ? 'You can view the attached message from below' : 'You can download the attached file from below'}',
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Theme.of(context).primaryColor,
                         fontWeight: FontWeight.w500,
                         fontSize: tS * headline12,
                       )),
             ),
-            Container(
-              width: dW,
-              constraints: BoxConstraints(minHeight: dW * 0.1),
-              padding: EdgeInsets.symmetric(
-                  horizontal: dW * 0.04, vertical: dW * 0.03),
-              margin: EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.03),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                      width: 1, color: Colors.grey.withOpacity(0.12)),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                        offset: Offset(0, 6),
-                        color: Colors.grey.withOpacity(0.25),
-                        spreadRadius: 1,
-                        blurRadius: 3)
-                  ]),
-              child: Row(children: [
-                SvgPicture.asset('assets/svgIcons/document_icon_thin.svg',
-                    color: Theme.of(context).primaryColor, height: dW * 0.06),
-                Padding(
-                    padding: EdgeInsets.only(left: 8),
-                    child: Text(
-                        'Document x ${serviceRequest.documents!.length}',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * headline14,
-                            ))),
-                Spacer(),
-                GestureDetector(
-                  onTap: () {},
-                  child: Container(
-                    padding: EdgeInsets.all(2),
-                    color: Colors.transparent,
-                    child: SvgPicture.asset('assets/svgIcons/download_icon.svg',
-                        color: Theme.of(context).primaryColor,
-                        height: dW * 0.06),
-                  ),
-                ),
-              ]),
-            ),
+            if (workOrder.finalResponse!.documents != null)
+              finalResponseTile(
+                  type: 'document',
+                  count: workOrder.finalResponse!.documents!.length),
+            if (workOrder.finalResponse!.audioNotes != null)
+              finalResponseTile(
+                  type: 'audio',
+                  count: workOrder.finalResponse!.audioNotes!.length),
+            if (workOrder.finalResponse!.text != null)
+              Padding(
+                padding: EdgeInsets.only(
+                    left: dW * 0.01, right: dW * 0.01, top: dW * 0.02),
+                child: Text(workOrder.finalResponse!.text!,
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                          fontSize: tS * headline14,
+                        )),
+              ),
           ],
         ));
   }
@@ -630,11 +665,11 @@ class _ServiceRequestDetailsScreenState
   }
 
   Color get serviceStatusColor {
-    if (serviceRequest.serviceStatus == 'Completed') {
+    if (workOrder.serviceStatus == 'Completed') {
       return Colors.green;
-    } else if (serviceRequest.serviceStatus == 'Pending') {
+    } else if (workOrder.serviceStatus == 'Pending') {
       return Colors.yellow.shade700;
-    } else if (serviceRequest.serviceStatus == 'Stuck') {
+    } else if (workOrder.serviceStatus == 'Stuck') {
       return Colors.orange.shade700;
     } else {
       return Colors.red;
@@ -645,7 +680,7 @@ class _ServiceRequestDetailsScreenState
   void initState() {
     // TODO: implement initState
     super.initState();
-    serviceRequest = widget.args.serviceRequest;
+    workOrder = widget.args.workOrder;
   }
 
   @override
@@ -672,7 +707,7 @@ class _ServiceRequestDetailsScreenState
           child: Column(
             children: [
               SizedBox(height: dW * 0.06),
-              if (widget.args.serviceRequest.isUrgent) ...[
+              if (widget.args.workOrder.isUrgent) ...[
                 Container(
                     width: dW,
                     alignment: Alignment.center,
@@ -691,7 +726,7 @@ class _ServiceRequestDetailsScreenState
               ],
               Row(
                 children: [
-                  Text('${serviceRequest.service.name} Service',
+                  Text('${workOrder.service.name} Service',
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black.withOpacity(0.9),
                             fontWeight: FontWeight.w600,
@@ -706,7 +741,7 @@ class _ServiceRequestDetailsScreenState
                   ),
                   Padding(
                     padding: EdgeInsets.only(left: dW * 0.02),
-                    child: Text(serviceRequest.serviceStatus,
+                    child: Text(workOrder.serviceStatus,
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: serviceStatusColor,
                               fontWeight: FontWeight.w400,
@@ -720,7 +755,7 @@ class _ServiceRequestDetailsScreenState
                 child: Row(
                   children: [
                     Text(
-                        'Service ID : ${serviceRequest.service.id.substring(serviceRequest.service.id.length - 10)}',
+                        'Service ID : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black.withOpacity(0.6),
                               fontWeight: FontWeight.w400,
@@ -734,7 +769,7 @@ class _ServiceRequestDetailsScreenState
                   SvgPicture.asset('assets/svgIcons/calendar_icon.svg',
                       color: Theme.of(context).primaryColor, height: dW * 0.05),
                   Text(
-                      '  Start date - ${DateFormat.jm().format(serviceRequest.createdAt)}, ${DateFormat('dd MMM yyyy').format(serviceRequest.createdAt)}',
+                      '  Start date - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black.withOpacity(0.6),
                             fontWeight: FontWeight.w400,
@@ -750,7 +785,7 @@ class _ServiceRequestDetailsScreenState
                         color: Theme.of(context).primaryColor,
                         height: dW * 0.045),
                     Text(
-                        '  Due date - ${DateFormat('dd MMM yyyy').format(serviceRequest.createdAt)}',
+                        '  Due date - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black.withOpacity(0.6),
                               fontWeight: FontWeight.w400,
@@ -759,10 +794,10 @@ class _ServiceRequestDetailsScreenState
                   ],
                 ),
               ),
-              if (DateTime.now().isBefore(
-                      serviceRequest.createdAt.add(Duration(hours: 24))) &&
-                  (serviceRequest.serviceStatus == 'Pending' ||
-                      serviceRequest.serviceStatus == 'Inprogress'))
+              if (DateTime.now()
+                      .isBefore(workOrder.createdAt.add(Duration(hours: 24))) &&
+                  (workOrder.serviceStatus == 'Pending' ||
+                      workOrder.serviceStatus == 'Inprogress'))
                 cancelServiceContainer(),
 
               Divider(thickness: 1, color: Colors.grey.withOpacity(0.7)),
@@ -781,7 +816,7 @@ class _ServiceRequestDetailsScreenState
               ),
               Row(
                 children: [
-                  Text('${serviceRequest.service.name} Service',
+                  Text('${workOrder.service.name} Service',
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black,
                             fontWeight: FontWeight.w500,
@@ -790,7 +825,7 @@ class _ServiceRequestDetailsScreenState
                   Spacer(),
                   RichText(
                       text: TextSpan(
-                          text: '\u20b9${serviceRequest.amount} ',
+                          text: '\u20b9${workOrder.amount} ',
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
@@ -827,7 +862,7 @@ class _ServiceRequestDetailsScreenState
               //             )),
               //   ],
               // ),
-              if (serviceRequest.serviceStatus == 'Cancelled')
+              if (workOrder.serviceStatus == 'Cancelled')
                 Padding(
                   padding: EdgeInsets.only(top: dW * 0.04),
                   child: Text(
@@ -853,7 +888,7 @@ class _ServiceRequestDetailsScreenState
                                     fontSize: tS * 13,
                                   )),
                       SizedBox(height: dW * 0.02),
-                      Text(serviceRequest.query,
+                      Text(workOrder.query,
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black.withOpacity(0.7),
@@ -864,26 +899,24 @@ class _ServiceRequestDetailsScreenState
                   ),
                 ),
               ),
-              if (serviceRequest.serviceStatus == "Completed") ...[
-                finalResponseContainer(),
-                if (serviceRequest.feedback == null) feedbackContainer(),
+              if (workOrder.serviceStatus == "Completed") ...[
+                if (workOrder.finalResponse != null) finalResponseContainer(),
+                if (workOrder.feedback == null) feedbackContainer(),
               ],
               SizedBox(height: dW * 0.02),
-              if (serviceRequest.documents != null &&
-                  serviceRequest.documents!.isNotEmpty)
+              if (workOrder.documents != null &&
+                  workOrder.documents!.isNotEmpty)
                 customTile(
                     onTap: () => push(context, NamedRoute.viewDocumentsScreen,
                         arguments: ViewDocumentsScreenArguments(
-                            documents: serviceRequest.documents!,
-                            type: 'document')),
+                            documents: workOrder.documents!, type: 'document')),
                     svgIcon: 'assets/svgIcons/document_icon_thin.svg',
                     content: Container(
                       constraints: BoxConstraints(maxWidth: dW * 0.35),
                       alignment: Alignment.centerLeft,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
-                            'Document x ${serviceRequest.documents!.length}',
+                        child: Text('Document x ${workOrder.documents!.length}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -894,13 +927,12 @@ class _ServiceRequestDetailsScreenState
                     ),
                     trailingText: 'View documents ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
-              if (serviceRequest.audioNotes != null &&
-                  serviceRequest.audioNotes!.isNotEmpty)
+              if (workOrder.audioNotes != null &&
+                  workOrder.audioNotes!.isNotEmpty)
                 customTile(
                     onTap: () => push(context, NamedRoute.viewDocumentsScreen,
                         arguments: ViewDocumentsScreenArguments(
-                            documents: serviceRequest.audioNotes!,
-                            type: 'audio')),
+                            documents: workOrder.audioNotes!, type: 'audio')),
                     svgIcon: 'assets/svgIcons/audio_note_icon.svg',
                     content: Container(
                       constraints: BoxConstraints(maxWidth: dW * 0.35),
@@ -908,7 +940,7 @@ class _ServiceRequestDetailsScreenState
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                            'Audio Note x ${serviceRequest.audioNotes!.length}',
+                            'Audio Note x ${workOrder.audioNotes!.length}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -940,7 +972,7 @@ class _ServiceRequestDetailsScreenState
                   trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.chatScreen,
-                      arguments: serviceRequest),
+                      arguments: workOrder),
                   svgIcon: 'assets/svgIcons/chat_support_icon.svg',
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

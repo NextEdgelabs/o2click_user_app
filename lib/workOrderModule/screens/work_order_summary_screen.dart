@@ -11,8 +11,8 @@ import 'package:o2click/colors.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/commonWidgets/dialog_Box.dart';
 import 'package:o2click/navigation/arguments.dart';
-import 'package:o2click/servicesModule/models/service_request_model.dart';
-import 'package:o2click/servicesModule/screens/payment_screen.dart';
+import 'package:o2click/workOrderModule/models/service_request_model.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:open_file/open_file.dart';
 import 'package:provider/provider.dart';
 
@@ -23,19 +23,15 @@ import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
-import '../models/service_model.dart';
-import '../providers/service_provider.dart';
 
-class ServiceReuqestSummaryScreen extends StatefulWidget {
-  ServiceReuqestSummaryScreen({required this.args});
-  final ServiceReuqestSummaryScreenArguments args;
+class WorkOrderSummaryScreen extends StatefulWidget {
+  WorkOrderSummaryScreen({required this.args});
+  final WorkOrderSummaryScreenArguments args;
   @override
-  State<ServiceReuqestSummaryScreen> createState() =>
-      _ServiceReuqestSummaryScreenState();
+  State<WorkOrderSummaryScreen> createState() => _WorkOrderSummaryScreenState();
 }
 
-class _ServiceReuqestSummaryScreenState
-    extends State<ServiceReuqestSummaryScreen> {
+class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
@@ -44,7 +40,7 @@ class _ServiceReuqestSummaryScreenState
   int SGSTAmount = 10;
   int CGSTAmount = 10;
   num totalAmount = 0;
-  ServiceRequest? placedServiceRequest;
+  WorkOrder? placedServiceRequest;
   late UserModal user;
 
   priceSummaryContainer() {
@@ -305,7 +301,7 @@ class _ServiceReuqestSummaryScreenState
     );
   }
 
-  createServiceRequest() async {
+  createWorkOrder() async {
     if (!agreed) {
       showSnackbar("Mark the checkbox to agree Terms of Services",
           Theme.of(context).primaryColor);
@@ -320,8 +316,8 @@ class _ServiceReuqestSummaryScreenState
       Map<String, String> files = widget.args.files;
       serviceBody['amount'] = totalAmount.toString();
       final response =
-          await Provider.of<ServiceProvider>(context, listen: false)
-              .createServiceRequest(
+          await Provider.of<WorkOrderProvider>(context, listen: false)
+              .createWorkOrder(
                   serviceBody: serviceBody,
                   files: files,
                   accessToken: user.accessToken);
@@ -334,7 +330,7 @@ class _ServiceReuqestSummaryScreenState
                 rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
                     .razorPayId,
                 rzpOrderId: placedServiceRequest!.rzpOrderId,
-                serviceRequest: placedServiceRequest!,
+                workOrder: placedServiceRequest!,
                 user: user));
       } else {
         showSnackbar(response['message'], Colors.red);
@@ -346,7 +342,7 @@ class _ServiceReuqestSummaryScreenState
               rayzorPayId:
                   Provider.of<AuthProvider>(context, listen: false).razorPayId,
               rzpOrderId: placedServiceRequest!.rzpOrderId,
-              serviceRequest: placedServiceRequest!,
+              workOrder: placedServiceRequest!,
               user: user));
     }
     setState(() {
@@ -653,7 +649,7 @@ class _ServiceReuqestSummaryScreenState
                     dW,
                     dW * 0.12,
                     () {
-                      createServiceRequest();
+                      createWorkOrder();
                     },
                     isSendingRequest
                         ? circularForButton(dW * 0.05)

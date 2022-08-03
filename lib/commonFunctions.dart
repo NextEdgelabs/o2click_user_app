@@ -1,9 +1,11 @@
 import 'dart:collection';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:open_file/open_file.dart';
-import 'dart:io' show Platform;
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
@@ -199,12 +201,36 @@ void callLaunch(mobileNumber) async {
   // }
 }
 
-openDocument(String url) async {
-  if (await canLaunch(url))
-    await launch(url);
-  else
-    showSnackbar('Could not open file', Colors.red);
+Future<File?> downloadFile(String url, String? fileName) async {
+  final appStorage = await getApplicationDocumentsDirectory();
+  final file = File('${appStorage.path}/$fileName');
+  //
+  try {
+    final response = await Dio().get(
+      url,
+      options: Options(
+        responseType: ResponseType.bytes,
+        followRedirects: false,
+        receiveTimeout: 0,
+      ),
+    );
+    //
+    final raf = file.openSync(mode: FileMode.write);
+    raf.writeFromSync(response.data);
+    await raf.close();
+    //
+    return file;
+  } catch (e) {
+    return null;
+  }
 }
+
+// openDocument(String url) async {
+//   if (await canLaunch(url))
+//     await launch(url);
+//   else
+//     showSnackbar('Could not open file', Colors.red);
+// }
 
 openLocalDocument(String path) {
   try {

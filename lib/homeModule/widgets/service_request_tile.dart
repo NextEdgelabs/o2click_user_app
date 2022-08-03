@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
-import 'package:o2click/servicesModule/models/service_request_model.dart';
+import 'package:o2click/workOrderModule/models/service_request_model.dart';
 
 import '../../fontSizes.dart';
 
@@ -13,11 +13,11 @@ class ServiceRequestTile extends StatelessWidget {
   final ServiceRequestTileArguments args;
 
   Color get serviceStatusColor {
-    if (args.serviceRequest.serviceStatus == 'Completed') {
+    if (args.workOrder.serviceStatus == 'Completed') {
       return Colors.green;
-    } else if (args.serviceRequest.serviceStatus == 'Pending') {
+    } else if (args.workOrder.serviceStatus == 'Pending') {
       return Colors.yellow.shade700;
-    } else if (args.serviceRequest.serviceStatus == 'Stuck') {
+    } else if (args.workOrder.serviceStatus == 'Stuck') {
       return Colors.orange.shade700;
     } else {
       return Colors.red;
@@ -31,9 +31,8 @@ class ServiceRequestTile extends StatelessWidget {
     double tS = MediaQuery.of(context).textScaleFactor;
     return GestureDetector(
       onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
-          arguments: ServiceRequestDetailsScreenArguments(
-              serviceRequest: args.serviceRequest,
-              fromHomeScreen: args.fromHomeScreen)),
+          arguments: workOrderDetailsScreenArguments(
+              workOrder: args.workOrder, fromHomeScreen: args.fromHomeScreen)),
       child: Container(
         width: dW,
         margin: EdgeInsets.only(top: dW * 0.04),
@@ -53,7 +52,7 @@ class ServiceRequestTile extends StatelessWidget {
         child: Column(children: [
           Row(
             children: [
-              Text('${args.serviceRequest.service.name} Service',
+              Text('${args.workOrder.service.name} Service',
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.black,
                         fontWeight: FontWeight.w600,
@@ -68,7 +67,7 @@ class ServiceRequestTile extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.only(left: dW * 0.02),
-                child: Text(args.serviceRequest.serviceStatus,
+                child: Text(args.workOrder.serviceStatus,
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: serviceStatusColor,
                           fontWeight: FontWeight.w400,
@@ -77,8 +76,8 @@ class ServiceRequestTile extends StatelessWidget {
               )
             ],
           ),
-          if (args.serviceRequest.documents != null &&
-              args.serviceRequest.documents!.isNotEmpty)
+          if (args.workOrder.documents != null &&
+              args.workOrder.documents!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.02),
               child: Row(
@@ -88,7 +87,7 @@ class ServiceRequestTile extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: dW * 0.02),
                     child: Text(
-                        "Document x ${args.serviceRequest.documents!.length}",
+                        "Document x ${args.workOrder.documents!.length}",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -98,8 +97,8 @@ class ServiceRequestTile extends StatelessWidget {
                 ],
               ),
             ),
-          if (args.serviceRequest.audioNotes != null &&
-              args.serviceRequest.audioNotes!.isNotEmpty)
+          if (args.workOrder.audioNotes != null &&
+              args.workOrder.audioNotes!.isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: dW * 0.015, bottom: dW * 0.02),
               child: Row(
@@ -109,7 +108,7 @@ class ServiceRequestTile extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: dW * 0.02),
                     child: Text(
-                        "Audio Notes x ${args.serviceRequest.audioNotes!.length}",
+                        "Audio Notes x ${args.workOrder.audioNotes!.length}",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -124,16 +123,16 @@ class ServiceRequestTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             height: dW * 0.04,
           ),
-          args.serviceRequest.serviceStatus == 'Completed'
+          args.workOrder.serviceStatus == 'Completed'
               ? Row(
                   children: [
                     SvgPicture.asset('assets/svgIcons/complete_icon.svg',
                         height: dW * 0.05),
-                    if (args.serviceRequest.completedOn != null)
+                    if (args.workOrder.completedOn != null)
                       Padding(
                         padding: EdgeInsets.only(left: dW * 0.02),
                         child: Text(
-                            "${DateFormat('dd MMM yyyy').format(args.serviceRequest.completedOn!)}",
+                            "${DateFormat('dd MMM yyyy').format(args.workOrder.completedOn!)}",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black.withOpacity(0.8),
@@ -142,7 +141,7 @@ class ServiceRequestTile extends StatelessWidget {
                                     )),
                       ),
                     Spacer(),
-                    Text("\u20b9${args.serviceRequest.amount} paid",
+                    Text("\u20b9${args.workOrder.amount} paid",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w500,
@@ -150,16 +149,16 @@ class ServiceRequestTile extends StatelessWidget {
                             )),
                   ],
                 )
-              : args.serviceRequest.serviceStatus == 'Cancelled'
+              : args.workOrder.serviceStatus == 'Cancelled'
                   ? Row(
                       children: [
                         SvgPicture.asset('assets/svgIcons/cancelled_icon.svg',
                             height: dW * 0.05),
-                        if (args.serviceRequest.cancelledOn != null)
+                        if (args.workOrder.cancelledOn != null)
                           Padding(
                             padding: EdgeInsets.only(left: dW * 0.02),
                             child: Text(
-                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(args.serviceRequest.cancelledOn!)}",
+                                "Cancelled on - ${DateFormat('dd MMM yyyy').format(args.workOrder.cancelledOn!)}",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -170,7 +169,7 @@ class ServiceRequestTile extends StatelessWidget {
                                     )),
                           ),
                         Spacer(),
-                        Text("\u20b9${args.serviceRequest.amount} paid",
+                        Text("\u20b9${args.workOrder.amount} paid",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -186,7 +185,7 @@ class ServiceRequestTile extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(left: dW * 0.02),
                           child: Text(
-                              "Due date - ${DateFormat('dd MMM yyyy').format(args.serviceRequest.dueDate)}",
+                              "Due date - ${DateFormat('dd MMM yyyy').format(args.workOrder.dueDate)}",
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -197,7 +196,7 @@ class ServiceRequestTile extends StatelessWidget {
                                   )),
                         ),
                         Spacer(),
-                        Text("\u20b9${args.serviceRequest.amount} paid",
+                        Text("\u20b9${args.workOrder.amount} paid",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,

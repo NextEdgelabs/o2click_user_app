@@ -22,14 +22,14 @@ import 'package:video_compress/video_compress.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../fontSizes.dart';
-import '../../servicesModule/models/service_request_model.dart';
+import '../../workOrderModule/models/service_request_model.dart';
 import '../models/creator_model.dart';
 import '../models/message_model.dart';
 import '../providers/chat_provider.dart';
 
 class ChatScreen extends StatefulWidget {
-  ChatScreen({required this.serviceRequest});
-  final ServiceRequest serviceRequest;
+  ChatScreen({required this.workOrder});
+  final WorkOrder workOrder;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -282,14 +282,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     GestureDetector(
                       onTap: () {
                         pickDocument();
-                        // openBottomSheet(true);
-
-                        // widget.c.addMessage(Message(
-                        //     content: Content(
-                        //         type: 'Image', url: img!.path),
-                        //     creator: creator.firstWhere((element) =>
-                        //         element.id == user.clubs[0].id),
-                        //     time: DateTime.now()));
                       },
                       child: SvgPicture.asset(
                         'assets/svgIcons/attach_icon.svg',
@@ -343,21 +335,6 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               )
-              // GestureDetector(
-              //   onTap: () {},
-              //   child: Container(
-              //     width: dW * 0.105,
-              //     height: dW * 0.11,
-              //     decoration: BoxDecoration(
-              //         color: Theme.of(context).primaryColor,
-              //         borderRadius: BorderRadius.circular(12)),
-              //     child: SvgPicture.asset(
-              //       'assets/svgIcons/send.svg',
-              //       fit: BoxFit.scaleDown,
-              //       color: Colors.white,
-              //     ),
-              //   ),
-              // ),
             ]));
   }
 
@@ -468,7 +445,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     Map<String, String> messageBody = {
       "customer": user.id,
-      "chatRoom": widget.serviceRequest.chatRoomId,
+      "chatRoom": widget.workOrder.chatRoomId,
       "content": json.encode({
         "type": pickedImage != null
             ? "Image"
@@ -513,14 +490,10 @@ class _ChatScreenState extends State<ChatScreen> {
     // Add message in the UI
     final message = Message(
         id: uniqueKey,
-        creator: Creator(
-            id: user.id,
-            fullName: user.fullName,
-            phone: user.phone,
-            avatar: user.avatar,
-            userRole: user.userRole),
+        sender: user.id,
+        sentBy: 'Customer',
         isLocal: true,
-        chatRoom: widget.serviceRequest.chatRoomId,
+        chatRoom: widget.workOrder.chatRoomId,
         content: Content(
             type: pickedImage != null
                 ? "Image"
@@ -580,7 +553,7 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     Map<String, String> messageBody = {
-      "chatRoomId": widget.serviceRequest.chatRoomId,
+      "chatRoomId": widget.workOrder.chatRoomId,
     };
     final response = await Provider.of<ChatProvider>(context, listen: false)
         .fetchMessages(
@@ -612,7 +585,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       final user = Provider.of<AuthProvider>(context, listen: false).user;
 
-      final messageBody = {"chatRoomId": widget.serviceRequest.chatRoomId};
+      final messageBody = {"chatRoomId": widget.workOrder.chatRoomId};
 
       final success = await Provider.of<ChatProvider>(context, listen: false)
           .fetchMessages(
@@ -627,7 +600,7 @@ class _ChatScreenState extends State<ChatScreen> {
   longPull() {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final messageBody = {
-      "chatRoomId": widget.serviceRequest.chatRoomId,
+      "chatRoomId": widget.workOrder.chatRoomId,
       "longPulling": json.encode(true)
     };
     longPullTimer = Timer(const Duration(seconds: 5), () async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:o2click/navigation/arguments.dart';
-import 'package:o2click/servicesModule/widgets/audio_note_widget.dart';
+import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
 import 'package:open_file/open_file.dart';
 
 import '../../commonFunctions.dart';
@@ -18,6 +18,30 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
+  bool isDownloading = false;
+
+  Future openFile({required String url, String? fileName}) async {
+    setState(() {
+      isDownloading = true;
+    });
+    final file = await downloadFile(url, fileName!);
+    if (file == null) {
+      showSnackbar('Unable to view', Colors.red);
+      return;
+    }
+    print('Path: ${file.path}');
+    try {
+      final a = await OpenFile.open(file.path);
+      print(a.message);
+    } catch (e) {
+      print(e);
+      showSnackbar('Unable to view', Colors.red);
+      return;
+    }
+    setState(() {
+      isDownloading = false;
+    });
+  }
 
   customDocTile(Map doc) {
     return GestureDetector(
@@ -25,7 +49,7 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
         if (widget.args.isLocal)
           openLocalDocument(doc['fileUrl']);
         else
-          openDocument(doc['fileUrl']);
+          openFile(url: doc['fileUrl'], fileName: doc['name']);
       },
       child: Container(
         constraints: BoxConstraints(minHeight: dW * 0.15),

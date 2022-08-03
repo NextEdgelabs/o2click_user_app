@@ -29,7 +29,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   customServiceTile(Service service) {
     return GestureDetector(
       onTap: () => push(context, NamedRoute.createServiceRequestScreen,
-          arguments: CreateServiceRequestScreenArguments(service: service)),
+          arguments: CreateWorkOrderScreenArguments(service: service)),
       child: Container(
         width: dW,
         margin: EdgeInsets.only(bottom: dW * 0.04),

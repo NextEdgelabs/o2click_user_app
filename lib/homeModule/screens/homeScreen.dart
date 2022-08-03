@@ -9,8 +9,9 @@ import 'package:o2click/homeModule/providers/homeProvider.dart';
 import 'package:o2click/homeModule/widgets/service_request_tile.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
-import 'package:o2click/servicesModule/models/service_request_model.dart';
+import 'package:o2click/workOrderModule/models/service_request_model.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -34,17 +35,18 @@ class _HomeScreenState extends State<HomeScreen> {
   final _carouselController = CarouselController();
   bool isFetching = false;
   List<PromotionalBanner> banners = [];
-  List<ServiceRequest> serviceRequests = [];
+  List<WorkOrder> workOrders = [];
 
-  fetchServiceRequestsByUserId() async {
+  fetchWorkOrdersByUserId() async {
     setState(() {
       isFetching = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final serviceBody = {"type": ''};
-    final response = await Provider.of<ServiceProvider>(context, listen: false)
-        .fetchServiceRequestsByUserId(
-            serviceBody: serviceBody, accessToken: user.accessToken);
+    final response =
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .fetchWorkOrdersByUserId(
+                serviceBody: serviceBody, accessToken: user.accessToken);
     if (response['success']) {
     } else {
       showSnackbar(response['message'], Colors.red);
@@ -122,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    fetchServiceRequestsByUserId();
+    fetchWorkOrdersByUserId();
   }
 
   @override
@@ -132,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
     tS = MediaQuery.of(context).textScaleFactor;
     UserModal user = Provider.of<AuthProvider>(context).user;
     banners = Provider.of<HomeProvider>(context).banners;
-    serviceRequests = Provider.of<ServiceProvider>(context).serviceRequests;
+    workOrders = Provider.of<WorkOrderProvider>(context).workOrders;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -224,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fontWeight: FontWeight.w500,
                                       fontSize: tS * headline18,
                                     )),
-                            if (serviceRequests.isEmpty || isFetching)
+                            if (workOrders.isEmpty || isFetching)
                               Padding(
                                 padding: EdgeInsets.only(top: dW * 0.3),
                                 child: Center(
@@ -243,11 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   fontSize: tS * headline14,
                                                 ))),
                               ),
-                            if (serviceRequests.isNotEmpty && !isFetching) ...[
-                              ...serviceRequests
-                                  .map((serviceRequest) => ServiceRequestTile(
+                            if (workOrders.isNotEmpty && !isFetching) ...[
+                              ...workOrders
+                                  .map((workOrder) => ServiceRequestTile(
                                       args: ServiceRequestTileArguments(
-                                          serviceRequest: serviceRequest,
+                                          workOrder: workOrder,
                                           fromHomeScreen: true)))
                                   .toList(),
                               SizedBox(height: dW * 0.06)

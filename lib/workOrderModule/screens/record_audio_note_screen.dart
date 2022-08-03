@@ -6,7 +6,7 @@ import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/fontSizes.dart';
 import 'package:o2click/navigation/navigators.dart';
-import 'package:o2click/servicesModule/widgets/audio_note_widget.dart';
+import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record_mp3/record_mp3.dart';
@@ -20,11 +20,40 @@ class RecordAudioNoteScreen extends StatefulWidget {
 }
 
 class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
+  double dH = 0.0;
+  double dW = 0.0;
+  double tS = 0.0;
   String? recordedAudio;
   int totalDuration = 0;
   String statusText = '';
   String? recordFilePath;
   bool isStarted = false;
+  int recordDuration = 0;
+  Timer? _timer;
+
+  void startTimer() {
+    _timer = Timer.periodic(
+      Duration(milliseconds: 1),
+      (Timer timer) {
+        setState(() {
+          recordDuration++;
+          milliseconds++;
+        });
+      },
+    );
+  }
+
+  int seconds = 0;
+  int minutes = 0;
+  int milliseconds = 0;
+
+  getAudioDurationText() {
+    seconds = (recordDuration / 1000).floor();
+    minutes = (seconds / 60).floor();
+    if (seconds >= 60) seconds = 0;
+    if (milliseconds >= 1000) milliseconds = 0;
+    return '${minutes < 10 ? '0$minutes' : minutes} : ${seconds < 10 ? '0$seconds' : seconds} : ${milliseconds < 10 ? '0$milliseconds' : milliseconds}';
+  }
 
   // initializeAudioRecording() async {
   //   PermissionStatus status = await Permission.microphone.request();
@@ -80,6 +109,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
         statusText = "Record error--->$type";
         setState(() {});
       });
+      startTimer();
     } else {
       statusText = "No microphone permission";
     }
@@ -107,6 +137,8 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
     if (s) {
       statusText = "Record complete";
       isStarted = false;
+      _timer!.cancel();
+      _timer = null;
       recordedAudio = recordFilePath;
       setState(() {});
     }
@@ -130,6 +162,68 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
     return sdPath + "/audio_${widget.index}.mp3";
   }
 
+  timerContainer() {
+    return Container(
+      width: dW * 0.6,
+      height: dW * 0.6,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+                offset: Offset(0, 6),
+                color: Colors.grey.withOpacity(0.25),
+                spreadRadius: 2,
+                blurRadius: 5)
+          ]),
+      child: Text(getAudioDurationText()),
+    );
+  }
+
+  startStopIcon({bool showStop = false}) {
+    return GestureDetector(
+      onTap: () {
+        if (showStop)
+          stopRecord();
+        else
+          startRecord();
+      },
+      child: Container(
+          width: dW * 0.17,
+          height: dW * 0.17,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    offset: Offset(0, 6),
+                    color: Colors.grey.withOpacity(0.25),
+                    spreadRadius: 2,
+                    blurRadius: 5)
+              ]),
+          child: showStop
+              ? Container(
+                  width: dW * 0.06,
+                  height: dW * 0.06,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(5)),
+                )
+              : Container(
+                  width: dW * 0.12,
+                  height: dW * 0.12,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                )),
+    );
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -137,10 +231,17 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   }
 
   @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    if (_timer != null) _timer!.cancel();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final dH = MediaQuery.of(context).size.height;
-    final dW = MediaQuery.of(context).size.width;
-    final tS = MediaQuery.of(context).textScaleFactor;
+    dH = MediaQuery.of(context).size.height;
+    dW = MediaQuery.of(context).size.width;
+    tS = MediaQuery.of(context).textScaleFactor;
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: customAppBar(context: context, text: 'Record Audio Note'),
@@ -152,45 +253,15 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (recordedAudio == null) ...[
-                Text(statusText),
+                timerContainer(),
                 !isStarted
                     ? Padding(
                         padding: EdgeInsets.only(top: dW * 0.06),
-                        child: TextButton(
-                            style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.all(
-                                    Theme.of(context).primaryColor)),
-                            onPressed: () {
-                              startRecord();
-                            },
-                            child: Text('Start Recording',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: tS * headline14,
-                                    ))),
+                        child: startStopIcon(),
                       )
                     : Padding(
                         padding: EdgeInsets.only(top: dW * 0.06),
-                        child: TextButton(
-                            style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.all(
-                                    Theme.of(context).primaryColor)),
-                            onPressed: () {
-                              stopRecord();
-                            },
-                            child: Text('Stop',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: tS * headline14,
-                                    ))),
+                        child: startStopIcon(showStop: true),
                       )
               ],
               if (recordedAudio != null) ...[
@@ -209,7 +280,8 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
                                   Theme.of(context).primaryColor)),
                           onPressed: () {
                             statusText = '';
-
+                            recordDuration = 0;
+                            milliseconds = 0;
                             recordedAudio = null;
                             setState(() {});
                           },

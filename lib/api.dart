@@ -23,15 +23,13 @@ var endPoint = {
   // Service Module
   'fetchAllServices': '/api/service/fetchAllServices',
 
-  // Service Request Module
-  'createServiceRequest': '/api/serviceRequest/createServiceRequest',
-  'fetchServiceRequestsByUserId':
-      '/api/serviceRequest/fetchServiceRequestsByUserId',
-  'updateServiceRequestTransactionStatus':
-      '/api/serviceRequest/updateServiceRequestTransactionStatus',
-  'updateServiceRequestStatus':
-      '/api/serviceRequest/updateServiceRequestStatus',
-  'submitFeedback': '/api/serviceRequest/submitFeedback',
+  // Work Order Module
+  'createWorkOrder': '/api/workOrder/createWorkOrder',
+  'fetchWorkOrdersByUserId': '/api/workOrder/fetchWorkOrdersByUserId',
+  'updateWorkOrderTransactionStatus':
+      '/api/workOrder/updateWorkOrderTransactionStatus',
+  'updateWorkOrderStatus': '/api/workOrder/updateWorkOrderStatus',
+  'submitFeedback': '/api/workOrder/submitFeedback',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',

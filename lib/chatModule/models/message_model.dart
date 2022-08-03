@@ -3,7 +3,8 @@ import 'creator_model.dart';
 
 class Message {
   final String id;
-  final Creator creator;
+  final String sender;
+  final String sentBy;
   final String chatRoom;
   final Content content;
   bool isViewed;
@@ -13,7 +14,8 @@ class Message {
 
   Message({
     required this.id,
-    required this.creator,
+    required this.sender,
+    required this.sentBy,
     required this.chatRoom,
     required this.content,
     this.isViewed = false,
@@ -24,9 +26,8 @@ class Message {
 
   static Message jsonToMessage(Map messageData) => Message(
       id: messageData['_id'],
-      creator: messageData['customer'] != null
-          ? Creator.jsonToCreator(messageData['customer'])
-          : Creator.jsonToCreator(messageData['employee']),
+      sender: messageData['sender'],
+      sentBy: messageData['sentBy'],
       chatRoom: messageData['chatRoom'],
       content: Content.jsonToContent(messageData['content']),
       isViewed: messageData['isViewed'] ?? false,

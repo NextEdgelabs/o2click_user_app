@@ -21,19 +21,15 @@ import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
-import '../models/service_model.dart';
-import '../providers/service_provider.dart';
 
-class CreateServiceRequestScreen extends StatefulWidget {
-  CreateServiceRequestScreen({required this.args});
-  final CreateServiceRequestScreenArguments args;
+class CreateWorkOrderScreen extends StatefulWidget {
+  CreateWorkOrderScreen({required this.args});
+  final CreateWorkOrderScreenArguments args;
   @override
-  State<CreateServiceRequestScreen> createState() =>
-      _CreateServiceRequestScreenState();
+  State<CreateWorkOrderScreen> createState() => _CreateWorkOrderScreenState();
 }
 
-class _CreateServiceRequestScreenState
-    extends State<CreateServiceRequestScreen> {
+class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
@@ -458,7 +454,7 @@ class _CreateServiceRequestScreenState
     }
 
     push(context, NamedRoute.serviceRequestSummaryScreen,
-        arguments: ServiceReuqestSummaryScreenArguments(
+        arguments: WorkOrderSummaryScreenArguments(
             service: widget.args.service,
             body: serviceBody,
             isExpressDelivery: selectedDeliveryType == 'express',

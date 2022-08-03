@@ -7,6 +7,8 @@ import 'package:localstorage/localstorage.dart';
 import 'package:o2click/chatModule/providers/chat_provider.dart';
 import 'package:o2click/navigation/navigationService.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
+import 'package:o2click/workOrderModule/screens/record_audio_note_screen.dart';
 import 'authModule/screens/on_board_screen.dart';
 import 'commonWidgets/localNotificationService.dart';
 import '../../homeModule/providers/homeProvider.dart';
@@ -60,6 +62,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => ThemeNotifier()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
+        ChangeNotifierProvider(create: (_) => WorkOrderProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
       ],
       child: Consumer<ThemeNotifier>(
@@ -85,6 +88,7 @@ class _MyAppState extends State<MyApp> {
               // FirebaseAnalyticsObserver(analytics: analytics),
             ],
             routes: {
+              // '/': (BuildContext context) => RecordAudioNoteScreen(index: 1),
               '/': (BuildContext context) => SplashScreen(),
               // '/SplashScreen': (BuildContext context) => SplashScreen(),
               // '/LoginScreen': (BuildContext context) => LoginScreen(),

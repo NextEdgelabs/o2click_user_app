@@ -1,6 +1,6 @@
 import 'package:o2click/servicesModule/models/service_model.dart';
 
-class ServiceRequest {
+class WorkOrder {
   final String id;
   final String query;
   final String employee;
@@ -19,8 +19,9 @@ class ServiceRequest {
   Map? feedback;
   final DateTime createdAt;
   final bool isUrgent;
+  final FinalResponse? finalResponse;
 
-  ServiceRequest({
+  WorkOrder({
     required this.id,
     required this.query,
     required this.instructions,
@@ -39,9 +40,10 @@ class ServiceRequest {
     this.feedback,
     this.isUrgent = false,
     required this.createdAt,
+    this.finalResponse,
   });
 
-  static ServiceRequest jsonToServiceRequest(Map requestData) => ServiceRequest(
+  static WorkOrder jsonToServiceRequest(Map requestData) => WorkOrder(
       id: requestData['_id'],
       query: requestData['query'],
       instructions: requestData['instructions'] ?? '',
@@ -63,5 +65,26 @@ class ServiceRequest {
       invoice: requestData['invoice'] ?? '',
       feedback: requestData['feedback'],
       rzpOrderId: requestData['rzpOrderId'] ?? '',
+      finalResponse: requestData['finalResponse'] != null
+          ? FinalResponse.jsonToFinalResponse(requestData['finalResponse'])
+          : null,
       chatRoomId: requestData['chatRoomId'] ?? '');
+}
+
+class FinalResponse {
+  final String? text;
+  final List? documents;
+  final List? audioNotes;
+
+  FinalResponse({
+    required this.text,
+    required this.documents,
+    required this.audioNotes,
+  });
+
+  static FinalResponse jsonToFinalResponse(Map finalResponseData) =>
+      FinalResponse(
+          text: finalResponseData['text'],
+          documents: finalResponseData['documents'],
+          audioNotes: finalResponseData['audioNotes']);
 }

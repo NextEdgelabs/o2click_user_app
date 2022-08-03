@@ -1,0 +1,197 @@
+import 'package:flutter/cupertino.dart';
+
+import '../../api.dart';
+import '../../http_helper.dart';
+import '../models/service_request_model.dart';
+
+class WorkOrderProvider with ChangeNotifier {
+  List<WorkOrder> _workOrders = [];
+  List<WorkOrder> _pendingWorkOrders = [];
+  List<WorkOrder> _completedWorkOrders = [];
+  List<WorkOrder> _cancelledWorkOrders = [];
+  List<WorkOrder> get workOrders => [..._workOrders];
+  List<WorkOrder> get pendingWorkOrders => [..._pendingWorkOrders];
+  List<WorkOrder> get completedWorkOrders => [..._completedWorkOrders];
+  List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
+
+  createWorkOrder(
+      {required Map<String, String> serviceBody,
+      required Map<String, String> files,
+      required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['createWorkOrder']}';
+      final body = serviceBody;
+      final response = await RemoteServices.formDataRequest(
+          method: 'POST',
+          url: url,
+          body: body,
+          files: files,
+          accessToken: accessToken);
+      if (response['success']) {
+        final newServiceRequest =
+            WorkOrder.jsonToServiceRequest(response['result']);
+        // _workOrders.insert(0, newServiceRequest);
+        response['result'] = newServiceRequest;
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to send service request'};
+    }
+  }
+
+  fetchWorkOrdersByUserId(
+      {required Map serviceBody, required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['fetchWorkOrdersByUserId']}';
+      final body = serviceBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (serviceBody['type'] == 'Pending') {
+        _pendingWorkOrders.clear();
+      } else if (serviceBody['type'] == 'Completed') {
+        _completedWorkOrders.clear();
+      } else if (serviceBody['type'] == 'Cancelled') {
+        _cancelledWorkOrders.clear();
+      } else {
+        _workOrders.clear();
+      }
+
+      if (response['success']) {
+        response['result'].forEach((request) {
+          final newServiceRequest = WorkOrder.jsonToServiceRequest(request);
+          if (serviceBody['type'] == 'Pending') {
+            _pendingWorkOrders.add(newServiceRequest);
+          } else if (serviceBody['type'] == 'Completed') {
+            _completedWorkOrders.add(newServiceRequest);
+          } else if (serviceBody['type'] == 'Cancelled') {
+            _cancelledWorkOrders.add(newServiceRequest);
+          } else {
+            _workOrders.add(newServiceRequest);
+          }
+        });
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to fetch service requests'};
+    }
+  }
+
+  submitFeedback(
+      {bool fromHomeScreen = false,
+      required Map feedbackBody,
+      required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['submitFeedback']}';
+      final body = feedbackBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {
+        final updatedRequest =
+            WorkOrder.jsonToServiceRequest(response['result']);
+        if (fromHomeScreen) {
+          int i = _workOrders
+              .indexWhere((req) => req.id == feedbackBody['workOrderId']);
+          if (i != -1) {
+            _workOrders[i] = updatedRequest;
+          }
+        } else {
+          int i = _completedWorkOrders
+              .indexWhere((req) => req.id == feedbackBody['workOrderId']);
+          if (i != -1) {
+            _completedWorkOrders[i] = updatedRequest;
+          }
+        }
+        response['result'] = updatedRequest;
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to submit feedback'};
+    }
+  }
+
+  updateWorkOrderTransactionStatus(
+      {required String workOrderId,
+      required String status,
+      required String accessToken}) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['updateWorkOrderTransactionStatus']}';
+      final body = {"workOrderId": workOrderId, "status": status};
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {}
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Failed to update transaction status'
+      };
+    }
+  }
+
+  addServiceByServiceStatus(String status, WorkOrder request) {
+    if (status == 'Pending') {
+      _pendingWorkOrders.add(request);
+    } else if (status == 'Completed') {
+      _completedWorkOrders.add(request);
+    } else if (status == 'all') {
+      _workOrders.add(request);
+    }
+  }
+
+  updateWorkOrderStatus(
+      {required String currentStatus,
+      required Map serviceBody,
+      bool fromHomeScreen = false,
+      required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['updateWorkOrderStatus']}';
+      final body = serviceBody;
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+      if (response['success']) {
+        final updatedRequest =
+            WorkOrder.jsonToServiceRequest(response['result']);
+        if (fromHomeScreen) {
+          int i = _workOrders
+              .indexWhere((req) => req.id == serviceBody['workOrderId']);
+          if (i != -1) {
+            _workOrders[i] = updatedRequest;
+            addServiceByServiceStatus(serviceBody['status'], _workOrders[i]);
+          }
+        } else if (currentStatus == 'Pending') {
+          int i = _pendingWorkOrders
+              .indexWhere((req) => req.id == serviceBody['workOrderId']);
+          if (i != -1) {
+            _pendingWorkOrders[i] = updatedRequest;
+            addServiceByServiceStatus(
+                serviceBody['status'], _pendingWorkOrders[i]);
+            _pendingWorkOrders.removeAt(i);
+          }
+        }
+      } else if (response['result'] != null) {
+        final updatedRequest =
+            WorkOrder.jsonToServiceRequest(response['result']);
+        int i = _workOrders
+            .indexWhere((req) => req.id == serviceBody['workOrderId']);
+        if (i != -1) {
+          _workOrders[i] = updatedRequest;
+          response['result'] = updatedRequest;
+        }
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to update service status'};
+    }
+  }
+
+  insertServiceRequest(WorkOrder workOrder) {
+    _workOrders.insert(0, workOrder);
+    notifyListeners();
+  }
+}

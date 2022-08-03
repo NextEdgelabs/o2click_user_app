@@ -18,14 +18,7 @@ import 'package:o2click/chatModule/screens/chat_screen.dart';
 import 'package:o2click/homeModule/screens/homeScreen.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
-import 'package:o2click/servicesModule/models/service_request_model.dart';
-import 'package:o2click/servicesModule/screens/create_service_request_screen.dart';
-import 'package:o2click/servicesModule/screens/done_screen.dart';
-import 'package:o2click/servicesModule/screens/payment_screen.dart';
-import 'package:o2click/servicesModule/screens/record_audio_note_screen.dart';
-import 'package:o2click/servicesModule/screens/service_request_details_screen.dart';
 import 'package:o2click/servicesModule/screens/services_screen.dart';
-import 'package:o2click/servicesModule/screens/view_documents_screen.dart';
 
 import '../accountModule/notification_setting_screen.dart';
 import '../accountModule/screens/legal_terms_screen.dart';
@@ -33,7 +26,14 @@ import '../accountModule/screens/permission_screen.dart';
 import '../chatModule/screens/open_media_full_screen.dart';
 import '../commonWidgets/btm_nav_bar.dart';
 import '../notificationModule/screens/notification_screen.dart';
-import '../servicesModule/screens/service_request_summary_screen.dart';
+import '../workOrderModule/models/service_request_model.dart';
+import '../workOrderModule/screens/create_work_order_screen.dart';
+import '../workOrderModule/screens/done_screen.dart';
+import '../workOrderModule/screens/payment_screen.dart';
+import '../workOrderModule/screens/record_audio_note_screen.dart';
+import '../workOrderModule/screens/work_order_details_screen.dart';
+import '../workOrderModule/screens/work_order_summary_screen.dart';
+import '../workOrderModule/screens/view_documents_screen.dart';
 
 Route<dynamic> generateRoute(RouteSettings settings) {
   switch (settings.name) {
@@ -57,11 +57,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.servicesScreen:
       return _getPageRoute(ServicesScreen());
     case NamedRoute.createServiceRequestScreen:
-      return _getPageRoute(CreateServiceRequestScreen(
-          args: settings.arguments as CreateServiceRequestScreenArguments));
+      return _getPageRoute(CreateWorkOrderScreen(
+          args: settings.arguments as CreateWorkOrderScreenArguments));
     case NamedRoute.serviceRequestSummaryScreen:
-      return _getPageRoute(ServiceReuqestSummaryScreen(
-          args: settings.arguments as ServiceReuqestSummaryScreenArguments));
+      return _getPageRoute(WorkOrderSummaryScreen(
+          args: settings.arguments as WorkOrderSummaryScreenArguments));
     case NamedRoute.paymentScreen:
       return _getPageRoute(
           PaymentScreen(args: settings.arguments as PaymentScreenArguments));
@@ -69,8 +69,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ViewDocumentsScreen(
           args: settings.arguments as ViewDocumentsScreenArguments));
     case NamedRoute.serivceRequestDetailsScreen:
-      return _getPageRoute(ServiceRequestDetailsScreen(
-          args: settings.arguments as ServiceRequestDetailsScreenArguments));
+      return _getPageRoute(workOrderDetailsScreen(
+          args: settings.arguments as workOrderDetailsScreenArguments));
     case NamedRoute.editProfileScreen:
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceStatusScreen:
@@ -101,7 +101,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
           FAQAnserScreen(faq: settings.arguments as FAQQuestion));
     case NamedRoute.chatScreen:
       return _getPageRoute(
-          ChatScreen(serviceRequest: settings.arguments as ServiceRequest));
+          ChatScreen(workOrder: settings.arguments as WorkOrder));
     case NamedRoute.openMediaFullScreen:
       return _getPageRoute(
           OpenMediaFullScreen(message: settings.arguments as Message));

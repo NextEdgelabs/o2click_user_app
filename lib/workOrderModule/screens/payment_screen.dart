@@ -6,6 +6,7 @@ import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'package:flutter/material.dart';
@@ -58,9 +59,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     } else
       showSnackbar("Payment failed", Colors.red);
 
-    Provider.of<ServiceProvider>(context, listen: false)
-        .updateServiceRequestTransactionStatus(
-      serviceRequestId: widget.args.serviceRequest.id,
+    Provider.of<WorkOrderProvider>(context, listen: false)
+        .updateWorkOrderTransactionStatus(
+      workOrderId: widget.args.workOrder.id,
       status: 'Failed',
       accessToken:
           Provider.of<AuthProvider>(context, listen: false).user.accessToken,
@@ -70,8 +71,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
   void paymentSuccess(PaymentSuccessResponse paymentSuccessResponse) async {
     print("Success: " + paymentSuccessResponse.orderId.toString());
 
-    Provider.of<ServiceProvider>(context, listen: false)
-        .insertServiceRequest(widget.args.serviceRequest);
+    Provider.of<WorkOrderProvider>(context, listen: false)
+        .insertServiceRequest(widget.args.workOrder);
     push(context, NamedRoute.doneScreen);
   }
 
