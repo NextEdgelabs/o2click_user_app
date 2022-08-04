@@ -1,6 +1,6 @@
 // Auth Module
 
-import 'package:o2click/workOrderModule/models/service_request_model.dart';
+import 'package:o2click/workOrderModule/models/work_order_model.dart';
 
 import '../authModule/model/userModel.dart';
 import '../servicesModule/models/service_model.dart';

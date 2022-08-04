@@ -34,37 +34,28 @@ class _MoreScreenState extends State<MoreScreen> {
         GestureDetector(
           onTap: () => onTap(),
           child: Container(
-            decoration: BoxDecoration(
-                color: Colors.transparent,
-                border: showDivider
-                    ? Border(
-                        bottom: BorderSide(width: 1, color: Color(0xffD9D9D9)))
-                    : Border.all(style: BorderStyle.none)),
-            padding: EdgeInsets.only(
-                top: dW * 0.04,
-                bottom: dW * 0.04,
-                left: dW * 0.04,
-                right: dW * 0.05),
+            color: Colors.transparent,
             // margin: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.02),
-            // height: dW * 0.1,
+            height: dW * 0.1,
             child: Row(children: [
               SvgPicture.asset(
                 svgIcon,
                 height: dW * 0.063,
-                width: dW * 0.063,
               ),
-              SizedBox(width: dW * 0.04),
+              SizedBox(width: dW * 0.03),
               Text(text,
                   style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Color(0xff3E3E3E),
+                        color: Colors.black,
                         fontWeight: FontWeight.w400,
-                        fontSize: tS * 18,
+                        fontSize: tS * headline16,
                       )),
               Spacer(),
               SvgPicture.asset('assets/svgIcons/arrow_right.svg'),
             ]),
           ),
         ),
+        if (showDivider)
+          Divider(thickness: 1, color: Colors.grey.withOpacity(0.3))
       ],
     );
   }
@@ -133,8 +124,8 @@ class _MoreScreenState extends State<MoreScreen> {
             SizedBox(height: dW * 0.12),
             Container(
               margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
-              // padding: EdgeInsets.symmetric(
-              //     horizontal: dW * 0.03, vertical: dW * 0.03),
+              padding: EdgeInsets.symmetric(
+                  horizontal: dW * 0.03, vertical: dW * 0.03),
               decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -165,7 +156,7 @@ class _MoreScreenState extends State<MoreScreen> {
                   customOptionTile(
                       onTap: () =>
                           push(context, NamedRoute.selectAddressScreen),
-                      svgIcon: 'assets/svgIcons/location_icon.svg',
+                      svgIcon: 'assets/svgIcons/manage_address_icon.svg',
                       text: 'Manage Address'),
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.settingsScreen),

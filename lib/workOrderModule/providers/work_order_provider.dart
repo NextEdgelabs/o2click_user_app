@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../api.dart';
 import '../../http_helper.dart';
-import '../models/service_request_model.dart';
+import '../models/work_order_model.dart';
 
 class WorkOrderProvider with ChangeNotifier {
   List<WorkOrder> _workOrders = [];

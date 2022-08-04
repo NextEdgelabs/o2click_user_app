@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
+import 'package:o2click/commonWidgets/empty_widget.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/homeModule/models/promotional_banner_model.dart';
 import 'package:o2click/homeModule/providers/homeProvider.dart';
 import 'package:o2click/homeModule/widgets/service_request_tile.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
-import 'package:o2click/workOrderModule/models/service_request_model.dart';
+import 'package:o2click/workOrderModule/models/work_order_model.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
@@ -42,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       isFetching = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    final serviceBody = {"type": ''};
+    final serviceBody = {"type": '', "userRole": "Customer"};
     final response =
         await Provider.of<WorkOrderProvider>(context, listen: false)
             .fetchWorkOrdersByUserId(
@@ -228,22 +229,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                     )),
                             if (workOrders.isEmpty || isFetching)
                               Padding(
-                                padding: EdgeInsets.only(top: dW * 0.3),
+                                padding: EdgeInsets.only(
+                                    top: dW * (isFetching ? 0.3 : 0.1)),
                                 child: Center(
                                     child: isFetching
                                         ? CircularLoader(
                                             android: dW * 0.07, iOS: dW * 0.03)
-                                        : Text(
-                                            'You haven\'t purchased any service yet',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .headline2!
-                                                .copyWith(
-                                                  color: Colors.grey
-                                                      .withOpacity(0.7),
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: tS * headline14,
-                                                ))),
+                                        : EmptyWidget(
+                                            imageAsset:
+                                                'assets/images/empty_pending_orders.png',
+                                            text:
+                                                'You haven\'t booked any service yet, book a service and avail discount and offers.')),
                               ),
                             if (workOrders.isNotEmpty && !isFetching) ...[
                               ...workOrders

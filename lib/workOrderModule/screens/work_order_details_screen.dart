@@ -16,7 +16,7 @@ import '../../commonWidgets/circular_loader.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
-import '../../workOrderModule/models/service_request_model.dart';
+import '../models/work_order_model.dart';
 import '../providers/work_order_provider.dart';
 
 class workOrderDetailsScreen extends StatefulWidget {

@@ -60,7 +60,8 @@ class RemoteServices {
 
       files.forEach((key, value) async {
         request.files.add(await http.MultipartFile.fromBytes(
-            key, File(value).readAsBytesSync()));
+            key, File(value).readAsBytesSync(),
+            filename: value.split("/").last));
       });
 //
       http.StreamedResponse response = await request.send();

@@ -22,7 +22,7 @@ import 'package:video_compress/video_compress.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../fontSizes.dart';
-import '../../workOrderModule/models/service_request_model.dart';
+import '../../workOrderModule/models/work_order_model.dart';
 import '../models/creator_model.dart';
 import '../models/message_model.dart';
 import '../providers/chat_provider.dart';
@@ -59,9 +59,12 @@ class _ChatScreenState extends State<ChatScreen> {
   bool isStarted = false;
   Timer? _timer;
   int recordDuration = 0;
+  int seconds = 0;
+  int minutes = 0;
 
-  getAudioDurationText(int seconds) {
-    int minutes = (seconds / 60).floor();
+  getAudioDurationText() {
+    minutes = (recordDuration / 60).floor();
+    if (seconds >= 60) seconds = 0;
     return '${minutes < 10 ? '0$minutes' : minutes} : ${seconds < 10 ? '0$seconds' : seconds}';
   }
 
@@ -71,6 +74,7 @@ class _ChatScreenState extends State<ChatScreen> {
       (Timer timer) {
         setState(() {
           recordDuration++;
+          seconds++;
         });
       },
     );
@@ -140,6 +144,7 @@ class _ChatScreenState extends State<ChatScreen> {
       isAudioSelected = false;
     }
     recordDuration = 0;
+    seconds = 0;
     setState(() {});
   }
 
@@ -192,7 +197,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   height: dW * 0.08),
             ),
             Spacer(),
-            Text(getAudioDurationText(recordDuration),
+            Text(getAudioDurationText(),
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Colors.black.withOpacity(0.6),
                       fontWeight: FontWeight.w400,
@@ -444,7 +449,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
 
     Map<String, String> messageBody = {
-      "customer": user.id,
+      "sender": user.id,
+      "sentBy": 'Customer',
       "chatRoom": widget.workOrder.chatRoomId,
       "content": json.encode({
         "type": pickedImage != null

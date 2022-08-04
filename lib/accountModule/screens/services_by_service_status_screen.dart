@@ -1,4 +1,6 @@
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
+import 'package:o2click/commonWidgets/empty_widget.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +10,7 @@ import '../../commonFunctions.dart';
 import '../../commonWidgets/circular_loader.dart';
 import '../../fontSizes.dart';
 import '../../homeModule/widgets/service_request_tile.dart';
-import '../../workOrderModule/models/service_request_model.dart';
+import '../../workOrderModule/models/work_order_model.dart';
 import '../../servicesModule/providers/service_provider.dart';
 
 class ServicesByServiceStatusScreen extends StatefulWidget {
@@ -29,7 +31,7 @@ class _ServicesByServiceStatusScreenState
       isFetching = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    final serviceBody = {"type": widget.status};
+    final serviceBody = {"type": widget.status, "userRole": "Customer"};
     final response =
         await Provider.of<WorkOrderProvider>(context, listen: false)
             .fetchWorkOrdersByUserId(
@@ -65,22 +67,29 @@ class _ServicesByServiceStatusScreenState
             ? Center(child: CircularLoader(android: dW * 0.07, iOS: dW * 0.03))
             : workOrders.isEmpty
                 ? Center(
-                    child: Text(
-                        'No ${widget.status.toLowerCase()} services available',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.grey.withOpacity(0.7),
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * headline14,
-                            )))
+                    child: Padding(
+                    padding: EdgeInsets.only(top: dH * 0.1),
+                    child: EmptyWidget(
+                        imageAsset: widget.status == 'Completed'
+                            ? 'assets/images/empty_completed_orders.png'
+                            : 'assets/images/empty_pending_orders.png',
+                        text: widget.status == 'Pending'
+                            ? 'You didn\'t have any pending service, book a service and avail discount and offers.'
+                            : widget.status == 'Completed'
+                                ? 'You didn\'t have any completed service, book a service and avail discount and offers.'
+                                : 'Great! you haven\'t cancelled any service, book a service and avail discount and offers.'),
+                  ))
                 : SingleChildScrollView(
+                    physics: BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics()),
                     child: Column(
-                    children: [
-                      ...workOrders
-                          .map((ser) => ServiceRequestTile(
-                              args:
-                                  ServiceRequestTileArguments(workOrder: ser)))
-                          .toList()
-                    ],
-                  )));
+                      children: [
+                        ...workOrders
+                            .map((ser) => ServiceRequestTile(
+                                args: ServiceRequestTileArguments(
+                                    workOrder: ser)))
+                            .toList()
+                      ],
+                    )));
   }
 }

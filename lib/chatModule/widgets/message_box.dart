@@ -79,7 +79,11 @@ class _MessageBoxState extends State<MessageBox> {
 
   play({required String url}) async {
     try {
-      await player.play(UrlSource(url));
+      if (widget.message.isLocal) {
+        final bytes = File(url).readAsBytesSync();
+        await player.play(BytesSource(bytes));
+      } else
+        await player.play(UrlSource(url));
       setState(() {});
     } catch (e) {
       print(e);

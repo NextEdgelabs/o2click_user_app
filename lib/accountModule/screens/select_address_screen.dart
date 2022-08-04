@@ -142,9 +142,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            setState(() {
-                              setDefaultAddress(address.id);
-                            });
+                            setDefaultAddress(address.id);
                           },
                           child: SvgPicture.asset(
                             address.isDefault
@@ -347,6 +345,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
     } else {
       showSnackbar(response['message'], Colors.red);
     }
+    setState(() {});
   }
 
   // setCurrentAddress() async {
