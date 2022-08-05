@@ -102,8 +102,9 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+        physics: BouncingScrollPhysics(),
         child: Column(children: [
           SizedBox(height: dW * 0.06),
           if (widget.args.type == 'audio')

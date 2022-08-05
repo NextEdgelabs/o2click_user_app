@@ -45,7 +45,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   void paymentError(PaymentFailureResponse error) {
     print("Error: " + error.message.toString() + error.code.toString());
     if (error.message != null) {
-      Navigator.of(context).pop(true);
+      pushReplacement(context, NamedRoute.failScreen);
       if (Platform.isAndroid) {
         print(error.message);
         final displayMessage = json.decode(error.message!);
@@ -56,8 +56,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         // callToastMessage("${err['error']['description']}");
         showSnackbar("${error.message}", Colors.red);
       }
-    } else
-      showSnackbar("Payment failed", Colors.red);
+    } else {
+      pushReplacement(context, NamedRoute.failScreen);
+    }
+    // else
+    // showSnackbar("Payment failed", Colors.red);
 
     Provider.of<WorkOrderProvider>(context, listen: false)
         .updateWorkOrderTransactionStatus(

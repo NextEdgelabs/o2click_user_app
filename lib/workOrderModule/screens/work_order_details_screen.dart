@@ -952,7 +952,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                     trailingText: 'View audio notes ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
-                  onTap: () {},
+                  onTap: () => push(context, NamedRoute.invoiceScreen),
                   svgIcon: 'assets/svgIcons/invoice_icon.svg',
                   content: Container(
                     constraints: BoxConstraints(maxWidth: dW * 0.35),

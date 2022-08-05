@@ -19,6 +19,7 @@ import 'package:o2click/homeModule/screens/homeScreen.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/servicesModule/screens/services_screen.dart';
+import 'package:o2click/workOrderModule/screens/invoice_screen.dart';
 
 import '../accountModule/notification_setting_screen.dart';
 import '../accountModule/screens/legal_terms_screen.dart';
@@ -29,6 +30,7 @@ import '../notificationModule/screens/notification_screen.dart';
 import '../workOrderModule/models/work_order_model.dart';
 import '../workOrderModule/screens/create_work_order_screen.dart';
 import '../workOrderModule/screens/done_screen.dart';
+import '../workOrderModule/screens/failed_screen.dart';
 import '../workOrderModule/screens/payment_screen.dart';
 import '../workOrderModule/screens/record_audio_note_screen.dart';
 import '../workOrderModule/screens/work_order_details_screen.dart';
@@ -110,8 +112,12 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         addressToUpdate:
             settings.arguments != null ? settings.arguments as Address : null,
       ));
+    case NamedRoute.invoiceScreen:
+      return _getPageRoute(InvoiceScreen());
     case NamedRoute.doneScreen:
       return _getPageRoute(DoneScreen());
+    case NamedRoute.failScreen:
+      return _getPageRoute(FailedScreen());
     default:
       return _getPageRoute(HomeScreen());
   }
