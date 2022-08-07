@@ -94,11 +94,11 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       setState(() {
         isLoading = true;
       });
-      // String? fcmToken = await FirebaseMessaging.instance.getToken();
+      String? fcmToken = await FirebaseMessaging.instance.getToken();
       try {
         Map<String, String> userDetails = {
           "fullName": fullNameController.text,
-          "fcmToken": '',
+          "fcmToken": fcmToken!,
           'signInWith': 'Phone',
           "phone": widget.mobileNumber,
           "role": "Customer",

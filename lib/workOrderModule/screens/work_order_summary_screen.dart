@@ -627,29 +627,32 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                               agreed = val!;
                             });
                           }),
-                      RichText(
-                          text: TextSpan(
-                              text: "I agree to the ",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2
-                                  ?.copyWith(
-                                    fontSize: tS * headline12,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.grey,
-                                  ),
-                              children: [
-                            TextSpan(
-                                text: "Terms of Services*",
+                      GestureDetector(
+                        onTap: () => push(context, NamedRoute.legalTermsScreen),
+                        child: RichText(
+                            text: TextSpan(
+                                text: "I agree to the ",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2
                                     ?.copyWith(
                                       fontSize: tS * headline12,
                                       fontWeight: FontWeight.w400,
-                                      color: Colors.blue,
-                                    ))
-                          ]))
+                                      color: Colors.grey,
+                                    ),
+                                children: [
+                              TextSpan(
+                                  text: "Terms of Services*",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: tS * headline12,
+                                        fontWeight: FontWeight.w400,
+                                        color: Colors.blue,
+                                      ))
+                            ])),
+                      )
                     ],
                   ),
                   buildRaisedButton(

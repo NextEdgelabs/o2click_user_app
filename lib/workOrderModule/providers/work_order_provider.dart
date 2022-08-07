@@ -78,6 +78,24 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
+  fetchWorkOrderByOrderId(
+      {required String orderId, required String accessToken}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['fetchWorkOrderByOrderId']}';
+      final body = {"OrderId": orderId};
+      final response = await RemoteServices.httpRequest(
+          method: 'POST', url: url, body: body, accessToken: accessToken);
+
+      if (response['success']) {
+        response['result'] = WorkOrder.jsonToServiceRequest(response['result']);
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to fetch work order'};
+    }
+  }
+
   submitFeedback(
       {bool fromHomeScreen = false,
       required Map feedbackBody,

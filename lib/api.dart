@@ -29,6 +29,7 @@ var endPoint = {
   // Work Order Module
   'createWorkOrder': '/api/workOrder/createWorkOrder',
   'fetchWorkOrdersByUserId': '/api/workOrder/fetchWorkOrdersByUserId',
+  'fetchWorkOrderByOrderId': '/api/workOrder/fetchWorkOrderByOrderId',
   'updateWorkOrderTransactionStatus':
       '/api/workOrder/updateWorkOrderTransactionStatus',
   'updateWorkOrderStatus': '/api/workOrder/updateWorkOrderStatus',

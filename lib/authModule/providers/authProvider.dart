@@ -99,7 +99,7 @@ class AuthProvider with ChangeNotifier {
     String thirdPartyLoginId = '',
     String accessToken = '',
   }) async {
-    // String? fcmToken = await FirebaseMessaging.instance.getToken();
+    String? fcmToken = await FirebaseMessaging.instance.getToken();
 
     final url = '${webApi['domain']}${endPoint['isUserExists']}';
     var str = json.encode({
@@ -108,7 +108,7 @@ class AuthProvider with ChangeNotifier {
       "email": email,
       "thirdPartyLoginId": thirdPartyLoginId,
       "accessToken": accessToken,
-      'fcmToken': ''
+      'fcmToken': fcmToken!
     });
 
     try {
@@ -139,7 +139,7 @@ class AuthProvider with ChangeNotifier {
               : DateTime.parse(responseData['result']['dob']).toLocal(),
           countryCode: responseData['result']['countryCode'],
           userRole: responseData['result']['role'],
-          fcmToken: '',
+          fcmToken: fcmToken,
         );
         await storage.ready;
         storage.setItem(
@@ -190,7 +190,7 @@ class AuthProvider with ChangeNotifier {
           userRole: responseData['result']['userRole'],
           accessToken: responseData['accessToken'],
           avatar: responseData['result']['avatar'] ?? '',
-          fcmToken: userData['fcmTokens'],
+          fcmToken: userData['fcmToken'],
         );
         await storage.ready;
         storage.setItem(
@@ -216,7 +216,7 @@ class AuthProvider with ChangeNotifier {
   deleteFCMToken() async {
     var body = json.encode({
       'fcmToken': user.fcmToken,
-      'role': 'User',
+      'userRole': 'Customer',
     });
     final headers = {
       'Content-Type': 'application/json',

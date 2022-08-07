@@ -62,8 +62,10 @@ class _MoreScreenState extends State<MoreScreen> {
 
   showDialogueBox() async {
     customDialogBox(
-      okBtnPress: () {
+      okBtnPress: () async {
         logout();
+        await Provider.of<AuthProvider>(context, listen: false)
+            .deleteFCMToken();
         return false;
       },
       cancelBtnPress: () {
