@@ -1,3 +1,6 @@
+import 'package:o2click/navigation/navigators.dart';
+
+import '../navigation/routes.dart';
 import 'policy_widget.dart';
 import 'package:flutter/material.dart';
 
@@ -31,14 +34,15 @@ Widget buildPolicyText(
               ),
               GestureDetector(
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PolicyWidget(
-                        state: 'TERMSANDCONDITION',
-                      ),
-                    ),
-                  );
+                  push(context, NamedRoute.legalTermsScreen);
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => PolicyWidget(
+                  //       state: 'TERMSANDCONDITION',
+                  //     ),
+                  //   ),
+                  // );
                 },
                 child: FittedBox(
                   child: Text(
@@ -68,14 +72,15 @@ Widget buildPolicyText(
           SizedBox(height: width * 0.005),
           GestureDetector(
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PolicyWidget(
-                    state: 'PRIVACYPOLICY',
-                  ),
-                ),
-              );
+              push(context, NamedRoute.legalTermsScreen);
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (context) => PolicyWidget(
+              //       state: 'PRIVACYPOLICY',
+              //     ),
+              //   ),
+              // );
             },
             child: FittedBox(
               child: Text(
@@ -96,4 +101,3 @@ Widget buildPolicyText(
     ),
   );
 }
-

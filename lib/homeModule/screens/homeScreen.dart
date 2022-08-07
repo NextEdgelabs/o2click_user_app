@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/authModule/model/userModel.dart';
@@ -18,7 +21,9 @@ import 'package:provider/provider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/custom_banner.dart';
+import '../../commonWidgets/localNotificationService.dart';
 import '../../fontSizes.dart';
+import '../../main.dart';
 import '../../navigation/navigators.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -37,6 +42,66 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isFetching = false;
   List<PromotionalBanner> banners = [];
   List<WorkOrder> workOrders = [];
+  String? notificationId;
+
+  initNotifications() async {
+    try {
+      LocalNotificationService.initialize(
+          navigatorKey.currentContext!, handleNotificationClick);
+
+      FirebaseMessaging.onBackgroundMessage(
+          (RemoteMessage message) => handleNotificationClick(message));
+      //
+      FirebaseMessaging.instance.getInitialMessage().then((message) {
+        if (message != null) {
+          message.data['notificationId'] = message.messageId;
+
+          handleNotificationClick(message.data);
+          print(message.notification?.title);
+        }
+      });
+
+      FirebaseMessaging.onMessage.listen((message) {
+        if (message.notification != null) {
+          message.data['notificationId'] = message.messageId;
+
+          LocalNotificationService.display(message);
+          print(message.notification?.title);
+        }
+      });
+
+      FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        if (message.notification != null) {
+          message.data['notificationId'] = message.messageId;
+
+          handleNotificationClick(message.data);
+          print(message.notification?.title);
+        }
+      });
+    } catch (e) {
+      print(e);
+    }
+    await storage.ready;
+  }
+
+  handleNotificationClick(data) async {
+    final notificationIdString = storage.getItem('fcmNotificationIds');
+    if (notificationIdString != null) {
+      notificationId = json.decode(notificationIdString);
+      if (notificationId == data['notificationId']) {
+        return;
+      }
+    }
+    storage.setItem('fcmNotificationIds', json.encode(data['notificationId']));
+
+    switch (data['type']) {
+      case 'Signup':
+        navigatorKey.currentState!.pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => HomeScreen()),
+            (Route<dynamic> route) => false);
+        break;
+    }
+  }
 
   fetchWorkOrdersByUserId() async {
     setState(() {
@@ -175,6 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: Container(
                 child: SingleChildScrollView(
+                  physics: BouncingScrollPhysics(),
                   child: Column(
                     children: [
                       showBanners(),
@@ -235,11 +301,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: isFetching
                                         ? CircularLoader(
                                             android: dW * 0.07, iOS: dW * 0.03)
-                                        : EmptyWidget(
-                                            imageAsset:
-                                                'assets/images/empty_pending_orders.png',
-                                            text:
-                                                'You haven\'t booked any service yet, book a service and avail discount and offers.')),
+                                        : Padding(
+                                            padding: EdgeInsets.only(
+                                                bottom: dW * 0.1),
+                                            child: EmptyWidget(
+                                                imageAsset:
+                                                    'assets/images/empty_pending_orders.png',
+                                                text:
+                                                    'You haven\'t booked any service yet, book a service and avail discount and offers.'),
+                                          )),
                               ),
                             if (workOrders.isNotEmpty && !isFetching) ...[
                               ...workOrders

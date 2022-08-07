@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
@@ -37,7 +38,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   bool inCorrect = false;
   var userExistance;
   bool isUsernameAlreadyExist = false;
-  String errorText = 'Incorrect otp entered..';
   int endTime = DateTime.now().millisecondsSinceEpoch + 1000 * 30;
   Map language = {};
   // int endTime = DateTime.now().millisecondsSinceEpoch + 1000 * 5;
@@ -85,7 +85,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       if (isUsernameAlreadyExist) {
         goToBottomNav();
       } else {
-        push(context, NamedRoute.personalInfoScreen,
+        pushAndRemoveUntil(context, NamedRoute.personalInfoScreen,
             arguments: widget.args.mobileNo.toString());
 
         setState(() {
@@ -120,16 +120,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     if (_otpController.text.isEmpty) {
       setState(() {
         inCorrect = true;
-        errorText = 'Please enter otp';
       });
-      // callToastMessage('Please enter otp');
+      showSnackbar('Please enter OTP', Colors.red);
       return;
     } else if (_otpController.text.length < 6) {
       setState(() {
         inCorrect = true;
-        errorText = 'Please enter valid otp';
       });
-      // callToastMessage('Please enter valid otp');
+      showSnackbar('Please enter valid OTP', Colors.red);
 
       return;
     }
@@ -145,25 +143,19 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       if (data == 'success') {
         await _verifyOTP();
       } else {
-        // showDialogBox('Incorrect OTP entered..');
-        // callToastMessage('Incorrect OTP entered');
+        showSnackbar('Incorrect OTP', Colors.red);
 
         setState(() {
           _isLoading = false;
           inCorrect = true;
-          errorText = 'Incorrect otp entered.';
         });
       }
     } catch (e) {
+      showSnackbar('Incorrect OTP', Colors.red);
       setState(() {
         _isLoading = false;
         inCorrect = true;
-        errorText = 'Incorrect otp entered.';
       });
-      // callToastMessage('Incorrect OTP entered');
-
-      // showDialogBox('Incorrect OTP entered.');
-
     }
   }
 
@@ -177,14 +169,15 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       });
       if (isReadyToResend) {
         setState(() {
+          _timer.cancel();
           isReadyToResend = false;
           startTimer();
         });
-        // final data = await Provider.of<AuthProvider>(context, listen: false)
-        //     .resendOTPtoUser(widget.args.mobileNo.toString(), 'text');
-        // if (data != "success") {
-        //   callToastMessage('Something went wrong');
-        // }
+        final data = await Provider.of<AuthProvider>(context, listen: false)
+            .resendOTPtoUser(widget.args.mobileNo.toString(), 'text');
+        if (data != "success") {
+          showSnackbar('Something went wrong', Colors.red);
+        }
       }
     } catch (e) {
       print(e);
@@ -200,9 +193,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   goToBottomNav() {
     final userRole =
         Provider.of<AuthProvider>(context, listen: false).user.userRole;
-    if (userRole == "Admin") {
-      return;
-    }
 
     pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
 
@@ -426,7 +416,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                               onTap: !isReadyToResend
                                   ? null
                                   : otpSentCount > 3
-                                      ? () {}
+                                      ? () {
+                                          showSnackbar(
+                                              'You are out of attempts. Please Try again later',
+                                              Colors.red);
+                                          return;
+                                        }
                                       : () {
                                           resendOTPToUser();
                                         },

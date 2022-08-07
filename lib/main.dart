@@ -21,10 +21,10 @@ final LocalStorage storage = LocalStorage('O2CLICK');
 
 final GlobalKey<NavigatorState> navigatorKey = new GlobalKey<NavigatorState>();
 
-Future<void> backgroundHandler(RemoteMessage message) async {
-  print(message.notification!.body.toString());
-  print(message.notification!.title);
-}
+// Future<void> backgroundHandler(RemoteMessage message) async {
+//   print(message.notification!.body.toString());
+//   print(message.notification!.title);
+// }
 
 awaitStorageReady() async {
   await storage.ready;
@@ -32,7 +32,7 @@ awaitStorageReady() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // await Firebase.initializeApp();
+  await Firebase.initializeApp();
   // FirebaseMessaging.onBackgroundMessage(backgroundHandler);
 
   return runApp(ChangeNotifierProvider<ThemeNotifier>(

@@ -302,15 +302,22 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   }
 
   createWorkOrder() async {
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
     if (!agreed) {
-      showSnackbar("Mark the checkbox to agree Terms of Services",
-          Theme.of(context).primaryColor);
+      showSnackbar("Mark the checkbox to agree Terms of Services", Colors.red);
       return;
     }
+    bool isAddressAvaiable =
+        user.addresses.indexWhere((a) => a.isDefault) != -1;
+    if (!isAddressAvaiable) {
+      showSnackbar("Please add your address", Colors.red);
+      return;
+    }
+
     setState(() {
       isSendingRequest = true;
     });
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
+
     if (placedServiceRequest == null) {
       Map<String, String> serviceBody = widget.args.body;
       Map<String, String> files = widget.args.files;

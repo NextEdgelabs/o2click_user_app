@@ -20,6 +20,9 @@ var endPoint = {
   'fetchAppConfigByCommonType': '/api/appConfig/fetchAppConfigByCommonType',
   'fetchAppConfig': '/api/appConfig/fetchAppConfig',
 
+  // AppGeneralInfo
+  'fetchPolicy': '/api/appGeneralInfo/fetchPolicy',
+
   // Service Module
   'fetchAllServices': '/api/service/fetchAllServices',
 
