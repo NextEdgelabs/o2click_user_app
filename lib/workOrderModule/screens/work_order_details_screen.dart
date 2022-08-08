@@ -972,7 +972,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.chatScreen,
-                      arguments: workOrder),
+                      arguments: workOrder.chatRoomId),
                   svgIcon: 'assets/svgIcons/chat_support_icon.svg',
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

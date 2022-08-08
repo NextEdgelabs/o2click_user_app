@@ -28,8 +28,8 @@ import '../models/message_model.dart';
 import '../providers/chat_provider.dart';
 
 class ChatScreen extends StatefulWidget {
-  ChatScreen({required this.workOrder});
-  final WorkOrder workOrder;
+  ChatScreen({required this.chatRoomId});
+  final String chatRoomId;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -451,7 +451,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Map<String, String> messageBody = {
       "sender": user.id,
       "sentBy": 'Customer',
-      "chatRoom": widget.workOrder.chatRoomId,
+      "chatRoom": widget.chatRoomId,
       "content": json.encode({
         "type": pickedImage != null
             ? "Image"
@@ -499,7 +499,7 @@ class _ChatScreenState extends State<ChatScreen> {
         sender: user.id,
         sentBy: 'Customer',
         isLocal: true,
-        chatRoom: widget.workOrder.chatRoomId,
+        chatRoom: widget.chatRoomId,
         content: Content(
             type: pickedImage != null
                 ? "Image"
@@ -559,7 +559,7 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     Map<String, String> messageBody = {
-      "chatRoomId": widget.workOrder.chatRoomId,
+      "chatRoomId": widget.chatRoomId,
     };
     final response = await Provider.of<ChatProvider>(context, listen: false)
         .fetchMessages(
@@ -591,7 +591,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       final user = Provider.of<AuthProvider>(context, listen: false).user;
 
-      final messageBody = {"chatRoomId": widget.workOrder.chatRoomId};
+      final messageBody = {"chatRoomId": widget.chatRoomId};
 
       final success = await Provider.of<ChatProvider>(context, listen: false)
           .fetchMessages(
@@ -606,7 +606,7 @@ class _ChatScreenState extends State<ChatScreen> {
   longPull() {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final messageBody = {
-      "chatRoomId": widget.workOrder.chatRoomId,
+      "chatRoomId": widget.chatRoomId,
       "longPulling": json.encode(true)
     };
     longPullTimer = Timer(const Duration(seconds: 5), () async {

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:o2click/chatModule/providers/chat_provider.dart';
 import 'package:o2click/navigation/navigationService.dart';
+import 'package:o2click/notificationModule/providers/notificationProvider.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:o2click/workOrderModule/screens/record_audio_note_screen.dart';
@@ -64,6 +65,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
         ChangeNotifierProvider(create: (_) => WorkOrderProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationProvider()),
       ],
       child: Consumer<ThemeNotifier>(
         builder: (context, theme, _) => MaterialApp(

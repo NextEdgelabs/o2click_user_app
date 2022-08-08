@@ -9,8 +9,8 @@ import '../workOrderModule/providers/work_order_provider.dart';
 import 'circular_loader.dart';
 
 class CustomLoadingScreen extends StatefulWidget {
-  CustomLoadingScreen({this.workOrderId});
-  final String? workOrderId;
+  CustomLoadingScreen({this.chatRoomId});
+  final String? chatRoomId;
 
   @override
   State<CustomLoadingScreen> createState() => _CustomLoadingScreenState();
@@ -22,8 +22,8 @@ class _CustomLoadingScreenState extends State<CustomLoadingScreen> {
 
     final response =
         await Provider.of<WorkOrderProvider>(context, listen: false)
-            .fetchWorkOrderByOrderId(
-                accessToken: user.accessToken, orderId: widget.workOrderId!);
+            .fetchChatRoomById(
+                accessToken: user.accessToken, chatRoomId: widget.chatRoomId!);
 
     if (response['success']) {
       pop(context);
@@ -37,7 +37,7 @@ class _CustomLoadingScreenState extends State<CustomLoadingScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.workOrderId != null) {
+    if (widget.chatRoomId != null) {
       goToChatScreen();
     }
   }

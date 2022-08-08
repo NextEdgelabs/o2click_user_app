@@ -22,6 +22,7 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   Duration duration = Duration.zero;
   final player = AudioPlayer();
   bool isPlaying = false;
+  bool isPaused = false;
 
   // initializeAudioRecording() async {
   //   await myPlayer.openPlayer().then((value) {});
@@ -38,13 +39,16 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
   seekToDuration(double d) async // v is between 0.0 and 2000 (milliseconds)
   {
     await player.seek(Duration(milliseconds: d.toInt()));
+    currentPos = Duration(milliseconds: d.toInt());
+    setState(() {});
   }
 
   play() async {
     print('URL : ' + widget.audioNote['fileUrl']);
     try {
-      await player.play(UrlSource(
-          widget.audioNote['fileUrl'])); // "https://s3.amazonaws.com/kargopolov/kukushka.mp3"  // 'https://flutter-sound.canardoux.xyz/extract/05.mp3'
+      await player.play(UrlSource(widget.audioNote[
+          'fileUrl'])); // "https://s3.amazonaws.com/kargopolov/kukushka.mp3"  // 'https://flutter-sound.canardoux.xyz/extract/05.mp3'
+      isPaused = false;
       setState(() {});
     } catch (e) {
       print(e);
@@ -54,11 +58,13 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
 
   pause() async {
     await player.pause();
+    isPaused = true;
     setState(() {});
   }
 
   resume() async {
     await player.resume();
+    isPaused = false;
     setState(() {});
   }
 
@@ -152,10 +158,11 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
         )),
         GestureDetector(
           onTap: () {
-            if (isPlaying)
-              pause();
-            else
-              play();
+            isPlaying
+                ? pause()
+                : isPaused
+                    ? resume()
+                    : play();
           },
           child: playPauseButton(
               color: Theme.of(context).primaryColor, paused: !isPlaying),

@@ -78,21 +78,21 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
-  fetchWorkOrderByOrderId(
-      {required String orderId, required String accessToken}) async {
+  fetchChatRoomById(
+      {required String chatRoomId, required String accessToken}) async {
     try {
-      final url = '${webApi['domain']}${endPoint['fetchWorkOrderByOrderId']}';
-      final body = {"OrderId": orderId};
+      final url = '${webApi['domain']}${endPoint['fetchChatRoomById']}';
+      final body = {"chatRoomId": chatRoomId};
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
 
       if (response['success']) {
-        response['result'] = WorkOrder.jsonToServiceRequest(response['result']);
+        response['result'] = response['result']['_id'];
       }
       notifyListeners();
       return response;
     } catch (e) {
-      return {'success': false, 'message': 'Failed to fetch work order'};
+      return {'success': false, 'message': 'Failed to fetch chat room'};
     }
   }
 

@@ -29,7 +29,7 @@ var endPoint = {
   // Work Order Module
   'createWorkOrder': '/api/workOrder/createWorkOrder',
   'fetchWorkOrdersByUserId': '/api/workOrder/fetchWorkOrdersByUserId',
-  'fetchWorkOrderByOrderId': '/api/workOrder/fetchWorkOrderByOrderId',
+  'fetchChatRoomById': '/api/workOrder/fetchChatRoomById',
   'updateWorkOrderTransactionStatus':
       '/api/workOrder/updateWorkOrderTransactionStatus',
   'updateWorkOrderStatus': '/api/workOrder/updateWorkOrderStatus',
@@ -38,4 +38,9 @@ var endPoint = {
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',
   'fetchMessages': '/api/chat/fetchMessages',
+
+  // Notificaation
+  'fetchUserNotifcation': '/api/notification/fetchUserNotifcation',
+  'fetchNewNotifcationCount': '/api/notification/fetchNewNotifcationCount',
+  'updateViewState': '/api/notification/updateViewState',
 };

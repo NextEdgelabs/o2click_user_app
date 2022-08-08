@@ -247,6 +247,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   : getProfilePic(
                       context: context,
                       name: user.fullName,
+                      fontSize: tS * headline28,
                       radius: dW * 0.24,
                       avatar: user.avatar,
                       tS: tS),

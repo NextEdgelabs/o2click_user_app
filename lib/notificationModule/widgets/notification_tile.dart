@@ -1,28 +1,122 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
+import 'package:o2click/fontSizes.dart';
+import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/navigation/routes.dart';
+import 'package:o2click/notificationModule/models/notification.dart';
+import 'package:o2click/notificationModule/providers/notificationProvider.dart';
+import 'package:provider/provider.dart';
+
+import '../../common_widgets.dart';
 
 class NotificationTile extends StatefulWidget {
-  final String title;
-  bool isViewed;
-  final DateTime createdAt;
+  final Notifications notification;
 
-  NotificationTile({
-    required this.title,
-    required this.isViewed,
-    required this.createdAt,
-  });
+  NotificationTile({required this.notification});
 
   @override
   State<NotificationTile> createState() => _NotificationTileState();
 }
 
 class _NotificationTileState extends State<NotificationTile> {
+  double dH = 0.0;
   double dW = 0.0;
+  double tS = 0.0;
 
   @override
   Widget build(BuildContext context) {
+    dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
-    return Container(
-      child: Row(),
+    tS = MediaQuery.of(context).textScaleFactor;
+    return GestureDetector(
+      onTap: () async {
+        if (widget.notification.type == 'Message') {
+          push(context, NamedRoute.chatScreen,
+              arguments: widget.notification.featureId);
+        }
+
+        await Provider.of<NotificationProvider>(context, listen: false)
+            .updateViewState(
+                notificationId: widget.notification.id,
+                accessToken: Provider.of<AuthProvider>(context, listen: false)
+                    .user
+                    .accessToken);
+      },
+      child: Container(
+        width: dW,
+        decoration: BoxDecoration(
+            color: widget.notification.isViewed
+                ? Colors.transparent
+                : Theme.of(context).primaryColor.withOpacity(0.1),
+            border: Border(
+                bottom:
+                    BorderSide(color: Colors.grey.withOpacity(0.2), width: 1))),
+        padding: EdgeInsets.only(
+            left: dW * 0.05,
+            right: dW * 0.05,
+            top: dW * 0.05,
+            bottom: dW * 0.01),
+        child: Row(
+          children: [
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  getProfilePic(
+                      context: context,
+                      name: widget.notification.senderName!,
+                      avatar: widget.notification.avatar,
+                      fontSize: tS * headline16,
+                      radius: dW * 0.1,
+                      tS: tS),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: dW * 0.04),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(widget.notification.title,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline14,
+                                  )),
+                          SizedBox(height: dW * 0.04),
+                          Text(
+                              "${DateFormat('dd MMM, yyyy').format(widget.notification.createdAt)}, ${DateFormat.jm().format(widget.notification.createdAt)}",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black.withOpacity(0.5),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * headline12,
+                                  )),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!widget.notification.isViewed)
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.04, left: dW * 0.04),
+                child: Container(
+                  height: 10,
+                  width: 10,
+                  decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor,
+                      shape: BoxShape.circle),
+                ),
+              )
+          ],
+        ),
+      ),
     );
   }
 }

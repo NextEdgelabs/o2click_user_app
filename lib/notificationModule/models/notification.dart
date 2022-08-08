@@ -1,29 +1,45 @@
-class Notification {
+class Notifications {
   final String id;
   bool isViewed;
   final String userId;
-  // final String featureId;
+  final String featureId;
   final String title;
-  // final String remarks;
-  // final String? thumbnail;
-  // final String type;
+  final String? thumbnail;
+  final String type;
   final DateTime createdAt;
-  // final String phone;
-  // final String userName;
-  // final Color avatarColor;
+  final String? employee;
+  final String? manager;
+  final String? avatar;
+  final String? senderName;
 
-  Notification({
+  Notifications({
     required this.id,
-    // this.phone = '',
-    // this.userName = '',
     this.isViewed = false,
     required this.userId,
-    // this.featureId = '',
+    this.featureId = '',
     required this.title,
-    // required this.remarks,
-    // required this.thumbnail,
-    // required this.type,
+    required this.thumbnail,
+    required this.type,
     required this.createdAt,
-    // required this.avatarColor,
+    this.employee,
+    this.manager,
+    this.avatar,
+    this.senderName,
   });
+
+  static Notifications jsonToNotification(Map notificationData) =>
+      Notifications(
+        id: notificationData['_id'],
+        userId: notificationData['userId'],
+        title: notificationData['title'],
+        thumbnail: notificationData['thumbnail'],
+        type: notificationData['type'],
+        createdAt: DateTime.parse(notificationData['createdAt']).toLocal(),
+        isViewed: notificationData['isViewed'] ?? false,
+        featureId: notificationData['featureId'] ?? '',
+        employee: notificationData['employee'],
+        manager: notificationData['manager'],
+        avatar: notificationData['avatar'],
+        senderName: notificationData['senderName'],
+      );
 }

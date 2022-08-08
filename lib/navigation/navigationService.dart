@@ -103,7 +103,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
           FAQAnserScreen(faq: settings.arguments as FAQQuestion));
     case NamedRoute.chatScreen:
       return _getPageRoute(
-          ChatScreen(workOrder: settings.arguments as WorkOrder));
+          ChatScreen(chatRoomId: settings.arguments as String));
     case NamedRoute.openMediaFullScreen:
       return _getPageRoute(
           OpenMediaFullScreen(message: settings.arguments as Message));

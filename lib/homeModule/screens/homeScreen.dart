@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:badges/badges.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -19,12 +20,15 @@ import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
+import '../../chatModule/screens/chat_screen.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/custom_banner.dart';
+import '../../commonWidgets/custom_loader_screen.dart';
 import '../../commonWidgets/localNotificationService.dart';
 import '../../fontSizes.dart';
 import '../../main.dart';
 import '../../navigation/navigators.dart';
+import '../../notificationModule/providers/notificationProvider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -99,6 +103,10 @@ class _HomeScreenState extends State<HomeScreen> {
         navigatorKey.currentState!.pushAndRemoveUntil(
             MaterialPageRoute(builder: (context) => HomeScreen()),
             (Route<dynamic> route) => false);
+        break;
+      case 'Message':
+        navigatorKey.currentState!.push(MaterialPageRoute(
+            builder: (context) => ChatScreen(chatRoomId: data['featureId'])));
         break;
     }
   }
@@ -186,11 +194,32 @@ class _HomeScreenState extends State<HomeScreen> {
     ]);
   }
 
+  fetchNewNotifcationCount() async {
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    final response =
+        await Provider.of<NotificationProvider>(context, listen: false)
+            .fetchNewNotifcationCount(accessToken: user.accessToken);
+    // if (response['success']) {
+    // } else {
+    //   // showSnackbar(response['message'], Colors.red);
+    // }
+  }
+
+  notificationIcon() {
+    return Container(
+      padding: EdgeInsets.all(3),
+      color: Colors.transparent,
+      child: SvgPicture.asset('assets/svgIcons/notification_icon.svg'),
+    );
+  }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     fetchWorkOrdersByUserId();
+    fetchNewNotifcationCount();
+    initNotifications();
   }
 
   @override
@@ -223,13 +252,36 @@ class _HomeScreenState extends State<HomeScreen> {
                         tS: tS),
                   ),
                   GestureDetector(
-                    onTap: () =>
-                        push(context, NamedRoute.notificationSettingScreen),
-                    child: Container(
-                      padding: EdgeInsets.all(3),
-                      color: Colors.transparent,
-                      child: SvgPicture.asset(
-                          'assets/svgIcons/notification_icon.svg'),
+                    onTap: () => push(context, NamedRoute.notificationScreen),
+                    child: Consumer<NotificationProvider>(
+                      builder: (context, notiData, _) =>
+                          notiData.newNotificationCount <= 0
+                              ? notificationIcon()
+                              : Badge(
+                                  ignorePointer: true,
+                                  shape: BadgeShape.square,
+                                  borderRadius: BorderRadius.circular(15),
+                                  badgeColor: Theme.of(context).primaryColor,
+                                  badgeContent: Center(
+                                    child: Text(
+                                      notiData.newNotificationCount > 99
+                                          ? "99+"
+                                          : notiData.newNotificationCount < 10
+                                              ? '${notiData.newNotificationCount}   '
+                                              : notiData.newNotificationCount
+                                                  .toString(),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: tS * 8,
+                                          fontWeight: FontWeight.w500),
+                                    ),
+                                  ),
+                                  position: notiData.newNotificationCount < 10
+                                      ? BadgePosition.topEnd(top: 0, end: -7)
+                                      : BadgePosition.topEnd(top: 0, end: -7),
+                                  child: notificationIcon(),
+                                ),
                     ),
                   )
                 ],

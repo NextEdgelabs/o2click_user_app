@@ -4,7 +4,7 @@ import 'package:o2click/commonFunctions.dart';
 
 Widget getProfilePic(
     {required BuildContext context,
-    required String name,
+    required String? name,
     required String? avatar,
     required double radius,
     Color? backgroundColor,
@@ -21,7 +21,7 @@ Widget getProfilePic(
         color:
             backgroundColor ?? Theme.of(context).primaryColor.withOpacity(0.2)),
     child: avatar == null || avatar == ''
-        ? Text(getInitials(name),
+        ? Text(name != null ? getInitials(name) : '',
             style: Theme.of(context).textTheme.headline5!.copyWith(
                 fontSize: tS * fontSize,
                 fontWeight: fontWeight != null ? fontWeight : FontWeight.w600,
