@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
+import '../../commonWidgets/empty_widget.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({Key? key}) : super(key: key);
@@ -92,32 +93,41 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 height: dH,
                 child: Center(
                     child: CircularLoader(android: dW * 0.07, iOS: dW * 0.03)))
-            : Stack(
-                alignment: AlignmentDirectional.bottomCenter,
-                children: [
-                  Container(
+            : notifications.isEmpty
+                ? Container(
                     width: dW,
                     height: dH,
-                    child: NotificationListener<ScrollEndNotification>(
-                      onNotification: _handleScrollNotification,
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics()),
-                        child: Column(
-                          children: [
-                            ...notifications
-                                .map((noti) =>
-                                    NotificationTile(notification: noti))
-                                .toList()
-                          ],
+                    child: Padding(
+                        padding: EdgeInsets.only(top: dH * 0.2),
+                        child: EmptyWidget(
+                            imageAsset: 'assets/images/empty_notification.png',
+                            text: 'You don\'t have any other notification')))
+                : Stack(
+                    alignment: AlignmentDirectional.bottomCenter,
+                    children: [
+                      Container(
+                        width: dW,
+                        height: dH,
+                        child: NotificationListener<ScrollEndNotification>(
+                          onNotification: _handleScrollNotification,
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            physics: BouncingScrollPhysics(
+                                parent: AlwaysScrollableScrollPhysics()),
+                            child: Column(
+                              children: [
+                                ...notifications
+                                    .map((noti) =>
+                                        NotificationTile(notification: noti))
+                                    .toList()
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  if (isLazyLoading)
-                    CircularLoader(android: dW * 0.05, iOS: dW * 0.02)
-                ],
-              ));
+                      if (isLazyLoading)
+                        CircularLoader(android: dW * 0.05, iOS: dW * 0.02)
+                    ],
+                  ));
   }
 }
