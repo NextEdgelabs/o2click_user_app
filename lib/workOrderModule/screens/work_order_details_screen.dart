@@ -430,15 +430,18 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                         fontSize: tS * headline12,
                       )),
             ),
-            if (workOrder.finalResponse!.documents != null)
+            if (workOrder.finalResponse!.documents != null &&
+                workOrder.finalResponse!.documents!.isNotEmpty)
               finalResponseTile(
                   type: 'document',
                   count: workOrder.finalResponse!.documents!.length),
-            if (workOrder.finalResponse!.audioNotes != null)
+            if (workOrder.finalResponse!.audioNotes != null &&
+                workOrder.finalResponse!.audioNotes!.isNotEmpty)
               finalResponseTile(
                   type: 'audio',
                   count: workOrder.finalResponse!.audioNotes!.length),
-            if (workOrder.finalResponse!.text != null)
+            if (workOrder.finalResponse!.text != null &&
+                workOrder.finalResponse!.text != '')
               Padding(
                 padding: EdgeInsets.only(
                     left: dW * 0.01, right: dW * 0.01, top: dW * 0.02),
