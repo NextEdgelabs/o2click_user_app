@@ -15,6 +15,7 @@ class WorkOrder {
   final String chatRoomId;
   final String rzpOrderId;
   DateTime? completedOn;
+  DateTime? refundedOn;
   DateTime? cancelledOn;
   Map? feedback;
   final DateTime createdAt;
@@ -36,6 +37,7 @@ class WorkOrder {
     required this.chatRoomId,
     required this.rzpOrderId,
     this.completedOn,
+    this.refundedOn,
     this.cancelledOn,
     this.feedback,
     this.isUrgent = false,
@@ -55,6 +57,9 @@ class WorkOrder {
       dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
       completedOn: requestData['completedOn'] != null
           ? DateTime.parse(requestData['completedOn']).toLocal()
+          : null,
+      refundedOn: requestData['refundedOn'] != null
+          ? DateTime.parse(requestData['refundedOn']).toLocal()
           : null,
       cancelledOn: requestData['cancelledOn'] != null
           ? DateTime.parse(requestData['cancelledOn']).toLocal()

@@ -113,7 +113,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
             settings.arguments != null ? settings.arguments as Address : null,
       ));
     case NamedRoute.invoiceScreen:
-      return _getPageRoute(InvoiceScreen());
+      return _getPageRoute(
+          InvoiceScreen(workOrder: settings.arguments as WorkOrder));
     case NamedRoute.doneScreen:
       return _getPageRoute(DoneScreen());
     case NamedRoute.failScreen:

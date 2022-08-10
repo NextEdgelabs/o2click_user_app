@@ -553,6 +553,138 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
     );
   }
 
+  refundContainer() {
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: dW * 0.04),
+          child: Text(
+              'Refund will be transferred to your account within 4-5 working days',
+              style: Theme.of(context).textTheme.headline2!.copyWith(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w400,
+                    fontSize: tS * headline14,
+                  )),
+        ),
+        if (widget.args.workOrder.cancelledOn != null) ...[
+          SizedBox(height: dW * 0.03),
+          Row(
+            children: [
+              Stack(
+                alignment: AlignmentDirectional.center,
+                children: [
+                  Container(
+                      height: dW * 0.18,
+                      width: 2,
+                      color: widget.args.workOrder.refundedOn != null
+                          ? greenPrimary
+                          : Colors.grey.shade300),
+                  Column(
+                    children: [
+                      Container(
+                        width: dW * 0.05,
+                        height: dW * 0.05,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle, color: greenPrimary),
+                      ),
+                      SizedBox(height: dW * 0.17),
+                      Container(
+                        width: dW * 0.05,
+                        height: dW * 0.05,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: widget.args.workOrder.refundedOn != null
+                                ? greenPrimary
+                                : Colors.grey.shade300),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+              Padding(
+                padding: EdgeInsets.only(left: dW * 0.04),
+                child: Column(
+                  children: [
+                    SizedBox(height: dW * 0.04),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Refund Processed",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                        Text("22 duh",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.grey.withOpacity(0.8),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 11,
+                                    ))
+                      ],
+                    ),
+                    SizedBox(height: dW * 0.135),
+                    widget.args.workOrder.refundedOn != null
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("Refund Completed",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * headline12,
+                                      )),
+                              Text(
+                                  DateFormat('dd MMM, yyyy').format(
+                                      widget.args.workOrder.refundedOn!),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.grey.withOpacity(0.8),
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * 11,
+                                      ))
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * headline12,
+                                      )),
+                              Text("",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.grey.withOpacity(0.8),
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * 11,
+                                      ))
+                            ],
+                          )
+                  ],
+                ),
+              )
+            ],
+          )
+        ]
+      ],
+    );
+  }
+
   feedBackTextField(
       {required TextEditingController controller,
       required String hintText,
@@ -865,17 +997,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
               //             )),
               //   ],
               // ),
-              if (workOrder.serviceStatus == 'Cancelled')
-                Padding(
-                  padding: EdgeInsets.only(top: dW * 0.04),
-                  child: Text(
-                      'Refund will be transferred to your account within 4-5 working days',
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.red,
-                            fontWeight: FontWeight.w400,
-                            fontSize: tS * headline14,
-                          )),
-                ),
+              if (workOrder.serviceStatus == 'Cancelled') refundContainer(),
               Padding(
                 padding: EdgeInsets.only(top: dW * 0.1, bottom: dW * 0.03),
                 child: Container(
@@ -955,7 +1077,8 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                     trailingText: 'View audio notes ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
-                  onTap: () => push(context, NamedRoute.invoiceScreen),
+                  onTap: () => push(context, NamedRoute.invoiceScreen,
+                      arguments: widget.args.workOrder),
                   svgIcon: 'assets/svgIcons/invoice_icon.svg',
                   content: Container(
                     constraints: BoxConstraints(maxWidth: dW * 0.35),
