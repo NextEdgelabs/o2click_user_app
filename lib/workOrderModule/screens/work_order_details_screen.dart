@@ -904,7 +904,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   SvgPicture.asset('assets/svgIcons/calendar_icon.svg',
                       color: Theme.of(context).primaryColor, height: dW * 0.05),
                   Text(
-                      '  Start date - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                      '  Requested date - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black.withOpacity(0.6),
                             fontWeight: FontWeight.w400,

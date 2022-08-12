@@ -49,12 +49,25 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
       {required String title,
       required String description,
       required String value,
+      required num deliveryCharge,
       Color titleColor = Colors.black}) {
     return GestureDetector(
       onTap: () {
-        setState(() {
-          selectedDeliveryType = value;
-        });
+        if (selectedDeliveryType != value) {
+          setState(() {
+            selectedDeliveryType = value;
+            if (selectedDeliveryType == 'express') {
+              selectedDate = DateTime.now().add(Duration(hours: 24));
+              dueDateController.text =
+                  DateFormat('dd-MMM-yyyy').format(selectedDate!);
+            } else {
+              setState(() {
+                selectedDate = null;
+                dueDateController.clear();
+              });
+            }
+          });
+        }
       },
       child: Container(
           color: Colors.transparent,
@@ -84,12 +97,22 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                   ],
                 ),
               ),
-              SizedBox(width: dW * 0.03),
-              SvgPicture.asset(
-                  selectedDeliveryType == value
-                      ? 'assets/svgIcons/selected_bullet_icon.svg'
-                      : 'assets/svgIcons/unselected_bullet_icon.svg',
-                  height: dW * 0.06),
+              Row(children: [
+                Text("\u20b9 $deliveryCharge",
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: selectedDeliveryType == value
+                              ? Colors.black
+                              : Colors.black.withOpacity(0.5),
+                          fontWeight: FontWeight.w400,
+                          fontSize: tS * headline12,
+                        )),
+                SizedBox(width: dW * 0.03),
+                SvgPicture.asset(
+                    selectedDeliveryType == value
+                        ? 'assets/svgIcons/selected_bullet_icon.svg'
+                        : 'assets/svgIcons/unselected_bullet_icon.svg',
+                    height: dW * 0.06),
+              ]),
             ],
           )),
     );
@@ -708,8 +731,6 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                     ),
                                   ),
                                 ),
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
                                 cursorColor: Colors.black,
                                 textCapitalization: TextCapitalization.words,
                                 controller: dueDateController,
@@ -759,10 +780,14 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               deliveryTypeTile(
                                   title: 'Normal Service',
                                   description: '',
+                                  deliveryCharge: 0,
                                   value: 'normal'),
                               deliveryTypeTile(
                                   title: 'Express Service',
                                   titleColor: greenPrimary,
+                                  deliveryCharge:
+                                      widget.args.service.price['express'] -
+                                          widget.args.service.price['normal'],
                                   description:
                                       'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
                                   value: 'express'),
