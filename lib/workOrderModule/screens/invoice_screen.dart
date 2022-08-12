@@ -113,11 +113,11 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             margin: 0;
             padding: 0;
             font-weight: 100;
-            font-size: 30px
+            font-size: 17px
         }
 
         .top-margin {
-            margin-top: 15px;
+            margin-top: 2px;
         }
 
         .spaceBetween {
@@ -145,28 +145,26 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     <div class="">
         <div class="row">
             <div class="right-side-body">
-
                 <div class="header">
 
-
                     <div class="center">
-                        <img height="260" width="260" style="margin-right: 10px; "
+                        <img height="120" width="120" style="margin-right: 10px; "
                             src="https://img.freepik.com/free-vector/logo-template-background_1390-55.jpg" alt=""
                             srcset="">
 
                     </div>
                     <p class="center" ,
-                        style="margin-top: 10px; margin-bottom: 35px; font-weight: 500; font-size: 30px;">
+                        style="margin-top: 2px; margin-bottom: 6px; font-weight: 500; font-size: 20px;">
                         Invoice
                     </p>
-                    <hr color="gray" size="1.0rem" style="margin-top: 45px; margin-bottom: 30px">
+                    <hr color="#D3D3D3" size="1.0rem" style="margin-top: 25px; margin-bottom: 18px">
 
                     <div class="row spaceBetween">
                         <p class="normal-text top-margin">
                             Company Name:
                         </p>
-                        <div style="width: 55%;  text-align: left;">
-                            <h3 class="top-margin" style="font-size: 30px">
+                        <div style="width: 65%;  text-align: left;">
+                            <h3 class="top-margin" style="font-size: 17px">
                                 O2 clicks PVT LTD
                             </h3>
                         </div>
@@ -176,8 +174,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         <p class="normal-text top-margin">
                             Service ID:
                         </p>
-                        <div style="width: 55%;  text-align: left;">
-                            <h3 class="top-margin" style="font-size: 30px">
+                        <div style="width: 65%;  text-align: left;">
+                            <h3 class="top-margin" style="font-size: 17px">
                                $serviceId
                             </h3>
                         </div>
@@ -185,7 +183,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
                 <div class="row">
                     <div>
-                        <h4 style="margin-top:35px; margin-bottom: 25px; font-size: 30px">
+                        <h4 style="margin-top: 0px; margin-bottom: 15px; font-size: 17px">
                             Service Summary
                         </h4>
                     </div>
@@ -195,8 +193,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Service Name:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             $serviceName Service
                         </h3>
                     </div>
@@ -207,8 +205,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Service Description:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             $serviceDescription
                         </h3>
                     </div>
@@ -218,8 +216,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Service Placed On:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             ${DateFormat('dd MMM, yyyy').format(servicePlacedDate)}
                         </h3>
                     </div>
@@ -229,8 +227,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Service Due Date:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                              ${DateFormat('dd MMM, yyyy').format(serviceDueDate)}
                         </h3>
                     </div>
@@ -240,8 +238,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Company Address:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             $companyAddress
                         </h3>
                     </div>
@@ -251,8 +249,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <p class="normal-text top-margin">
                         Customer Name:
                     </p>
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             $customerName
                         </h3>
                     </div>
@@ -263,97 +261,97 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         Customer Address:
                     </p>
 
-                    <div style="width: 55%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 30px">
+                    <div style="width: 65%;  text-align: left;">
+                        <h3 class="top-margin" style="font-size: 17px">
                             $customerAddress
                         </h3>
                     </div>
                 </div>
 
                 <div>
-                    <div class="row spaceBetween" style="background-color: #EEEEEE; margin-top: 30px;">
+                    <div class="row spaceBetween" style="background-color: #EEEEEE; margin-top: 10px;">
                         <div>
-                            <p class="normal-text" style="margin-top:20px;margin-bottom:20px; margin-left: 15px;">
+                            <p style="margin-top:10px;margin-bottom:10px; margin-left: 15px; font-size: 22px;">
                                 Particulars
                             </p>
                         </div>
                         <div>
 
-                            <p class="normal-text" style="margin-top:20px;margin-bottom:20px; margin-right: 15px;">
+                            <p style="margin-top:10px;margin-bottom:10px; margin-right: 15px; font-size: 22px;">
                                 Price
                             </p>
                         </div>
                     </div>
                     <div class="row spaceBetween">
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600; margin-left: 10px; margin-top: 35px;">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 10px;">
                             $serviceName Service:
                         </p>
 
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600;margin-right: 10px; margin-top: 35px;">
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 10px;">
                             &#8377; ${serviceAmount.toStringAsFixed(2)}
                         </p>
                     </div>
-                    <hr color="gray" size="1.0rem" style="margin-top: 35px;">
+                    <hr color="#D3D3D3" size="1rem" style="margin-top: 8px;">
                     <div class="row spaceBetween">
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600; margin-left: 10px; margin-top: 35px;">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 5px;">
                             Item Total:
                         </p>
 
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600;margin-right: 10px; margin-top: 35px;">
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 5px;">
                             &#8377; ${serviceAmount.toStringAsFixed(2)}
                         </p>
                     </div>
-                    <div class="row spaceBetween font-weight: 500;">
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600; margin-left: 10px;margin-top: 45px;">
+                    <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px;margin-top: 12px;">
                             Taxes:
                         </p>
 
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600;margin-right: 10px;margin-top: 45px;">
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px;margin-top: 12px;">
                             &#8377; ${taxAmount.toStringAsFixed(2)}
                         </p>
                     </div>
-                    <div class="row spaceBetween font-weight: 500;">
-                        <p  font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600; margin-left: 10px;margin-top: 45px;">
+                    <div class="row spaceBetween">
+                        <p  
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px;margin-top: 12px;">
                             Total Charges:
                         </p>
 
-                        <p class="normal-text font-weight: 500;" ,
-                            style="font-size: 25px; font-weight: 600;margin-right: 10px;margin-top: 45px; ">
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px;margin-top: 12px; ">
                             &#8377; ${(serviceAmount + taxAmount).toStringAsFixed(2)}
                         </p>
                     </div>
-                    <hr color="gray" size="1.0rem" style="margin-top: 35px; margin-bottom: 27px;">
+                    <hr color="#D3D3D3" size="1.0rem" style="margin-top: 8px; margin-bottom: 13px;">
                     <div class="row spaceBetween" style="background-color: #EEEEEE;">
                         <div>
                             <p
-                                style="margin-top:20px;margin-bottom:20px; margin-left: 15px; color: #FA7C59; font-weight: 600; font-size: 25px;">
+                                style="margin-top:10px;margin-bottom:10px; margin-left: 15px; color: #FA7C59; font-weight: 600; font-size: 19px;">
                                 Total Value:
                             </p>
                         </div>
                         <div>
 
                             <p
-                                style="margin-top:20px;margin-bottom:20px;margin-right: 15px; color: #FA7C59; font-weight: 600; font-size: 25px;">
+                                style="margin-top:10px;margin-bottom:10px;margin-right: 15px; color: #FA7C59; font-weight: 600; font-size: 19px;">
                                 &#8377; ${(serviceAmount + taxAmount).toStringAsFixed(2)}
                             </p>
                         </div>
                     </div>
                 </div>
 
-                <div style="margin-top: 35px;">
+                <div style="margin-top: 12px;">
                     <div class="row">
-                        <p style="font-weight: 700; font-size: 28px;">
+                        <p style="font-weight: 700; font-size: 17px;">
                             Amount ( in words ) : ${ConvertNumberToText().convert('en-in', (serviceAmount + taxAmount).round())} Rupees Only</p>
                     </div>
                     <div class="row">
-                        <p style="font-weight: 400; font-size: 25px; margin-top: 35px;">
+                        <p style="font-weight: 400; font-size: 15px; margin-top: 8px;">
                             Amount INR ${(serviceAmount + taxAmount).toStringAsFixed(2)} settled through digital mode/payment received upon service completion
                             against
                             Service
@@ -369,7 +367,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
     Directory? appDocDir = await getApplicationDocumentsDirectory();
     var targetPath = appDocDir.path;
-    var targetFileName = "Invoice";
+    var targetFileName = "Invoice_${widget.workOrder.id}";
     var generatedPdfFile = await FlutterHtmlToPdf.convertFromHtmlContent(
         invoiceHtmlCode, targetPath, targetFileName);
     var generatedPdfFilePath = generatedPdfFile.path;

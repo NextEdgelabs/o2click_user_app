@@ -37,8 +37,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   double tS = 0.0;
   bool isSendingRequest = false;
   bool agreed = false;
-  int SGSTAmount = 10;
-  int CGSTAmount = 10;
+  num SGSTAmount = 0;
+  num CGSTAmount = 0;
   num totalAmount = 0;
   WorkOrder? placedServiceRequest;
   late UserModal user;
@@ -96,7 +96,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                           alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,
                           child: Text(
-                              '\u20b9 ${widget.args.service.price['normal']}',
+                              '\u20b9 ${widget.args.service.price['normal'].toStringAsFixed(2)}',
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -143,7 +143,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                             alignment: Alignment.centerRight,
                             fit: BoxFit.scaleDown,
                             child: Text(
-                                '\u20b9 ${widget.args.service.price['express'] - widget.args.service.price['normal']}',
+                                '\u20b9 ${(widget.args.service.price['express'] - widget.args.service.price['normal']).toStringAsFixed(2)}',
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -188,7 +188,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                         child: FittedBox(
                           alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,
-                          child: Text('\u20b9 ${SGSTAmount}',
+                          child: Text('\u20b9 ${SGSTAmount.toStringAsFixed(2)}',
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -233,7 +233,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                         child: FittedBox(
                           alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,
-                          child: Text('\u20b9 ${CGSTAmount}',
+                          child: Text('\u20b9 ${CGSTAmount.toStringAsFixed(2)}',
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -279,7 +279,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                         child: FittedBox(
                           alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,
-                          child: Text('\u20b9 ${totalAmount}',
+                          child: Text(
+                              '\u20b9 ${totalAmount.toStringAsFixed(2)}',
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -406,11 +407,16 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
-    totalAmount = (widget.args.isExpressDelivery
-            ? widget.args.service.price['express']
-            : widget.args.service.price['normal']) +
-        SGSTAmount +
-        CGSTAmount;
+    num selectedServiceAmount = (widget.args.isExpressDelivery
+        ? widget.args.service.price['express']
+        : widget.args.service.price['normal']);
+    SGSTAmount = (selectedServiceAmount *
+            Provider.of<AuthProvider>(context).tax['SGST']) /
+        100;
+    CGSTAmount = (selectedServiceAmount *
+            Provider.of<AuthProvider>(context).tax['CGST']) /
+        100;
+    totalAmount = selectedServiceAmount + SGSTAmount + CGSTAmount;
     user = Provider.of<AuthProvider>(context).user;
     Address? defaultAddress = getDefaultAddress();
 
@@ -664,7 +670,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                     isSendingRequest
                         ? circularForButton(dW * 0.05)
                         : Text(
-                            'Pay \u20b9 $totalAmount',
+                            'Pay \u20b9 ${totalAmount.toStringAsFixed(2)}',
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
                                       fontSize: tS * 16,

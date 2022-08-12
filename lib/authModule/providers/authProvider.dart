@@ -19,6 +19,8 @@ class AuthProvider with ChangeNotifier {
 
   Map selectedLanguage = {};
 
+  Map tax = {};
+
   late UserModal user;
 
 // get app config from DBDB
@@ -37,6 +39,8 @@ class AuthProvider with ChangeNotifier {
           selectedLanguage = responseData['result']['value'];
         } else if (type == "Hindi") {
           selectedLanguage = responseData['result']['value'];
+        } else if (type == "Tax") {
+          tax = responseData['result']['value'];
         }
       }
       return responseData;

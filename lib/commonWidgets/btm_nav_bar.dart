@@ -44,6 +44,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   void initState() {
     super.initState();
     _currentIndex = widget.index != null ? widget.index : 0;
+    getTaxData();
 
     if (widget.accessToken != null) {
       getUserDetails();
@@ -87,6 +88,10 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   awaitStoreReady() async {
     await storage.ready;
+  }
+
+  getTaxData() async {
+    await Provider.of<AuthProvider>(context, listen: false).getAppConfig("Tax");
   }
 
   getUserDetails() async {
