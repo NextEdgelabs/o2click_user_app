@@ -410,12 +410,12 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     num selectedServiceAmount = (widget.args.isExpressDelivery
         ? widget.args.service.price['express']
         : widget.args.service.price['normal']);
-    SGSTAmount = (selectedServiceAmount *
-            Provider.of<AuthProvider>(context).tax['SGST']) /
-        100;
-    CGSTAmount = (selectedServiceAmount *
-            Provider.of<AuthProvider>(context).tax['CGST']) /
-        100;
+    SGSTAmount =
+        (selectedServiceAmount * (Provider.of<AuthProvider>(context).tax / 2)) /
+            100;
+    CGSTAmount =
+        (selectedServiceAmount * (Provider.of<AuthProvider>(context).tax / 2)) /
+            100;
     totalAmount = selectedServiceAmount + SGSTAmount + CGSTAmount;
     user = Provider.of<AuthProvider>(context).user;
     Address? defaultAddress = getDefaultAddress();

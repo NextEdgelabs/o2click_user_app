@@ -19,7 +19,7 @@ class AuthProvider with ChangeNotifier {
 
   Map selectedLanguage = {};
 
-  Map tax = {};
+  int tax = 18;
 
   late UserModal user;
 
@@ -40,7 +40,7 @@ class AuthProvider with ChangeNotifier {
         } else if (type == "Hindi") {
           selectedLanguage = responseData['result']['value'];
         } else if (type == "Tax") {
-          tax = responseData['result']['value'];
+          tax = responseData['result']['value'] ?? 18;
         }
       }
       return responseData;
