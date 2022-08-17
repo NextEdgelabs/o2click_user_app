@@ -410,26 +410,29 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
             borderRadius: BorderRadius.circular(10),
             color: Theme.of(context).primaryColor.withOpacity(0.1)),
         padding:
-            EdgeInsets.symmetric(horizontal: dW * 0.02, vertical: dW * 0.02),
+            EdgeInsets.symmetric(horizontal: dW * 0.03, vertical: dW * 0.03),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Find Reasponse',
+            Text('Final Response',
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Theme.of(context).primaryColor,
                       fontWeight: FontWeight.w500,
                       fontSize: tS * headline14,
                     )),
-            Padding(
-              padding: EdgeInsets.only(top: dW * 0.03),
-              child: Text(
-                  'Your application is submitted successfully. ${workOrder.finalResponse!.documents == null && workOrder.finalResponse!.audioNotes == null ? 'You can view the attached message from below' : 'You can download the attached file from below'}',
-                  style: Theme.of(context).textTheme.headline2!.copyWith(
-                        color: Theme.of(context).primaryColor,
-                        fontWeight: FontWeight.w500,
-                        fontSize: tS * headline12,
-                      )),
-            ),
+            if (workOrder.finalResponse!.text != null &&
+                workOrder.finalResponse!.text != '')
+              Padding(
+                padding: EdgeInsets.only(top: dW * 0.03),
+                child: Text(
+                    // 'Your application is submitted successfully. ${workOrder.finalResponse!.documents == null && workOrder.finalResponse!.audioNotes == null ? 'You can view the attached message from below' : 'You can download the attached file from below'}',
+                    workOrder.finalResponse!.text!,
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Theme.of(context).primaryColor,
+                          fontWeight: FontWeight.w500,
+                          fontSize: tS * headline12,
+                        )),
+              ),
             if (workOrder.finalResponse!.documents != null &&
                 workOrder.finalResponse!.documents!.isNotEmpty)
               finalResponseTile(
@@ -440,18 +443,18 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
               finalResponseTile(
                   type: 'audio',
                   count: workOrder.finalResponse!.audioNotes!.length),
-            if (workOrder.finalResponse!.text != null &&
-                workOrder.finalResponse!.text != '')
-              Padding(
-                padding: EdgeInsets.only(
-                    left: dW * 0.01, right: dW * 0.01, top: dW * 0.02),
-                child: Text(workOrder.finalResponse!.text!,
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
-                          fontSize: tS * headline14,
-                        )),
-              ),
+            // if (workOrder.finalResponse!.text != null &&
+            //     workOrder.finalResponse!.text != '')
+            //   Padding(
+            //     padding: EdgeInsets.only(
+            //         left: dW * 0.01, right: dW * 0.01, top: dW * 0.02),
+            //     child: Text(workOrder.finalResponse!.text!,
+            //         style: Theme.of(context).textTheme.headline2!.copyWith(
+            //               color: Colors.black,
+            //               fontWeight: FontWeight.w500,
+            //               fontSize: tS * headline14,
+            //             )),
+            //   ),
           ],
         ));
   }

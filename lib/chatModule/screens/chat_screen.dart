@@ -452,6 +452,7 @@ class _ChatScreenState extends State<ChatScreen> {
       "sender": user.id,
       "sentBy": 'Customer',
       "chatRoom": widget.chatRoomId,
+      "isApproved": true.toString(),
       "content": json.encode({
         "type": pickedImage != null
             ? "Image"
