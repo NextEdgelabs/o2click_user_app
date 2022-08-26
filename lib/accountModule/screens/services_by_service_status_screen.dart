@@ -10,7 +10,7 @@ import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/circular_loader.dart';
 import '../../fontSizes.dart';
-import '../../homeModule/widgets/service_request_tile.dart';
+import '../../homeModule/widgets/work_order_tile.dart';
 import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
 import '../../workOrderModule/models/work_order_model.dart';
@@ -127,9 +127,8 @@ class _ServicesByServiceStatusScreenState
                     child: Column(
                       children: [
                         ...workOrders
-                            .map((ser) => ServiceRequestTile(
-                                args: ServiceRequestTileArguments(
-                                    workOrder: ser)))
+                            .map((ser) => WorkOrderTile(
+                                args: WorkOrderTileArguments(workOrder: ser)))
                             .toList()
                       ],
                     )));

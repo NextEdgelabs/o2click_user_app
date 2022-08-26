@@ -33,7 +33,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
-  DateTime? selectedDate;
+  DateTime selectedDate = DateTime.now().add(Duration(days: 7));
   List<Map> selectedDocuments = [];
   List selectedAudioNotes = [];
   bool isSendingRequest = false;
@@ -59,11 +59,12 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
             if (selectedDeliveryType == 'express') {
               selectedDate = DateTime.now().add(Duration(hours: 24));
               dueDateController.text =
-                  DateFormat('dd-MMM-yyyy').format(selectedDate!);
+                  DateFormat('dd-MMM-yyyy').format(selectedDate);
             } else {
               setState(() {
-                selectedDate = null;
-                dueDateController.clear();
+                selectedDate = DateTime.now().add(Duration(days: 7));
+                dueDateController.text =
+                    DateFormat('dd-MMM-yyyy').format(selectedDate);
               });
             }
           });
@@ -82,10 +83,10 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: titleColor,
                               fontWeight: FontWeight.w500,
-                              fontSize: tS * headline15,
+                              fontSize: tS * headline16,
                             )),
                     Padding(
-                      padding: EdgeInsets.only(top: dW * 0.025),
+                      padding: EdgeInsets.only(top: dW * 0.01),
                       child: Text(description,
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
@@ -101,10 +102,14 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                 Text("\u20b9 $deliveryCharge",
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: selectedDeliveryType == value
-                              ? Colors.black
-                              : Colors.black.withOpacity(0.5),
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * headline12,
+                              ? value == 'normal'
+                                  ? Colors.black
+                                  : titleColor
+                              : value == 'normal'
+                                  ? Colors.black.withOpacity(0.5)
+                                  : titleColor,
+                          fontWeight: FontWeight.w500,
+                          fontSize: tS * headline14,
                         )),
                 SizedBox(width: dW * 0.03),
                 SvgPicture.asset(
@@ -137,7 +142,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                 onDateTimeChanged: (DateTime date) {
                   selectedDate = date;
                   dueDateController.text =
-                      DateFormat('dd-MMM-yyyy').format(selectedDate!);
+                      DateFormat('dd-MMM-yyyy').format(selectedDate);
                 },
                 minimumDate: DateTime.now(),
                 maximumDate: DateTime(DateTime.now().year + 2),
@@ -547,24 +552,31 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${widget.args.service.name} Service',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline2
-                                        ?.copyWith(
-                                          fontSize: tS * headline16,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
-                                        )),
-                                Padding(
-                                  padding: EdgeInsets.only(top: dW * 0.015),
+                                SizedBox(
+                                  width: dW * 0.5,
                                   child: Text(
-                                      "\u20b9${widget.args.service.price['normal']}",
+                                      '${widget.args.service.name} Service',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      softWrap: true,
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2
                                           ?.copyWith(
-                                            fontSize: tS * headline12,
+                                            fontSize: tS * headline18,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          )),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: dW * 0.01),
+                                  child: Text(
+                                      "\u20b9 ${widget.args.service.price['normal']}",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2
+                                          ?.copyWith(
+                                            fontSize: tS * headline16,
                                             fontWeight: FontWeight.w500,
                                             color:
                                                 Theme.of(context).primaryColor,
@@ -577,7 +589,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                       ),
                       Padding(
                         padding:
-                            EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.04),
+                            EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.05),
                         child: Text("${widget.args.service.name} Details",
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
@@ -587,7 +599,10 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                     )),
                       ),
                       Container(
-                        margin: EdgeInsets.only(bottom: dW * 0.01),
+                        margin: EdgeInsets.only(
+                          bottom: dW * 0.01,
+                          top: dW * 0.03,
+                        ),
                         constraints: BoxConstraints(maxWidth: dW * 0.7),
                         child: Text(
                           'Add Query',
@@ -654,8 +669,10 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                 ? showCupertinoTimePicker(dW, dH)
                                 : showDatePicker(
                                     context: context,
-                                    firstDate: DateTime.now(),
-                                    initialDate: DateTime.now(),
+                                    firstDate:
+                                        DateTime.now().add(Duration(days: 7)),
+                                    initialDate:
+                                        DateTime.now().add(Duration(days: 7)),
                                     lastDate: DateTime(DateTime.now().year + 2),
                                     initialEntryMode:
                                         DatePickerEntryMode.calendarOnly,
@@ -665,7 +682,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                         selectedDate = date;
                                         dueDateController.text =
                                             DateFormat('dd-MMM-yyyy')
-                                                .format(selectedDate!);
+                                                .format(selectedDate);
                                       });
                                     }
                                   });
@@ -748,55 +765,6 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                       ),
                       SizedBox(height: dW * 0.08),
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Service Delivery Type',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline5!
-                                  .copyWith(
-                                      fontSize: tS * headline15,
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400)),
-                          Container(
-                            margin: EdgeInsets.only(top: dW * 0.02),
-                            width: dW,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: dW * 0.04, vertical: dW * 0.04),
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(
-                                    width: 1,
-                                    color: Colors.grey.withOpacity(0.12)),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                      offset: Offset(0, 6),
-                                      color: Colors.grey.withOpacity(0.25),
-                                      spreadRadius: 2,
-                                      blurRadius: 5)
-                                ]),
-                            child: Column(children: [
-                              deliveryTypeTile(
-                                  title: 'Normal Service',
-                                  description: '',
-                                  deliveryCharge: 0,
-                                  value: 'normal'),
-                              deliveryTypeTile(
-                                  title: 'Express Service',
-                                  titleColor: greenPrimary,
-                                  deliveryCharge:
-                                      widget.args.service.price['express'] -
-                                          widget.args.service.price['normal'],
-                                  description:
-                                      'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
-                                  value: 'express'),
-                            ]),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: dW * 0.06),
-                      Column(
                         children: [
                           customAddDocumentButton(
                               type: 'document',
@@ -813,6 +781,57 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               selectedFiles: selectedAudioNotes)
                         ],
                       ),
+                      SizedBox(height: dW * 0.08),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Service Delivery Type',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline15,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400)),
+                          Container(
+                            margin: EdgeInsets.only(top: dW * 0.02),
+                            width: dW,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: dW * 0.04, vertical: dW * 0.05),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(
+                                    width: 1,
+                                    color: Colors.grey.withOpacity(0.12)),
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                      offset: Offset(0, 6),
+                                      color: Colors.grey.withOpacity(0.25),
+                                      spreadRadius: 2,
+                                      blurRadius: 5)
+                                ]),
+                            child: Column(children: [
+                              deliveryTypeTile(
+                                  title: 'Normal Service',
+                                  description:
+                                      'Solution will take at least a week',
+                                  deliveryCharge:
+                                      widget.args.service.price['normal'],
+                                  value: 'normal'),
+                              SizedBox(height: dW * 0.04),
+                              deliveryTypeTile(
+                                  title: 'Express Service',
+                                  titleColor: greenPrimary,
+                                  deliveryCharge:
+                                      widget.args.service.price['express'],
+                                  description:
+                                      'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
+                                  value: 'express'),
+                            ]),
+                          ),
+                        ],
+                      ),
                       SizedBox(height: dW * 0.1)
                     ],
                   )),
@@ -823,9 +842,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
               child: buildRaisedButton(
                 dW,
                 dW * 0.12,
-                () {
-                  goToSummaryScreen();
-                },
+                () => goToSummaryScreen(),
                 isSendingRequest
                     ? circularForButton(dW * 0.05)
                     : Text(

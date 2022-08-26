@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
 import '../../authModule/screens/verify_otp_screen.dart';
+import '../../commonFunctions.dart';
 import '../../commonWidgets/circular_loader.dart';
 import '../../commonWidgets/policy_text.dart';
 import '../../commonWidgets/raised_button.dart';
@@ -67,14 +68,20 @@ class _LoginScreenState extends State<LoginScreen> {
       final data = await Provider.of<AuthProvider>(context, listen: false)
           .sendOTPtoUser(mobileNo.text.toString());
       if (!data["success"]) {
-        // callToastMessage('Something went wrong');
+        showSnackbar(
+            'Something went wrong, Check internet connection', Colors.red);
       } else {
-        push(context, NamedRoute.verifyOtpScreen,
-            arguments: VerifyOtpScreenArguments(
-              mobileNo: mobileNo.text,
-              referralCode: widget.args.referralCode,
-              referredByUserId: widget.args.referredByUserId,
-            )).then((value) {});
+        if (data['result']['type'] == 'success') {
+          push(context, NamedRoute.verifyOtpScreen,
+              arguments: VerifyOtpScreenArguments(
+                mobileNo: mobileNo.text,
+                referralCode: widget.args.referralCode,
+                referredByUserId: widget.args.referredByUserId,
+              )).then((value) {});
+        } else {
+          showSnackbar(
+              'Something went wrong, Check internet connection', Colors.red);
+        }
       }
       setState(() {
         isLoading = false;

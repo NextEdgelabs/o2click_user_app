@@ -412,7 +412,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
         padding:
             EdgeInsets.symmetric(horizontal: dW * 0.03, vertical: dW * 0.03),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Final Response',
                 style: Theme.of(context).textTheme.headline2!.copyWith(

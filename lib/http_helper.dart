@@ -8,7 +8,7 @@ class RemoteServices {
   static httpRequest(
       {required String method,
       required String url,
-      required Map body,
+      Map body = const {},
       String accessToken = ''}) async {
     try {
       final client = HttpClient();

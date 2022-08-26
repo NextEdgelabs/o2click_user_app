@@ -1,10 +1,9 @@
-var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
+// var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
 
-// var webApi = {'domain': 'http://192.168.0.5:7200'}; // DEV Atharv
+var webApi = {'domain': 'http://192.168.0.4:7200'}; // DEV Atharv
 
 var endPoint = {
   //Authentication
-
   'isUserExists': '/api/user/isUserExists',
   'register': '/api/user/register',
   'updateUser': '/api/user/updateUser',
@@ -14,6 +13,9 @@ var endPoint = {
   'updateProfile': '/api/user/updateProfile',
   'deleteFCMToken': '/api/user/deleteFCMToken',
   'manageAddress': '/api/user/manageAddress',
+
+  //Banners
+  'fetchBanners': '/api/banner/fetchBanners',
 
   //AppConfigs
   'fetchAppConfigByCommonType': '/api/appConfig/fetchAppConfigByCommonType',

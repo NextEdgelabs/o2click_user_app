@@ -2,21 +2,24 @@ class PromotionalBanner {
   final String id;
   final String banner;
   final DateTime? endDate;
-  final String route;
+  final String path;
+  final String link;
 
   PromotionalBanner({
     required this.id,
     required this.banner,
     this.endDate,
-    required this.route,
+    required this.path,
+    required this.link,
   });
 
   static PromotionalBanner jsonToBanner(Map banner) => PromotionalBanner(
         id: banner['_id'],
-        banner: banner['banner'],
+        banner: banner['imageUrl'],
         endDate: banner['endDate'] != null
             ? DateTime.parse(banner['endDate']).toLocal()
             : null,
-        route: banner['route'],
+        path: banner['path'] ?? '',
+        link: banner['link'] ?? '',
       );
 }

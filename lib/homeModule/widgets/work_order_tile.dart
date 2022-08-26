@@ -9,15 +9,15 @@ import 'package:o2click/workOrderModule/models/work_order_model.dart';
 
 import '../../fontSizes.dart';
 
-class ServiceRequestTile extends StatefulWidget {
-  ServiceRequestTile({required this.args});
-  final ServiceRequestTileArguments args;
+class WorkOrderTile extends StatefulWidget {
+  WorkOrderTile({required this.args});
+  final WorkOrderTileArguments args;
 
   @override
-  State<ServiceRequestTile> createState() => _ServiceRequestTileState();
+  State<WorkOrderTile> createState() => _WorkOrderTileState();
 }
 
-class _ServiceRequestTileState extends State<ServiceRequestTile> {
+class _WorkOrderTileState extends State<WorkOrderTile> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
@@ -213,7 +213,7 @@ class _ServiceRequestTileState extends State<ServiceRequestTile> {
                                 ),
                               Spacer(),
                               Text(
-                                  "\u20b9${widget.args.workOrder.amount.toStringAsFixed(2)} paid",
+                                  "\u20b9 ${widget.args.workOrder.amount.toStringAsFixed(2)} paid",
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!

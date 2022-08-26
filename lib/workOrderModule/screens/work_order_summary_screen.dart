@@ -664,9 +664,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                   buildRaisedButton(
                     dW,
                     dW * 0.12,
-                    () {
-                      createWorkOrder();
-                    },
+                    () => createWorkOrder(),
                     isSendingRequest
                         ? circularForButton(dW * 0.05)
                         : Text(

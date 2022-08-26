@@ -11,7 +11,7 @@ import 'package:o2click/commonWidgets/empty_widget.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/homeModule/models/promotional_banner_model.dart';
 import 'package:o2click/homeModule/providers/homeProvider.dart';
-import 'package:o2click/homeModule/widgets/service_request_tile.dart';
+import 'package:o2click/homeModule/widgets/work_order_tile.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/workOrderModule/models/work_order_model.dart';
@@ -43,7 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
   double tS = 0.0;
   int myIndex = 0;
   final _carouselController = CarouselController();
-  bool isFetching = false;
+  bool isFetchingOrders = false;
+  bool isFetchingBanners = false;
   List<PromotionalBanner> banners = [];
   List<WorkOrder> workOrders = [];
   String? notificationId;
@@ -113,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   fetchWorkOrdersByUserId() async {
     setState(() {
-      isFetching = true;
+      isFetchingOrders = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final serviceBody = {"type": '', "userRole": "Customer"};
@@ -126,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
       showSnackbar(response['message'], Colors.red);
     }
     setState(() {
-      isFetching = false;
+      isFetchingOrders = false;
     });
   }
 
@@ -150,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     autoPlay: true,
                     viewportFraction: 0.94,
                     autoPlayCurve: Curves.fastOutSlowIn,
-                    enableInfiniteScroll: true,
+                    enableInfiniteScroll: banners.length > 1,
                     enlargeCenterPage: true,
                     autoPlayAnimationDuration: Duration(milliseconds: 900),
                     autoPlayInterval: Duration(seconds: 6),
@@ -167,30 +168,31 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: banners.map((banner) {
-          int index = banners.indexWhere((b) => b.id == banner.id);
-          return Container(
-            width: index == myIndex ? 15 : 7.0,
-            height: 7.0,
-            margin: EdgeInsets.only(
-              top: 10.0,
-              left: 2,
-              right: 2,
-              bottom: 0.15,
-            ),
-            decoration: index == myIndex
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Theme.of(context).primaryColor,
-                  )
-                : BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).primaryColor.withOpacity(0.3)),
-          );
-        }).toList(),
-      )
+      if (banners.length > 1)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: banners.map((banner) {
+            int index = banners.indexWhere((b) => b.id == banner.id);
+            return Container(
+              width: index == myIndex ? 15 : 7.0,
+              height: 7.0,
+              margin: EdgeInsets.only(
+                top: 10.0,
+                left: 2,
+                right: 2,
+                bottom: 0.15,
+              ),
+              decoration: index == myIndex
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      color: Theme.of(context).primaryColor,
+                    )
+                  : BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).primaryColor.withOpacity(0.3)),
+            );
+          }).toList(),
+        )
     ]);
   }
 
@@ -213,10 +215,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  fetchBanners() async {
+    setState(() {
+      isFetchingBanners = true;
+    });
+    final user = Provider.of<AuthProvider>(context, listen: false).user;
+    final response = await Provider.of<HomeProvider>(context, listen: false)
+        .fetchBanners(accessToken: user.accessToken);
+    if (response['success']) {
+      setState(() {
+        isFetchingBanners = false;
+      });
+    } else {
+      fetchBanners();
+    }
+  }
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    fetchBanners();
     fetchWorkOrdersByUserId();
     fetchNewNotifcationCount();
     initNotifications();
@@ -295,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   physics: BouncingScrollPhysics(),
                   child: Column(
                     children: [
-                      showBanners(),
+                      if (banners.isNotEmpty) showBanners(),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: dW * 0.05),
                         child: Column(
@@ -308,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 width: dW,
                                 height: dW * 0.12,
                                 margin: EdgeInsets.only(
-                                    top: dW * 0.05, bottom: dW * 0.08),
+                                    top: dW * 0.07, bottom: dW * 0.08),
                                 padding: EdgeInsets.symmetric(
                                     vertical: dW * 0.03, horizontal: dW * 0.05),
                                 decoration: BoxDecoration(
@@ -345,12 +363,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fontWeight: FontWeight.w500,
                                       fontSize: tS * headline18,
                                     )),
-                            if (workOrders.isEmpty || isFetching)
+                            if (workOrders.isEmpty || isFetchingOrders)
                               Padding(
                                 padding: EdgeInsets.only(
-                                    top: dW * (isFetching ? 0.3 : 0.1)),
+                                    top: dW * (isFetchingOrders ? 0.3 : 0.1)),
                                 child: Center(
-                                    child: isFetching
+                                    child: isFetchingOrders
                                         ? CircularLoader(
                                             android: dW * 0.07, iOS: dW * 0.03)
                                         : Padding(
@@ -363,10 +381,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     'You haven\'t booked any service yet, book a service and avail discount and offers.'),
                                           )),
                               ),
-                            if (workOrders.isNotEmpty && !isFetching) ...[
+                            if (workOrders.isNotEmpty && !isFetchingOrders) ...[
                               ...workOrders
-                                  .map((workOrder) => ServiceRequestTile(
-                                      args: ServiceRequestTileArguments(
+                                  .map((workOrder) => WorkOrderTile(
+                                      args: WorkOrderTileArguments(
                                           workOrder: workOrder,
                                           fromHomeScreen: true)))
                                   .toList(),

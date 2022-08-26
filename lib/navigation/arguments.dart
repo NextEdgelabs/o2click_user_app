@@ -45,10 +45,10 @@ class CreateWorkOrderScreenArguments {
   CreateWorkOrderScreenArguments({required this.service});
 }
 
-class ServiceRequestTileArguments {
+class WorkOrderTileArguments {
   final WorkOrder workOrder;
   final bool fromHomeScreen;
-  ServiceRequestTileArguments(
+  WorkOrderTileArguments(
       {required this.workOrder, this.fromHomeScreen = false});
 }
 
