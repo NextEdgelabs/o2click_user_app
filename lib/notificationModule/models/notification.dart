@@ -4,6 +4,7 @@ class Notifications {
   final String userId;
   final String featureId;
   final String title;
+  final String body;
   final String? thumbnail;
   final String type;
   final DateTime createdAt;
@@ -18,6 +19,7 @@ class Notifications {
     required this.userId,
     this.featureId = '',
     required this.title,
+    required this.body,
     required this.thumbnail,
     required this.type,
     required this.createdAt,
@@ -30,8 +32,9 @@ class Notifications {
   static Notifications jsonToNotification(Map notificationData) =>
       Notifications(
         id: notificationData['_id'],
-        userId: notificationData['userId'],
+        userId: notificationData['customer'],
         title: notificationData['title'],
+        body: notificationData['body'] ?? '',
         thumbnail: notificationData['thumbnail'],
         type: notificationData['type'],
         createdAt: DateTime.parse(notificationData['createdAt']).toLocal(),

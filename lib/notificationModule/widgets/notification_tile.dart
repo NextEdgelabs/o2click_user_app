@@ -24,25 +24,27 @@ class _NotificationTileState extends State<NotificationTile> {
   double dW = 0.0;
   double tS = 0.0;
 
+  onNotificationTap() async {
+    if (widget.notification.type == 'Message') {
+      push(context, NamedRoute.chatScreen,
+          arguments: widget.notification.featureId);
+    }
+
+    await Provider.of<NotificationProvider>(context, listen: false)
+        .updateViewState(
+            notificationId: widget.notification.id,
+            accessToken: Provider.of<AuthProvider>(context, listen: false)
+                .user
+                .accessToken);
+  }
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     return GestureDetector(
-      onTap: () async {
-        if (widget.notification.type == 'Message') {
-          push(context, NamedRoute.chatScreen,
-              arguments: widget.notification.featureId);
-        }
-
-        await Provider.of<NotificationProvider>(context, listen: false)
-            .updateViewState(
-                notificationId: widget.notification.id,
-                accessToken: Provider.of<AuthProvider>(context, listen: false)
-                    .user
-                    .accessToken);
-      },
+      onTap: onNotificationTap,
       child: Container(
         width: dW,
         decoration: BoxDecoration(
@@ -55,8 +57,8 @@ class _NotificationTileState extends State<NotificationTile> {
         padding: EdgeInsets.only(
             left: dW * 0.05,
             right: dW * 0.05,
-            top: dW * 0.05,
-            bottom: dW * 0.01),
+            top: dW * 0.04,
+            bottom: dW * 0.025),
         child: Row(
           children: [
             Expanded(
@@ -70,34 +72,44 @@ class _NotificationTileState extends State<NotificationTile> {
                       fontSize: tS * headline16,
                       radius: dW * 0.1,
                       tS: tS),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(left: dW * 0.04),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(widget.notification.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2!
-                                  .copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline14,
-                                  )),
-                          SizedBox(height: dW * 0.04),
-                          Text(
-                              "${DateFormat('dd MMM, yyyy').format(widget.notification.createdAt)}, ${DateFormat.jm().format(widget.notification.createdAt)}",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2!
-                                  .copyWith(
-                                    color: Colors.black.withOpacity(0.5),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline12,
-                                  )),
-                        ],
-                      ),
+                  Container(
+                    width: dW * 0.7,
+                    padding: EdgeInsets.only(left: dW * 0.04),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.notification.title,
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline14,
+                                    )),
+                        if (widget.notification.body != '')
+                          Column(
+                            children: [
+                              SizedBox(height: dW * 0.01),
+                              Text(widget.notification.body,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * 13,
+                                      )),
+                            ],
+                          ),
+                        SizedBox(height: dW * 0.015),
+                        Text(
+                            "${DateFormat('dd MMM, yyyy').format(widget.notification.createdAt)}, ${DateFormat.jm().format(widget.notification.createdAt)}",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black.withOpacity(0.5),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 11,
+                                    )),
+                      ],
                     ),
                   ),
                 ],
