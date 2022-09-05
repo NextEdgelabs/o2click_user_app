@@ -144,6 +144,7 @@ class AuthProvider with ChangeNotifier {
           countryCode: responseData['result']['countryCode'],
           userRole: responseData['result']['role'],
           fcmToken: fcmToken,
+          walletBalance: responseData['result']['walletBalance'] ?? 0,
         );
         await storage.ready;
         storage.setItem(
@@ -194,6 +195,7 @@ class AuthProvider with ChangeNotifier {
           userRole: responseData['result']['userRole'],
           accessToken: responseData['accessToken'],
           avatar: responseData['result']['avatar'] ?? '',
+          walletBalance: responseData['result']['walletBalance'] ?? 0,
           fcmToken: userData['fcmToken'],
         );
         await storage.ready;
@@ -286,6 +288,7 @@ class AuthProvider with ChangeNotifier {
           avatar: responseData['result']['avatar'] == null
               ? ''
               : responseData['result']['avatar'],
+          walletBalance: responseData['result']['walletBalance'] ?? 0,
         );
         user = fetchedUser;
         notifyListeners();
@@ -339,6 +342,7 @@ class AuthProvider with ChangeNotifier {
         avatar: responseData['result']['avatar'] == null
             ? ''
             : responseData['result']['avatar'],
+        walletBalance: responseData['result']['walletBalance'] ?? 0,
       );
       user = fetchedUser;
       notifyListeners();
@@ -387,6 +391,7 @@ class AuthProvider with ChangeNotifier {
         avatar: responseData['result']['avatar'] == null
             ? ''
             : responseData['result']['avatar'],
+        walletBalance: responseData['result']['walletBalance'] ?? 0,
       );
       user = fetchedUser;
       notifyListeners();
@@ -437,6 +442,7 @@ class AuthProvider with ChangeNotifier {
           avatar: responseData['result']['avatar'] == null
               ? ''
               : responseData['result']['avatar'],
+          walletBalance: responseData['result']['walletBalance'] ?? 0,
         );
         user = fetchedUser;
         notifyListeners();

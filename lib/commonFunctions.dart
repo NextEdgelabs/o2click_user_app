@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 
 import 'main.dart';
+import 'transactionModule/models/transaction_model.dart';
 
 ImagePicker _picker = new ImagePicker();
 
@@ -244,3 +245,14 @@ openLocalDocument(String path) {
 
 hideKeyBoard(BuildContext context) =>
     FocusScope.of(context).requestFocus(FocusNode());
+
+String getTransactionTitle(Transaction transaction) {
+  return transaction.transactionFor == 'Work Order'
+      ? 'Paid for ${transaction.service!.name} service'
+      : transaction.transactionFor == 'Cashback'
+          ? 'Cashback received'
+          : (transaction.transactionFor == 'Work Order' &&
+                  transaction.transactionType == 'Credit')
+              ? 'Refund'
+              : '';
+}

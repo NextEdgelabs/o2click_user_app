@@ -12,6 +12,7 @@ class UserModal {
   List<Address> addresses;
   String? countryCode;
   String? userRole;
+  num walletBalance;
   UserModal({
     this.id = '',
     required this.fullName,
@@ -26,6 +27,7 @@ class UserModal {
     this.countryCode,
     this.userRole,
     this.fcmToken,
+    required this.walletBalance,
   });
 }
 

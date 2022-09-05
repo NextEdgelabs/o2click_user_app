@@ -1,6 +1,6 @@
 // var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
 
-var webApi = {'domain': 'http://192.168.0.4:7200'}; // DEV Atharv
+var webApi = {'domain': 'http://192.168.0.5:7200'}; // DEV Atharv
 
 var endPoint = {
   //Authentication
@@ -44,4 +44,7 @@ var endPoint = {
   'fetchUserNotifcation': '/api/notification/fetchUserNotifcation',
   'fetchNewNotifcationCount': '/api/notification/fetchNewNotifcationCount',
   'updateViewState': '/api/notification/updateViewState',
+
+  //Transaction
+  'fetchTransactionsByUserId': '/api/transaction/fetchTransactionsByUserId',
 };

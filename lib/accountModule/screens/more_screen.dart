@@ -151,6 +151,10 @@ class _MoreScreenState extends State<MoreScreen> {
                       svgIcon: 'assets/svgIcons/document_icon_thin.svg',
                       text: 'Service Status'),
                   customOptionTile(
+                      onTap: () => push(context, NamedRoute.walletScreen),
+                      svgIcon: 'assets/svgIcons/wallet.svg',
+                      text: 'Wallet'),
+                  customOptionTile(
                       onTap: () =>
                           push(context, NamedRoute.selectLanguageScreen),
                       svgIcon: 'assets/svgIcons/language_icon.svg',

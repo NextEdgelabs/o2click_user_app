@@ -137,8 +137,8 @@ class _HomeScreenState extends State<HomeScreen> {
         margin: EdgeInsets.only(
             top: dW * 0.04,
             bottom: dW * 0.005,
-            left: dW * 0.02,
-            right: dW * 0.02),
+            left: dW * 0.017,
+            right: dW * 0.017),
         height: dW * 0.4,
         child: Stack(
           children: [

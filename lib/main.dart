@@ -8,6 +8,7 @@ import 'package:o2click/chatModule/providers/chat_provider.dart';
 import 'package:o2click/navigation/navigationService.dart';
 import 'package:o2click/notificationModule/providers/notificationProvider.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:o2click/transactionModule/providers/transaction_provider.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:o2click/workOrderModule/screens/record_audio_note_screen.dart';
 import 'authModule/screens/on_board_screen.dart';
@@ -66,6 +67,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => WorkOrderProvider()),
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => TransactionProvider()),
       ],
       child: Consumer<ThemeNotifier>(
         builder: (context, theme, _) => MaterialApp(

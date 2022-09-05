@@ -24,6 +24,8 @@ import 'package:o2click/workOrderModule/screens/invoice_screen.dart';
 import '../accountModule/notification_setting_screen.dart';
 import '../accountModule/screens/legal_terms_screen.dart';
 import '../accountModule/screens/permission_screen.dart';
+import '../transactionModule/screens/transaction_detail_screen.dart';
+import '../transactionModule/screens/walletScreen.dart';
 import '../chatModule/screens/open_media_full_screen.dart';
 import '../commonWidgets/btm_nav_bar.dart';
 import '../notificationModule/screens/notification_screen.dart';
@@ -53,9 +55,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.homeScreen:
       return _getPageRoute(HomeScreen());
     case NamedRoute.onBoardingScreen:
-      return _getPageRoute(OnBoardScreen(
-        args: settings.arguments as OnBoardingScreenArguments,
-      ));
+      return _getPageRoute(
+          OnBoardScreen(args: settings.arguments as OnBoardingScreenArguments));
     case NamedRoute.servicesScreen:
       return _getPageRoute(ServicesScreen());
     case NamedRoute.createServiceRequestScreen:
@@ -77,6 +78,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceStatusScreen:
       return _getPageRoute(ServiceStatusScreen());
+    case NamedRoute.walletScreen:
+      return _getPageRoute(WalletScreen());
     case NamedRoute.selectAddressScreen:
       return _getPageRoute(SelectAddressScreen());
     case NamedRoute.selectLanguageScreen:
@@ -119,6 +122,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(DoneScreen());
     case NamedRoute.failScreen:
       return _getPageRoute(FailedScreen());
+    case NamedRoute.transactionDetailScreen:
+      return _getPageRoute(
+          TransactionDetailScreen(t_id: settings.arguments as String));
     default:
       return _getPageRoute(HomeScreen());
   }
