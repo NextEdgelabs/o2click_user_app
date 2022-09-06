@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/commonFunctions.dart';
+import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:provider/provider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonWidgets/custom_appbar.dart';
@@ -26,7 +27,10 @@ class _WalletScreenState extends State<WalletScreen> {
     setState(() {
       isLoading = true;
     });
-    user = Provider.of<AuthProvider>(context, listen: false).user;
+    final AuthProvider authProvider =
+        Provider.of<AuthProvider>(context, listen: false);
+    user = authProvider.user;
+    await authProvider.isUserExists(phone: user.phone);
     final response =
         await Provider.of<TransactionProvider>(context, listen: false)
             .fetchTransactionsByUserId(user.accessToken);
@@ -61,109 +65,116 @@ class _WalletScreenState extends State<WalletScreen> {
       ),
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Container(
-          height: dH,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: dW * 0.05),
-              Card(
-                margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
-                elevation: 1.7,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: dW * 0.05,
-                    vertical: dW * 0.04,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        width: dW * 0.4,
-                        child: Text('Available Balance',
-                            style:
-                                Theme.of(context).textTheme.headline3!.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: textScale * 16,
-                                      color: Color(0xFF3E3E3E),
-                                    )),
-                      ),
-                      Container(
-                        alignment: Alignment.centerRight,
-                        width: dW * 0.3,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                              '\u20B9 ' +
-                                  convertAmountString(
-                                      user.walletBalance.toDouble()),
-                              textAlign: TextAlign.right,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline4!
-                                  .copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: textScale * 24,
-                                    color: Theme.of(context).primaryColor,
-                                  )),
+        child: isLoading
+            ? Center(child: CircularLoader(android: dW * 0.07, iOS: 12))
+            : Container(
+                height: dH,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: dW * 0.05),
+                    Card(
+                      margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                      elevation: 1.7,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: dW * 0.05,
+                          vertical: dW * 0.04,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              width: dW * 0.4,
+                              child: Text('Available Balance',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline3!
+                                      .copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: textScale * 16,
+                                        color: Color(0xFF3E3E3E),
+                                      )),
+                            ),
+                            Container(
+                              alignment: Alignment.centerRight,
+                              width: dW * 0.3,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                    '\u20B9 ' +
+                                        convertAmountString(
+                                            user.walletBalance.toDouble()),
+                                    textAlign: TextAlign.right,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline4!
+                                        .copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: textScale * 24,
+                                          color: Theme.of(context).primaryColor,
+                                        )),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              // Card(
-              //   margin: EdgeInsets.only(top: dW * 0.05),
-              //   elevation: 1.7,
-              //   shape: RoundedRectangleBorder(
-              //       borderRadius: BorderRadius.circular(12)),
-              //   child: Padding(
-              //     padding: EdgeInsets.symmetric(
-              //       horizontal: dW * 0.05,
-              //       vertical: dW * 0.04,
-              //     ),
-              //     child: Column(
-              //       children: [
-              //         Text('Add money to wallet'),
-              //       ],
-              //     ),
-              //   ),
-              // ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: dW * 0.075,
-                  bottom: dW * 0.04,
-                  left: dW * 0.04,
-                  right: dW * 0.04,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Transaction history',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              fontSize: textScale * 20,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF5E5E5E),
-                            )),
+                    ),
+                    // Card(
+                    //   margin: EdgeInsets.only(top: dW * 0.05),
+                    //   elevation: 1.7,
+                    //   shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(12)),
+                    //   child: Padding(
+                    //     padding: EdgeInsets.symmetric(
+                    //       horizontal: dW * 0.05,
+                    //       vertical: dW * 0.04,
+                    //     ),
+                    //     child: Column(
+                    //       children: [
+                    //         Text('Add money to wallet'),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: dW * 0.075,
+                        bottom: dW * 0.04,
+                        left: dW * 0.04,
+                        right: dW * 0.04,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Transaction history',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    fontSize: textScale * 20,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF5E5E5E),
+                                  )),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                        child: ListView.builder(
+                      padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                      physics: BouncingScrollPhysics(),
+                      itemCount: transactions.length,
+                      itemBuilder: (context, i) => TransactionListTile(
+                        transaction: transactions[i],
+                        dW: dW,
+                        tS: textScale,
+                      ),
+                    )),
                   ],
                 ),
               ),
-              Expanded(
-                  child: ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-                physics: BouncingScrollPhysics(),
-                itemCount: transactions.length,
-                itemBuilder: (context, i) => TransactionListTile(
-                  transaction: transactions[i],
-                  dW: dW,
-                  tS: textScale,
-                ),
-              )),
-            ],
-          ),
-        ),
       ),
     );
   }
