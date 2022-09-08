@@ -36,7 +36,7 @@ class WorkOrderProvider with ChangeNotifier {
       notifyListeners();
       return response;
     } catch (e) {
-      return {'success': false, 'message': 'Failed to send service request'};
+      return {'success': false, 'message': 'Failed to place service request order'};
     }
   }
 

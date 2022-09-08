@@ -213,7 +213,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                 ),
                               Spacer(),
                               Text(
-                                  "\u20b9 ${widget.args.workOrder.amount.toStringAsFixed(2)} paid",
+                                  "\u20b9 ${widget.args.workOrder.totalAmount.toStringAsFixed(2)} paid",
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!
@@ -247,7 +247,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                     ),
                                   Spacer(),
                                   Text(
-                                      "\u20b9${widget.args.workOrder.amount.toStringAsFixed(2)} paid",
+                                      "\u20b9${widget.args.workOrder.totalAmount.toStringAsFixed(2)} paid",
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2!
@@ -279,7 +279,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                   ),
                                   Spacer(),
                                   Text(
-                                      "\u20b9${widget.args.workOrder.amount.toStringAsFixed(2)} paid",
+                                      "\u20b9${widget.args.workOrder.totalAmount.toStringAsFixed(2)} paid",
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2!

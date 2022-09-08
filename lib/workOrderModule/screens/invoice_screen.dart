@@ -408,7 +408,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         customerAddress: currentAddress,
         serviceAmount: serviceAmount.toDouble(),
         taxAmount:
-            widget.workOrder.amount.toDouble() - serviceAmount.toDouble());
+            widget.workOrder.totalAmount.toDouble() - serviceAmount.toDouble());
   }
 
   @override

@@ -76,7 +76,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     Provider.of<WorkOrderProvider>(context, listen: false)
         .insertServiceRequest(widget.args.workOrder);
-    push(context, NamedRoute.doneScreen);
+    pushAndRemoveUntil(context, NamedRoute.doneScreen);
   }
 
   getPayment() async {

@@ -164,7 +164,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                       Container(
                         width: dW * 0.15,
                         child: FittedBox(
-                          alignment: Alignment.centerRight,
+                          alignment: Alignment.centerLeft,
                           fit: BoxFit.scaleDown,
                           child: Text('\u20b9 ${cashAmount.toStringAsFixed(2)}',
                               style: Theme.of(context)
@@ -209,7 +209,9 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     if (placedServiceRequest == null) {
       Map<String, String> serviceBody = widget.args.body;
       Map<String, String> files = widget.args.files;
-      serviceBody['amount'] = totalAmount.toString();
+      serviceBody['totalAmount'] = totalAmount.toString();
+      serviceBody['cashAmount'] = cashAmount.toString();
+      serviceBody['walletAmount'] = walletAmount.toString();
       final response =
           await Provider.of<WorkOrderProvider>(context, listen: false)
               .createWorkOrder(
@@ -218,7 +220,23 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                   accessToken: user.accessToken);
       if (response['success']) {
         placedServiceRequest = response['result'];
-        // push(context, NamedRoute.doneScreen);
+        if (cashAmount > 0) {
+          push(context, NamedRoute.paymentScreen,
+              arguments: PaymentScreenArguments(
+                  amount: totalAmount,
+                  rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
+                      .razorPayId,
+                  rzpOrderId: placedServiceRequest!.rzpOrderId,
+                  workOrder: placedServiceRequest!,
+                  user: user));
+        } else {
+          pushAndRemoveUntil(context, NamedRoute.doneScreen);
+        }
+      } else {
+        showSnackbar(response['message'], Colors.red);
+      }
+    } else {
+      if (cashAmount > 0) {
         push(context, NamedRoute.paymentScreen,
             arguments: PaymentScreenArguments(
                 amount: totalAmount,
@@ -228,17 +246,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                 workOrder: placedServiceRequest!,
                 user: user));
       } else {
-        showSnackbar(response['message'], Colors.red);
+        pushAndRemoveUntil(context, NamedRoute.doneScreen);
       }
-    } else {
-      push(context, NamedRoute.paymentScreen,
-          arguments: PaymentScreenArguments(
-              amount: totalAmount,
-              rayzorPayId:
-                  Provider.of<AuthProvider>(context, listen: false).razorPayId,
-              rzpOrderId: placedServiceRequest!.rzpOrderId,
-              workOrder: placedServiceRequest!,
-              user: user));
     }
     setState(() {
       isSendingRequest = false;
@@ -294,6 +303,9 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
         Provider.of<AuthProvider>(context, listen: false);
     user = authProvider.user;
     await authProvider.isUserExists(phone: user.phone);
+    setState(() {
+      user = authProvider.user;
+    });
     if (user.walletBalance <= 0) {
       setState(() {
         isWalletApplied = false;
@@ -327,8 +339,11 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
         (selectedServiceAmount * (Provider.of<AuthProvider>(context).tax / 2)) /
             100;
     totalAmount = selectedServiceAmount + SGSTAmount + CGSTAmount;
-    walletAmount =
-        user.walletBalance >= totalAmount ? totalAmount : user.walletBalance;
+    walletAmount = isWalletApplied
+        ? (user.walletBalance >= totalAmount)
+            ? totalAmount
+            : user.walletBalance
+        : 0;
     cashAmount = totalAmount - walletAmount;
     user = Provider.of<AuthProvider>(context).user;
     Address? defaultAddress = getDefaultAddress();
@@ -448,7 +463,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                 child: Row(
                                   children: [
                                     Text(
-                                      'Available Balance  :   ',
+                                      'Available Credits  :   ',
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline1!
@@ -498,7 +513,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                       child: priceSummaryContainer(),
                     ),
                     Container(
-                        margin: EdgeInsets.only(top: dW * 0.03),
+                        margin:
+                            EdgeInsets.only(top: dW * 0.05, left: dW * 0.01),
                         width: dW,
                         child: Column(
                           children: [
@@ -651,7 +667,9 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                     isSendingRequest
                         ? circularForButton(dW * 0.05)
                         : Text(
-                            'Pay \u20b9 ${cashAmount.toStringAsFixed(2)}',
+                            cashAmount <= 0
+                                ? 'Place service request'
+                                : 'Pay \u20b9 ${cashAmount.toStringAsFixed(2)}',
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
                                       fontSize: tS * 16,

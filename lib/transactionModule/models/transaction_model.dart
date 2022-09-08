@@ -9,7 +9,9 @@ class Transaction {
   // String rzpOrderId;
   // String rzpPaymentId;
   // String paidSuccesOn;
-  num amount;
+  num totalAmount;
+  num cashAmount;
+  num walletAmount;
   num currentBalance;
   String? workOrder;
   Service? service;
@@ -24,7 +26,9 @@ class Transaction {
     // required this.rzpOrderId,
     // required this.rzpPaymentId,
     // required this.paidSuccesOn,
-    required this.amount,
+    required this.totalAmount,
+    required this.cashAmount,
+    required this.walletAmount,
     required this.currentBalance,
     required this.workOrder,
     required this.service,
@@ -37,7 +41,9 @@ class Transaction {
         transactionStatus: t['transactionStatus'],
         transactionMedium: t['transactionMedium'],
         transactionFor: t['transactionFor'] ?? 'Work Order',
-        amount: t['amount'] ?? 0,
+        totalAmount: t['totalAmount'] ?? 0,
+        cashAmount: t['cashAmount'] ?? 0,
+        walletAmount: t['walletAmount'] ?? 0,
         currentBalance: t['currentBalance'] ?? 0,
         workOrder: t['workOrder'] ?? '',
         service:

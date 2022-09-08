@@ -684,6 +684,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                             DateFormat('dd-MMM-yyyy')
                                                 .format(selectedDate);
                                       });
+                                      hideKeyBoard(context);
                                     }
                                   });
                           },
@@ -842,7 +843,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
               child: buildRaisedButton(
                 dW,
                 dW * 0.12,
-                () => goToSummaryScreen(),
+                goToSummaryScreen,
                 isSendingRequest
                     ? circularForButton(dW * 0.05)
                     : Text(

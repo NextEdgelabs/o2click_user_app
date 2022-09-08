@@ -86,7 +86,8 @@ class TransactionListTile extends StatelessWidget {
                                 ? '+ '
                                 : '- ') +
                             '\u20B9 ' +
-                            convertAmountString(transaction.amount.toDouble()),
+                            convertAmountString(
+                                transaction.totalAmount.toDouble()),
                         textAlign: TextAlign.right,
                         style: Theme.of(context).textTheme.headline1!.copyWith(
                             fontWeight: FontWeight.w600,

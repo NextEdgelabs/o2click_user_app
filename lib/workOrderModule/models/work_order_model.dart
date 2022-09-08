@@ -10,7 +10,9 @@ class WorkOrder {
   String serviceStatus;
   final Service service;
   final DateTime dueDate;
-  final num amount;
+  final num totalAmount;
+  final num walletAmount;
+  final num cashAmount;
   final String invoice;
   final String chatRoomId;
   final String rzpOrderId;
@@ -32,7 +34,9 @@ class WorkOrder {
     required this.serviceStatus,
     required this.service,
     required this.dueDate,
-    required this.amount,
+    required this.totalAmount,
+    required this.walletAmount,
+    required this.cashAmount,
     required this.invoice,
     required this.chatRoomId,
     required this.rzpOrderId,
@@ -65,7 +69,9 @@ class WorkOrder {
           ? DateTime.parse(requestData['cancelledOn']).toLocal()
           : null,
       createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
-      amount: requestData['amount'],
+      totalAmount: requestData['totalAmount'] ?? 0,
+      walletAmount: requestData['walletAmount'] ?? 0,
+      cashAmount: requestData['cashAmount'] ?? 0,
       isUrgent: requestData['isUrgent'] ?? false,
       invoice: requestData['invoice'] ?? '',
       feedback: requestData['feedback'],

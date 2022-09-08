@@ -1,6 +1,7 @@
 // var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
+// var webApi = {'domain': 'http://3.109.198.135:4444'}; //PROD
 
-var webApi = {'domain': 'http://192.168.0.5:7200'}; // DEV Atharv
+var webApi = {'domain': 'http://192.168.0.100:4444'}; // DEV Atharv
 
 var endPoint = {
   //Authentication

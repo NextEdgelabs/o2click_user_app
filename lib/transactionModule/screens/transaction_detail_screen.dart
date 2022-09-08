@@ -53,6 +53,42 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         ),
       );
 
+  paidByRow(String paidBy, String svg, num amount) => Padding(
+        padding: EdgeInsets.only(top: dW * 0.03),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                svgIcon(svg
+                    // transaction.transactionMedium == 'Wallet'
+                    //   ? 'wallet'
+                    //   : 'bank'
+                    ),
+                SizedBox(width: dW * 0.03),
+                Text(
+                  paidBy,
+                  // transaction.transactionMedium == 'Wallet'
+                  //     ? 'Wallet'
+                  //     : 'Bank Account',
+                  style: headerStyle(Color(0xFF5E5E5E)),
+                )
+              ],
+            ),
+            Spacer(),
+            Text(
+              '\u20B9 ' + convertAmountString(amount.toDouble()),
+              style: Theme.of(context).textTheme.headline1!.copyWith(
+                    fontSize: textScale * 15,
+                    fontWeight: FontWeight.w500,
+                    color: greyTextColor,
+                  ),
+            )
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
@@ -114,14 +150,14 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                                     //         : '- ') +
                                     '\u20B9 ' +
                                         convertAmountString(
-                                            transaction.amount.toDouble()),
+                                            transaction.totalAmount.toDouble()),
                                     textAlign: TextAlign.right,
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline1!
                                         .copyWith(
                                             fontWeight: FontWeight.w600,
-                                            fontSize: textScale * 20,
+                                            fontSize: textScale * 18,
                                             color:
                                                 transaction.transactionType ==
                                                         'Credit'
@@ -199,41 +235,29 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                             ),
                           ),
                           Text(
-                            transaction.id
-                                .substring(transaction.id.length - 7,
-                                    transaction.id.length)
-                                .toUpperCase(),
+                            '#' +
+                                transaction.id
+                                    .substring(transaction.id.length - 7,
+                                        transaction.id.length)
+                                    .toUpperCase(),
                             style: headerStyle(Color(0xFF5E5E5E)),
                           ),
                           Padding(
                             padding: EdgeInsets.only(
                               top: dW * 0.04,
-                              bottom: dW * 0.02,
+                              // bottom: dW * 0.02,
                             ),
                             child:
                                 Text('Debited From', style: fadedHeaderStyle()),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  svgIcon(
-                                      transaction.transactionMedium == 'Wallet'
-                                          ? 'wallet'
-                                          : 'bank'),
-                                  SizedBox(width: dW * 0.03),
-                                  Text(
-                                    transaction.transactionMedium == 'Wallet'
-                                        ? 'Wallet'
-                                        : 'Bank Account',
-                                    style: headerStyle(Color(0xFF5E5E5E)),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
+                          if (transaction.transactionMedium == 'Hybrid' ||
+                              transaction.transactionMedium == 'Wallet')
+                            paidByRow(
+                                'Wallet', 'wallet', transaction.walletAmount),
+                          if (transaction.transactionMedium == 'Hybrid' ||
+                              transaction.transactionMedium == 'Cash')
+                            paidByRow(
+                                'Bank Account', 'bank', transaction.cashAmount),
                         ],
                       )),
                 ),

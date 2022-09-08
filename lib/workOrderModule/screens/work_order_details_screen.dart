@@ -963,7 +963,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   Spacer(),
                   RichText(
                       text: TextSpan(
-                          text: '\u20b9${workOrder.amount.toStringAsFixed(2)} ',
+                          text: '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)} ',
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,

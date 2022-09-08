@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:o2click/authModule/model/userModel.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:provider/provider.dart';
 
 import '../../commonWidgets/raised_button.dart';
 
-class DoneScreen extends StatelessWidget {
+class DoneScreen extends StatefulWidget {
   const DoneScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DoneScreen> createState() => _DoneScreenState();
+}
+
+class _DoneScreenState extends State<DoneScreen> {
+  refreshUser() async {
+    final AuthProvider authProvider =
+        Provider.of<AuthProvider>(context, listen: false);
+    final UserModal user = authProvider.user;
+    authProvider.isUserExists(phone: user.phone);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    refreshUser();
+  }
 
   @override
   Widget build(BuildContext context) {
