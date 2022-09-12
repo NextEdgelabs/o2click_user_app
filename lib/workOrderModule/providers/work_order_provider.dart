@@ -14,6 +14,28 @@ class WorkOrderProvider with ChangeNotifier {
   List<WorkOrder> get completedWorkOrders => [..._completedWorkOrders];
   List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
 
+  checkEligibiltyForInstantCashbackDiscount(
+      String accessToken, num totalAmount) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['checkEligibiltyForInstantCashbackDiscount']}';
+
+      final response = await RemoteServices.httpRequest(
+          method: 'POST',
+          url: url,
+          body: {'totalAmount': totalAmount},
+          accessToken: accessToken);
+
+      return response;
+    } catch (e) {
+      return {
+        'success': false,
+        'isEligible': false,
+        'message': 'Failed to fetch service requests'
+      };
+    }
+  }
+
   createWorkOrder(
       {required Map<String, String> serviceBody,
       required Map<String, String> files,
@@ -36,7 +58,10 @@ class WorkOrderProvider with ChangeNotifier {
       notifyListeners();
       return response;
     } catch (e) {
-      return {'success': false, 'message': 'Failed to place service request order'};
+      return {
+        'success': false,
+        'message': 'Failed to place service request order'
+      };
     }
   }
 

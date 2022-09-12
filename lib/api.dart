@@ -1,7 +1,8 @@
-// var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
-// var webApi = {'domain': 'http://3.109.198.135:4444'}; //PROD
+var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
+// var webApi = {'domain': 'http://3.109.198.135:4444'}; //DEV
 
-var webApi = {'domain': 'http://192.168.0.100:4444'}; // DEV Atharv
+// var webApi = {'domain': 'http://192.168.1.38:4444'}; // DEV Atharv HOME
+// var webApi = {'domain': 'http://192.168.0.4:4444'}; // DEV Atharv
 
 var endPoint = {
   //Authentication
@@ -36,6 +37,8 @@ var endPoint = {
       '/api/workOrder/updateWorkOrderTransactionStatus',
   'updateWorkOrderStatus': '/api/workOrder/updateWorkOrderStatus',
   'submitFeedback': '/api/workOrder/submitFeedback',
+  'checkEligibiltyForInstantCashbackDiscount':
+      '/api/workOrder/checkEligibiltyForInstantCashbackDiscount',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',

@@ -35,6 +35,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
+  bool isFetching = false;
   bool isSendingRequest = false;
   bool agreed = false;
   num SGSTAmount = 0;
@@ -45,6 +46,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   bool isWalletApplied = false;
   num cashAmount = 0;
   num walletAmount = 0;
+  num discountedAmount = 0;
 
   TextStyle headerStyle() => Theme.of(context).textTheme.headline2!.copyWith(
         color: Colors.black,
@@ -78,9 +80,18 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // SizedBox(
+                  //   width: dW * 0.04,
+                  //   child: Text(":",
+                  //       style: Theme.of(context).textTheme.headline2!.copyWith(
+                  //             color: color,
+                  //             fontWeight: FontWeight.w400,
+                  //             fontSize: tS * 14,
+                  //           )),
+                  // ),
                   SizedBox(
-                    width: dW * 0.05,
-                    child: Text(minus ? ":  -  " : ":",
+                    width: dW * 0.04,
+                    child: Text(minus ? "-" : " ",
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: color,
                               fontWeight: FontWeight.w400,
@@ -128,12 +139,22 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                 'Express Service',
                 (widget.args.service.price['express'] -
                     widget.args.service.price['normal']),
-                greenPrimary),
+                Theme.of(context).primaryColor),
+          if (discountedAmount > 0)
+            priceListRow(
+                'Cashback Discount', discountedAmount, greenPrimary, true),
+          Padding(
+            padding: EdgeInsets.only(top: 3),
+            child: Divider(
+                thickness: 0.5,
+                height: null,
+                color: Colors.grey.withOpacity(0.3)),
+          ),
+          priceListRow('Subtotal', totalAmount - SGSTAmount - CGSTAmount),
           priceListRow('SGST', SGSTAmount),
           priceListRow('CGST', CGSTAmount),
           if (isWalletApplied)
-            priceListRow('Wallet Credits', walletAmount,
-                Theme.of(context).primaryColor, true),
+            priceListRow('Wallet Credits', walletAmount, greenPrimary, true),
           Divider(thickness: 1, color: Colors.grey.withOpacity(0.6)),
           Padding(
             padding: EdgeInsets.only(top: dW * 0.02),
@@ -151,20 +172,20 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                        width: dW * 0.05,
-                        child: Text(":",
-                            style:
-                                Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: tS * 14,
-                                    )),
-                      ),
+                      // SizedBox(
+                      //   width: dW * 0.05,
+                      //   child: Text(":",
+                      //       style:
+                      //           Theme.of(context).textTheme.headline2!.copyWith(
+                      //                 color: Theme.of(context).primaryColor,
+                      //                 fontWeight: FontWeight.w500,
+                      //                 fontSize: tS * 14,
+                      //               )),
+                      // ),
                       Container(
-                        width: dW * 0.15,
+                        // width: dW * 0.2,
                         child: FittedBox(
-                          alignment: Alignment.centerLeft,
+                          alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,
                           child: Text('\u20b9 ${cashAmount.toStringAsFixed(2)}',
                               style: Theme.of(context)
@@ -173,7 +194,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                   .copyWith(
                                     color: Theme.of(context).primaryColor,
                                     fontWeight: FontWeight.w500,
-                                    fontSize: tS * 15,
+                                    fontSize: tS * 16,
                                   )),
                         ),
                       ),
@@ -212,12 +233,17 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       serviceBody['totalAmount'] = totalAmount.toString();
       serviceBody['cashAmount'] = cashAmount.toString();
       serviceBody['walletAmount'] = walletAmount.toString();
+      serviceBody['cashbackAmount'] = discountedAmount.toString();
+      serviceBody['cashbackGiven'] = (discountedAmount > 0).toString();
+      serviceBody['wasInstantCashback'] = (discountedAmount > 0).toString();
+
       final response =
           await Provider.of<WorkOrderProvider>(context, listen: false)
               .createWorkOrder(
                   serviceBody: serviceBody,
                   files: files,
                   accessToken: user.accessToken);
+
       if (response['success']) {
         placedServiceRequest = response['result'];
         if (cashAmount > 0) {
@@ -299,22 +325,54 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   }
 
   init() async {
+    setState(() {
+      isFetching = true;
+    });
     final AuthProvider authProvider =
         Provider.of<AuthProvider>(context, listen: false);
     user = authProvider.user;
     await authProvider.isUserExists(phone: user.phone);
-    setState(() {
-      user = authProvider.user;
-    });
-    if (user.walletBalance <= 0) {
-      setState(() {
-        isWalletApplied = false;
-      });
-    } else {
-      setState(() {
-        isWalletApplied = true;
-      });
+    user = authProvider.user;
+
+    num selectedServiceAmount = (widget.args.isExpressDelivery
+        ? widget.args.service.price['express']
+        : widget.args.service.price['normal']);
+
+    final response =
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .checkEligibiltyForInstantCashbackDiscount(
+                user.accessToken, selectedServiceAmount);
+//
+    if (response['success'] && response['isEligible']) {
+      discountedAmount = response['discountedAmount'];
     }
+    totalAmount = selectedServiceAmount - discountedAmount;
+    SGSTAmount = (totalAmount *
+            (Provider.of<AuthProvider>(context, listen: false).tax / 2)) /
+        100;
+    CGSTAmount = (totalAmount *
+            (Provider.of<AuthProvider>(context, listen: false).tax / 2)) /
+        100;
+    totalAmount = totalAmount + SGSTAmount + CGSTAmount;
+
+    if (user.walletBalance <= 0) {
+      isWalletApplied = false;
+    } else {
+      isWalletApplied = true;
+    }
+
+    walletAmount = isWalletApplied
+        ? (user.walletBalance >= totalAmount)
+            ? totalAmount
+            : user.walletBalance
+        : 0;
+    cashAmount = totalAmount - walletAmount;
+
+    user = authProvider.user;
+
+    setState(() {
+      isFetching = false;
+    });
   }
 
   @override
@@ -328,17 +386,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
-    num selectedServiceAmount = (widget.args.isExpressDelivery
-        ? widget.args.service.price['express']
-        : widget.args.service.price['normal']);
 
-    SGSTAmount =
-        (selectedServiceAmount * (Provider.of<AuthProvider>(context).tax / 2)) /
-            100;
-    CGSTAmount =
-        (selectedServiceAmount * (Provider.of<AuthProvider>(context).tax / 2)) /
-            100;
-    totalAmount = selectedServiceAmount + SGSTAmount + CGSTAmount;
     walletAmount = isWalletApplied
         ? (user.walletBalance >= totalAmount)
             ? totalAmount
@@ -370,323 +418,355 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
         ),
-        body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-          child: Column(
-            children: [
-              Expanded(
-                  child: SizedBox(
-                child: SingleChildScrollView(
-                    child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        body: isFetching
+            ? Container(
+                height: dH,
+                width: dW,
+                child: Center(
+                  child: CircularLoader(android: dW * 0.07, iOS: 12),
+                ))
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                child: Column(
                   children: [
-                    SizedBox(height: dW * 0.05),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                            height: dW * 0.17,
-                            width: dW * 0.31,
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    width: 1,
-                                    color: Theme.of(context).primaryColor),
-                                borderRadius: BorderRadius.circular(7)),
-                            child: widget.args.service.imageUrl != ''
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(7),
-                                    child: Image.network(
-                                        widget.args.service.imageUrl,
-                                        fit: BoxFit.cover),
-                                  )
-                                : ClipRRect(
-                                    borderRadius: BorderRadius.circular(7),
-                                    child: Image.asset(
-                                        'assets/placeholders/placeholder.jpg',
-                                        fit: BoxFit.cover),
-                                  )),
-                        Padding(
-                          padding: EdgeInsets.only(left: dW * 0.04),
+                    Expanded(
+                        child: SizedBox(
+                      child: SingleChildScrollView(
                           child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: dW * 0.05),
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${widget.args.service.name} Service',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2
-                                      ?.copyWith(
-                                        fontSize: tS * headline16,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
-                                      )),
-                              Padding(
-                                padding: EdgeInsets.only(top: dW * 0.015),
-                                child: Text(
-                                    "\u20b9${widget.args.service.price['normal']}",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline2
-                                        ?.copyWith(
-                                          fontSize: tS * headline12,
-                                          fontWeight: FontWeight.w500,
-                                          color: Theme.of(context).primaryColor,
+                              Container(
+                                  height: dW * 0.17,
+                                  width: dW * 0.31,
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                          width: 1,
+                                          color:
+                                              Theme.of(context).primaryColor),
+                                      borderRadius: BorderRadius.circular(7)),
+                                  child: widget.args.service.imageUrl != ''
+                                      ? ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(7),
+                                          child: Image.network(
+                                              widget.args.service.imageUrl,
+                                              fit: BoxFit.cover),
+                                        )
+                                      : ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(7),
+                                          child: Image.asset(
+                                              'assets/placeholders/placeholder.jpg',
+                                              fit: BoxFit.cover),
                                         )),
-                              )
-                            ],
-                          ),
-                        )
-                      ],
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: dW * 0.1),
-                      child: Container(
-                          width: dW,
-                          padding: EdgeInsets.only(
-                            left: dW * 0.04,
-                            right: dW * 0.04,
-                            top: dW * 0.03,
-                            bottom: dW * 0.02,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(
-                                width: 1, color: Colors.grey.withOpacity(0.12)),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: thisBoxShadow(),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text('Pay Using Wallet', style: headerStyle()),
                               Padding(
-                                padding: EdgeInsets.only(top: dW * 0.01),
-                                child: Row(
+                                padding: EdgeInsets.only(left: dW * 0.04),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Available Credits  :   ',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline1!
-                                          .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: tS * 16,
-                                            color: greyTextColor2,
-                                          ),
-                                    ),
-                                    Text(
-                                      '\u20B9 ${user.walletBalance}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline1!
-                                          .copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: tS * 16,
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                          ),
-                                    ),
-                                    Spacer(),
-                                    Switch.adaptive(
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.padded,
-                                      value: isWalletApplied,
-                                      onChanged: (val) =>
-                                          user.walletBalance <= 0
-                                              ? showSnackbar(
-                                                  'Insufficient wallet balance',
-                                                  Colors.red)
-                                              : setState(() {
-                                                  isWalletApplied =
-                                                      !isWalletApplied;
-                                                }),
-                                      activeColor: Color(0xFF3B82F6),
-                                    ),
+                                    Text('${widget.args.service.name} Service',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline2
+                                            ?.copyWith(
+                                              fontSize: tS * headline16,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.black,
+                                            )),
+                                    Padding(
+                                      padding: EdgeInsets.only(top: dW * 0.015),
+                                      child: Text(
+                                          "\u20b9${widget.args.service.price['normal']}",
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline2
+                                              ?.copyWith(
+                                                fontSize: tS * headline12,
+                                                fontWeight: FontWeight.w500,
+                                                color: Theme.of(context)
+                                                    .primaryColor,
+                                              )),
+                                    )
                                   ],
                                 ),
                               )
                             ],
-                          )),
-                    ),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.08),
-                      child: priceSummaryContainer(),
-                    ),
-                    Container(
-                        margin:
-                            EdgeInsets.only(top: dW * 0.05, left: dW * 0.01),
-                        width: dW,
-                        child: Column(
-                          children: [
-                            Text(
-                                'Review your service details and address to avoid cancellations',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2
-                                    ?.copyWith(
-                                      fontSize: tS * 13,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.black,
-                                    )),
-                          ],
-                        )),
-                    Padding(
-                      padding:
-                          EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
-                      child: Divider(
-                          thickness: 0.7, color: Colors.grey.withOpacity(0.5)),
-                    ),
-                    defaultAddress != null
-                        ? Row(
-                            children: [
-                              SvgPicture.asset(
-                                  'assets/svgIcons/location_icon.svg',
-                                  height: dW * 0.06),
-                              Text('  ${defaultAddress.type}  ',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2
-                                      ?.copyWith(
-                                        fontSize: tS * headline14,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
-                                      )),
-                              Container(
-                                width: dW * 0.5,
-                                child: Text(getFullAddress(defaultAddress),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline2
-                                        ?.copyWith(
-                                          fontSize: tS * headline12,
-                                          fontWeight: FontWeight.w200,
-                                          color: Colors.black,
-                                        )),
-                              ),
-                              Spacer(),
-                              GestureDetector(
-                                onTap: () => push(
-                                    context, NamedRoute.selectAddressScreen),
-                                child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: dW * 0.022,
-                                        vertical: dW * 0.01),
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        border: Border.all(
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                            width: 1),
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
-                                    child: Text("Change",
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: dW * 0.1),
+                            child: Container(
+                                width: dW,
+                                padding: EdgeInsets.only(
+                                  left: dW * 0.04,
+                                  right: dW * 0.04,
+                                  top: dW * 0.03,
+                                  bottom: dW * 0.02,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                      width: 1,
+                                      color: Colors.grey.withOpacity(0.12)),
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: thisBoxShadow(),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text('Pay Using Wallet',
+                                        style: headerStyle()),
+                                    Padding(
+                                      padding: EdgeInsets.only(top: dW * 0.01),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            'Available Credits  :   ',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headline1!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: tS * 16,
+                                                  color: greyTextColor2,
+                                                ),
+                                          ),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Container(
+                                              alignment: Alignment.centerLeft,
+                                              width: dW * 0.2,
+                                              child: Text(
+                                                // '\u20B9 ${(user.walletBalance)}',
+                                                '\u20B9 ${convertAmountString(user.walletBalance.toDouble())}',
+                                                maxLines: 1,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .headline1!
+                                                    .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: tS * 16,
+                                                      color: Theme.of(context)
+                                                          .primaryColor,
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                          Spacer(),
+                                          Switch.adaptive(
+                                            materialTapTargetSize:
+                                                MaterialTapTargetSize.padded,
+                                            value: isWalletApplied,
+                                            onChanged: (val) => user
+                                                        .walletBalance <=
+                                                    0
+                                                ? showSnackbar(
+                                                    'Insufficient wallet balance',
+                                                    Colors.red)
+                                                : setState(() {
+                                                    isWalletApplied =
+                                                        !isWalletApplied;
+                                                  }),
+                                            activeColor: Color(0xFF3B82F6),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                )),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                bottom: dW * 0.02, top: dW * 0.08),
+                            child: priceSummaryContainer(),
+                          ),
+                          Container(
+                              margin: EdgeInsets.only(
+                                  top: dW * 0.05, left: dW * 0.01),
+                              width: dW,
+                              child: Column(
+                                children: [
+                                  Text(
+                                      'Review your service details and address to avoid cancellations',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2
+                                          ?.copyWith(
+                                            fontSize: tS * 13,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.black,
+                                          )),
+                                ],
+                              )),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: dW * 0.03, bottom: dW * 0.03),
+                            child: Divider(
+                                thickness: 0.7,
+                                color: Colors.grey.withOpacity(0.5)),
+                          ),
+                          defaultAddress != null
+                              ? Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                        'assets/svgIcons/location_icon.svg',
+                                        height: dW * 0.06),
+                                    Text('  ${defaultAddress.type}  ',
                                         style: Theme.of(context)
                                             .textTheme
-                                            .headline2!
-                                            .copyWith(
-                                              color: Theme.of(context)
-                                                  .primaryColor,
+                                            .headline2
+                                            ?.copyWith(
+                                              fontSize: tS * headline14,
                                               fontWeight: FontWeight.w500,
-                                              fontSize: tS * headline12,
-                                            ))),
-                              )
-                            ],
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add,
-                                  color: Theme.of(context).primaryColor,
-                                  size: dW * 0.04),
-                              GestureDetector(
-                                onTap: () => push(
-                                    context, NamedRoute.selectAddressScreen),
-                                child: Text(' Add address',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline2
-                                        ?.copyWith(
-                                          fontSize: tS * headline16,
-                                          fontWeight: FontWeight.w500,
-                                          color: Theme.of(context).primaryColor,
-                                        )),
-                              ),
-                            ],
-                          )
-                  ],
-                )),
-              )),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: dW * 0.03),
-                child: Column(children: [
-                  Row(
-                    children: [
-                      Checkbox(
-                          fillColor: MaterialStateProperty.all(Colors.green),
-                          side: BorderSide(color: Colors.grey),
-                          value: agreed,
-                          onChanged: (val) {
-                            setState(() {
-                              agreed = val!;
-                            });
-                          }),
-                      GestureDetector(
-                        onTap: () => push(context, NamedRoute.legalTermsScreen),
-                        child: RichText(
-                            text: TextSpan(
-                                text: "I agree to the ",
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headline2
-                                    ?.copyWith(
-                                      fontSize: tS * headline12,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.grey,
+                                              color: Colors.black,
+                                            )),
+                                    Container(
+                                      width: dW * 0.5,
+                                      child: Text(
+                                          getFullAddress(defaultAddress),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline2
+                                              ?.copyWith(
+                                                fontSize: tS * headline12,
+                                                fontWeight: FontWeight.w200,
+                                                color: Colors.black,
+                                              )),
                                     ),
-                                children: [
-                              TextSpan(
-                                  text: "Terms of Services*",
+                                    Spacer(),
+                                    GestureDetector(
+                                      onTap: () => push(context,
+                                          NamedRoute.selectAddressScreen),
+                                      child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: dW * 0.022,
+                                              vertical: dW * 0.01),
+                                          decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Theme.of(context)
+                                                      .primaryColor,
+                                                  width: 1),
+                                              borderRadius:
+                                                  BorderRadius.circular(10)),
+                                          child: Text("Change",
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .headline2!
+                                                  .copyWith(
+                                                    color: Theme.of(context)
+                                                        .primaryColor,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: tS * headline12,
+                                                  ))),
+                                    )
+                                  ],
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add,
+                                        color: Theme.of(context).primaryColor,
+                                        size: dW * 0.04),
+                                    GestureDetector(
+                                      onTap: () => push(context,
+                                          NamedRoute.selectAddressScreen),
+                                      child: Text(' Add address',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline2
+                                              ?.copyWith(
+                                                fontSize: tS * headline16,
+                                                fontWeight: FontWeight.w500,
+                                                color: Theme.of(context)
+                                                    .primaryColor,
+                                              )),
+                                    ),
+                                  ],
+                                )
+                        ],
+                      )),
+                    )),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: dW * 0.03),
+                      child: Column(children: [
+                        Row(
+                          children: [
+                            Checkbox(
+                                fillColor:
+                                    MaterialStateProperty.all(Colors.green),
+                                side: BorderSide(color: Colors.grey),
+                                value: agreed,
+                                onChanged: (val) {
+                                  setState(() {
+                                    agreed = val!;
+                                  });
+                                }),
+                            GestureDetector(
+                              onTap: () =>
+                                  push(context, NamedRoute.legalTermsScreen),
+                              child: RichText(
+                                  text: TextSpan(
+                                      text: "I agree to the ",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2
+                                          ?.copyWith(
+                                            fontSize: tS * headline12,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.grey,
+                                          ),
+                                      children: [
+                                    TextSpan(
+                                        text: "Terms of Services*",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline2
+                                            ?.copyWith(
+                                              fontSize: tS * headline12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Colors.blue,
+                                            ))
+                                  ])),
+                            )
+                          ],
+                        ),
+                        buildRaisedButton(
+                          dW,
+                          dW * 0.12,
+                          createWorkOrder,
+                          isSendingRequest
+                              ? circularForButton(dW * 0.05)
+                              : Text(
+                                  cashAmount <= 0
+                                      ? 'Place service request'
+                                      : 'Pay \u20b9 ${cashAmount.toStringAsFixed(2)}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2
                                       ?.copyWith(
-                                        fontSize: tS * headline12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.blue,
-                                      ))
-                            ])),
-                      )
-                    ],
-                  ),
-                  buildRaisedButton(
-                    dW,
-                    dW * 0.12,
-                    createWorkOrder,
-                    isSendingRequest
-                        ? circularForButton(dW * 0.05)
-                        : Text(
-                            cashAmount <= 0
-                                ? 'Place service request'
-                                : 'Pay \u20b9 ${cashAmount.toStringAsFixed(2)}',
-                            style:
-                                Theme.of(context).textTheme.headline2?.copyWith(
-                                      fontSize: tS * 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: .50,
-                                      color: Colors.white,
-                                    ),
-                          ),
-                    TargetPlatform.android,
-                    Theme.of(context).primaryColor,
-                    10,
-                  )
-                ]),
-              )
-            ],
-          ),
-        ),
+                                        fontSize: tS * 16,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: .50,
+                                        color: Colors.white,
+                                      ),
+                                ),
+                          TargetPlatform.android,
+                          Theme.of(context).primaryColor,
+                          10,
+                        )
+                      ]),
+                    )
+                  ],
+                ),
+              ),
       ),
     );
   }

@@ -31,7 +31,7 @@ class Transaction {
     required this.walletAmount,
     required this.currentBalance,
     required this.workOrder,
-    required this.service,
+    this.service,
     required this.createdAt,
   });
 

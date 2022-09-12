@@ -62,9 +62,9 @@ String regExpText(String text) {
 String convertAmountString(double amount) {
   var strToReturn;
   String aS = amount.round().toStringAsFixed(0);
-  if (amount < 100000) {
-    return regExpText(aS);
-  }
+  // if (amount < 100000) {
+  //   return regExpText(aS);
+  // }
   final list = aS.split('.');
   aS = list[0];
   final length = aS.length;

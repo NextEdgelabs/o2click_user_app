@@ -576,12 +576,14 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
               Stack(
                 alignment: AlignmentDirectional.center,
                 children: [
+                  // vertical line
                   Container(
                       height: dW * 0.18,
                       width: 2,
                       color: widget.args.workOrder.refundedOn != null
                           ? greenPrimary
                           : Colors.grey.shade300),
+                  // vertical line
                   Column(
                     children: [
                       Container(
@@ -612,14 +614,42 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Refund Processed",
+                        Text("Refund Processing",
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: greyTextColor,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 12,
+                                    )),
+                        Text(
+                            DateFormat('dd MMM yyyy')
+                                .format(widget.args.workOrder.cancelledOn!),
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: greyTextColor2,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 12,
+                                    ))
+                      ],
+                    ),
+                    SizedBox(height: dW * 0.135),
+                    // widget.args.workOrder.refundedOn != null
+                    //     ?
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Refund Completed",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
                                       fontWeight: FontWeight.w400,
                                       fontSize: tS * headline12,
                                     )),
-                        Text("22 duh",
+                        Text(
+                            widget.args.workOrder.refundedOn == null
+                                ? ''
+                                : DateFormat('dd MMM, yyyy')
+                                    .format(widget.args.workOrder.refundedOn!),
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.grey.withOpacity(0.8),
@@ -627,57 +657,30 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                                       fontSize: tS * 11,
                                     ))
                       ],
-                    ),
-                    SizedBox(height: dW * 0.135),
-                    widget.args.workOrder.refundedOn != null
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Refund Completed",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: tS * headline12,
-                                      )),
-                              Text(
-                                  DateFormat('dd MMM, yyyy').format(
-                                      widget.args.workOrder.refundedOn!),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.8),
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: tS * 11,
-                                      ))
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: tS * headline12,
-                                      )),
-                              Text("",
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.8),
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: tS * 11,
-                                      ))
-                            ],
-                          )
+                    )
+                    // : Column(
+                    //     crossAxisAlignment: CrossAxisAlignment.start,
+                    //     children: [
+                    //       Text("",
+                    //           style: Theme.of(context)
+                    //               .textTheme
+                    //               .headline2!
+                    //               .copyWith(
+                    //                 color: Colors.black,
+                    //                 fontWeight: FontWeight.w400,
+                    //                 fontSize: tS * headline12,
+                    //               )),
+                    //       Text("",
+                    //           style: Theme.of(context)
+                    //               .textTheme
+                    //               .headline2!
+                    //               .copyWith(
+                    //                 color: Colors.grey.withOpacity(0.8),
+                    //                 fontWeight: FontWeight.w400,
+                    //                 fontSize: tS * 11,
+                    //               ))
+                    //     ],
+                    //   )
                   ],
                 ),
               )
@@ -810,7 +813,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
     } else if (workOrder.serviceStatus == 'Stuck') {
       return Colors.orange.shade700;
     } else {
-      return Colors.red;
+      return redColor;
     }
   }
 
@@ -963,19 +966,20 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   Spacer(),
                   RichText(
                       text: TextSpan(
-                          text: '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)} ',
+                          text:
+                              '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)} ',
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: tS * headline12,
+                                    fontSize: tS * 13,
                                   ),
                           children: [
                         TextSpan(
-                            text: "Paid",
+                            text: " Paid",
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.green,
+                                      color: creditColor,
                                       fontWeight: FontWeight.w600,
                                       fontSize: tS * headline12,
                                     ))

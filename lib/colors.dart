@@ -6,3 +6,4 @@ final Color greenPrimary = Color(0xFF10B981);
 final Color greyTextColor = Color(0xFF3E3E3E);
 final Color greyTextColor2 = Color(0xFF5E5E5E);
 final Color creditColor = Color(0xFF10B981);
+final Color redColor = Color(0xFFEF4444);
