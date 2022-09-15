@@ -1,5 +1,5 @@
-var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
-// var webApi = {'domain': 'http://3.109.198.135:4444'}; //DEV
+// var webApi = {'domain': 'http://3.109.198.135:7200'}; //PROD
+var webApi = {'domain': 'http://192.168.0.4:7200'}; //DEV
 
 // var webApi = {'domain': 'http://192.168.1.38:4444'}; // DEV Atharv HOME
 // var webApi = {'domain': 'http://192.168.0.4:4444'}; // DEV Atharv
