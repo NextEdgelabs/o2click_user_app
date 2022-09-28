@@ -437,14 +437,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
           selectedFile = file;
         });
         var mediaPath = Uri.decodeComponent(selectedFile.path!);
-        // if (selectedFile.extension == 'pdf') {
-        //   try {
-        //     PdfDocument doc = await PdfDocument.openFile(mediaPath);
-        //   } catch (e) {
-        //     showSnackbar(
-        //         "Sorry, Cannot upload protected documents", Colors.red);
-        //   }
-        // }
+
         selectedDocuments
             .add({"name": selectedFile.name, "fileUrl": mediaPath});
 
@@ -646,124 +639,124 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               textCapitalization: TextCapitalization.sentences,
                               hintText: 'Write your instructions here',
                               validator: null)),
-                      SizedBox(height: dW * 0.08),
-                      Container(
-                        margin: EdgeInsets.only(bottom: dW * 0.01),
-                        constraints: BoxConstraints(maxWidth: dW * 0.7),
-                        child: Text(
-                          'Add Due Date',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headline5!
-                              .copyWith(
-                                  fontSize: tS * 15,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                      Container(
-                        child: InkWell(
-                          splashColor: Colors.white,
-                          onTap: () {
-                            Platform.isIOS
-                                ? showCupertinoTimePicker(dW, dH)
-                                : showDatePicker(
-                                    context: context,
-                                    firstDate:
-                                        DateTime.now().add(Duration(days: 7)),
-                                    initialDate:
-                                        DateTime.now().add(Duration(days: 7)),
-                                    lastDate: DateTime(DateTime.now().year + 2),
-                                    initialEntryMode:
-                                        DatePickerEntryMode.calendarOnly,
-                                  ).then((date) {
-                                    if (date != null) {
-                                      setState(() {
-                                        selectedDate = date;
-                                        dueDateController.text =
-                                            DateFormat('dd-MMM-yyyy')
-                                                .format(selectedDate);
-                                      });
-                                      hideKeyBoard(context);
-                                    }
-                                  });
-                          },
-                          child: IgnorePointer(
-                            child: TextFormField(
-                                // inputFormatters: [
-                                //   FilteringTextInputFormatter.digitsOnly
-                                // ],
+                      // SizedBox(height: dW * 0.08),
+                      // Container(
+                      //   margin: EdgeInsets.only(bottom: dW * 0.01),
+                      //   constraints: BoxConstraints(maxWidth: dW * 0.7),
+                      //   child: Text(
+                      //     'Add Due Date',
+                      //     style: Theme.of(context)
+                      //         .textTheme
+                      //         .headline5!
+                      //         .copyWith(
+                      //             fontSize: tS * 15,
+                      //             color: Colors.black,
+                      //             fontWeight: FontWeight.w400),
+                      //   ),
+                      // ),
+                      // Container(
+                      //   child: InkWell(
+                      //     splashColor: Colors.white,
+                      //     onTap: () {
+                      //       Platform.isIOS
+                      //           ? showCupertinoTimePicker(dW, dH)
+                      //           : showDatePicker(
+                      //               context: context,
+                      //               firstDate:
+                      //                   DateTime.now().add(Duration(days: 7)),
+                      //               initialDate:
+                      //                   DateTime.now().add(Duration(days: 7)),
+                      //               lastDate: DateTime(DateTime.now().year + 2),
+                      //               initialEntryMode:
+                      //                   DatePickerEntryMode.calendarOnly,
+                      //             ).then((date) {
+                      //               if (date != null) {
+                      //                 setState(() {
+                      //                   selectedDate = date;
+                      //                   dueDateController.text =
+                      //                       DateFormat('dd-MMM-yyyy')
+                      //                           .format(selectedDate);
+                      //                 });
+                      //                 hideKeyBoard(context);
+                      //               }
+                      //             });
+                      //     },
+                      //     child: IgnorePointer(
+                      //       child: TextFormField(
+                      //           // inputFormatters: [
+                      //           //   FilteringTextInputFormatter.digitsOnly
+                      //           // ],
 
-                                style: TextStyle(
-                                    fontSize: tS * headline14,
-                                    fontWeight: FontWeight.w500),
-                                decoration: InputDecoration(
-                                  hintStyle: Theme.of(context)
-                                      .textTheme
-                                      .headline5!
-                                      .copyWith(
-                                          fontSize: tS * headline14,
-                                          color: Colors.black.withOpacity(0.4),
-                                          fontWeight: FontWeight.w500),
-                                  contentPadding: EdgeInsets.symmetric(
-                                      vertical: dW * 0.03,
-                                      horizontal: dW * 0.034),
-                                  hintText: "Choose due date",
-                                  fillColor: Theme.of(context)
-                                      .primaryColor
-                                      .withOpacity(0.1),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(
-                                        color: Theme.of(context).primaryColor),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(
-                                        color: Theme.of(context).primaryColor),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                        color: Theme.of(context).primaryColor),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  errorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(
-                                        color: Theme.of(context).primaryColor),
-                                  ),
-                                  disabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  filled: true,
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(30),
-                                    borderSide:
-                                        BorderSide(color: Colors.grey.shade300),
-                                  ),
-                                  suffixIcon: Container(
-                                    padding: EdgeInsets.all(12),
-                                    child: SvgPicture.asset(
-                                      'assets/svgIcons/calendar_icon.svg',
-                                      color: Theme.of(context).primaryColor,
-                                    ),
-                                  ),
-                                ),
-                                cursorColor: Colors.black,
-                                textCapitalization: TextCapitalization.words,
-                                controller: dueDateController,
-                                keyboardType: TextInputType.text,
-                                onChanged: (value) {
-                                  // widget.args.setExitValue();
-                                },
-                                validator: (value) {
-                                  if (value!.isEmpty) {
-                                    return 'Please select the due date';
-                                  }
-                                }),
-                          ),
-                        ),
-                      ),
+                      //           style: TextStyle(
+                      //               fontSize: tS * headline14,
+                      //               fontWeight: FontWeight.w500),
+                      //           decoration: InputDecoration(
+                      //             hintStyle: Theme.of(context)
+                      //                 .textTheme
+                      //                 .headline5!
+                      //                 .copyWith(
+                      //                     fontSize: tS * headline14,
+                      //                     color: Colors.black.withOpacity(0.4),
+                      //                     fontWeight: FontWeight.w500),
+                      //             contentPadding: EdgeInsets.symmetric(
+                      //                 vertical: dW * 0.03,
+                      //                 horizontal: dW * 0.034),
+                      //             hintText: "Choose due date",
+                      //             fillColor: Theme.of(context)
+                      //                 .primaryColor
+                      //                 .withOpacity(0.1),
+                      //             border: OutlineInputBorder(
+                      //               borderRadius: BorderRadius.circular(10),
+                      //               borderSide: BorderSide(
+                      //                   color: Theme.of(context).primaryColor),
+                      //             ),
+                      //             focusedBorder: OutlineInputBorder(
+                      //               borderRadius: BorderRadius.circular(10),
+                      //               borderSide: BorderSide(
+                      //                   color: Theme.of(context).primaryColor),
+                      //             ),
+                      //             enabledBorder: OutlineInputBorder(
+                      //               borderSide: BorderSide(
+                      //                   color: Theme.of(context).primaryColor),
+                      //               borderRadius: BorderRadius.circular(10),
+                      //             ),
+                      //             errorBorder: OutlineInputBorder(
+                      //               borderRadius: BorderRadius.circular(10),
+                      //               borderSide: BorderSide(
+                      //                   color: Theme.of(context).primaryColor),
+                      //             ),
+                      //             disabledBorder: OutlineInputBorder(
+                      //               borderRadius: BorderRadius.circular(10),
+                      //             ),
+                      //             filled: true,
+                      //             focusedErrorBorder: OutlineInputBorder(
+                      //               borderRadius: BorderRadius.circular(30),
+                      //               borderSide:
+                      //                   BorderSide(color: Colors.grey.shade300),
+                      //             ),
+                      //             suffixIcon: Container(
+                      //               padding: EdgeInsets.all(12),
+                      //               child: SvgPicture.asset(
+                      //                 'assets/svgIcons/calendar_icon.svg',
+                      //                 color: Theme.of(context).primaryColor,
+                      //               ),
+                      //             ),
+                      //           ),
+                      //           cursorColor: Colors.black,
+                      //           textCapitalization: TextCapitalization.words,
+                      //           controller: dueDateController,
+                      //           keyboardType: TextInputType.text,
+                      //           onChanged: (value) {
+                      //             // widget.args.setExitValue();
+                      //           },
+                      //           validator: (value) {
+                      //             if (value!.isEmpty) {
+                      //               return 'Please select the due date';
+                      //             }
+                      //           }),
+                      //     ),
+                      //   ),
+                      // ),
                       SizedBox(height: dW * 0.08),
                       Column(
                         children: [

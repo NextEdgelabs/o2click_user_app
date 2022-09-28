@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
 
@@ -140,14 +141,31 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
         Container(
           padding: EdgeInsets.only(left: dW * 0.03),
           width: dW * 0.3,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text('${widget.audioNote['name']}',
-                style: Theme.of(context).textTheme.headline2!.copyWith(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                      fontSize: tS * 14,
-                    )),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${widget.audioNote['name']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headline2!.copyWith(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                        fontSize: tS * 14,
+                      )),
+              if (widget.audioNote['date'] != null)
+                Container(
+                  // padding: EdgeInsets.only(top: dW * 0.007),
+                  width: dW * 0.7,
+                  child: Text(
+                      DateFormat('dd-MM-yyyy').format(
+                          DateTime.parse(widget.audioNote['date']).toLocal()),
+                      style: Theme.of(context).textTheme.headline2!.copyWith(
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w400,
+                            fontSize: tS * 11,
+                          )),
+                ),
+            ],
           ),
         ),
         Expanded(

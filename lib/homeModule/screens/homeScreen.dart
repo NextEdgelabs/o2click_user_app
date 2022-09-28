@@ -49,68 +49,68 @@ class _HomeScreenState extends State<HomeScreen> {
   List<WorkOrder> workOrders = [];
   String? notificationId;
 
-  initNotifications() async {
-    try {
-      LocalNotificationService.initialize(
-          navigatorKey.currentContext!, handleNotificationClick);
+  // initNotifications() async {
+  //   try {
+  //     LocalNotificationService.initialize(
+  //         navigatorKey.currentContext!, handleNotificationClick);
 
-      FirebaseMessaging.onBackgroundMessage(
-          (RemoteMessage message) => handleNotificationClick(message));
-      //
-      FirebaseMessaging.instance.getInitialMessage().then((message) {
-        if (message != null) {
-          message.data['notificationId'] = message.messageId;
+  //     FirebaseMessaging.onBackgroundMessage(
+  //         (RemoteMessage message) => handleNotificationClick(message));
+  //     //
+  //     FirebaseMessaging.instance.getInitialMessage().then((message) {
+  //       if (message != null) {
+  //         message.data['notificationId'] = message.messageId;
 
-          handleNotificationClick(message.data);
-          print(message.notification?.title);
-        }
-      });
+  //         handleNotificationClick(message.data);
+  //         print(message.notification?.title);
+  //       }
+  //     });
 
-      FirebaseMessaging.onMessage.listen((message) {
-        if (message.notification != null) {
-          message.data['notificationId'] = message.messageId;
+  //     FirebaseMessaging.onMessage.listen((message) {
+  //       if (message.notification != null) {
+  //         message.data['notificationId'] = message.messageId;
 
-          LocalNotificationService.display(message);
-          print(message.notification?.title);
-        }
-      });
+  //         LocalNotificationService.display(message);
+  //         print(message.notification?.title);
+  //       }
+  //     });
 
-      FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        if (message.notification != null) {
-          message.data['notificationId'] = message.messageId;
+  //     FirebaseMessaging.onMessageOpenedApp.listen((message) {
+  //       if (message.notification != null) {
+  //         message.data['notificationId'] = message.messageId;
 
-          handleNotificationClick(message.data);
-          print(message.notification?.title);
-        }
-      });
-    } catch (e) {
-      print(e);
-    }
-    await storage.ready;
-  }
+  //         handleNotificationClick(message.data);
+  //         print(message.notification?.title);
+  //       }
+  //     });
+  //   } catch (e) {
+  //     print(e);
+  //   }
+  //   await storage.ready;
+  // }
 
-  handleNotificationClick(data) async {
-    final notificationIdString = storage.getItem('fcmNotificationIds');
-    if (notificationIdString != null) {
-      notificationId = json.decode(notificationIdString);
-      if (notificationId == data['notificationId']) {
-        return;
-      }
-    }
-    storage.setItem('fcmNotificationIds', json.encode(data['notificationId']));
+  // handleNotificationClick(data) async {
+  //   final notificationIdString = storage.getItem('fcmNotificationIds');
+  //   if (notificationIdString != null) {
+  //     notificationId = json.decode(notificationIdString);
+  //     if (notificationId == data['notificationId']) {
+  //       return;
+  //     }
+  //   }
+  //   storage.setItem('fcmNotificationIds', json.encode(data['notificationId']));
 
-    switch (data['type']) {
-      case 'Signup':
-        navigatorKey.currentState!.pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => HomeScreen()),
-            (Route<dynamic> route) => false);
-        break;
-      case 'Message':
-        navigatorKey.currentState!.push(MaterialPageRoute(
-            builder: (context) => ChatScreen(chatRoomId: data['featureId'])));
-        break;
-    }
-  }
+  //   switch (data['type']) {
+  //     case 'Signup':
+  //       navigatorKey.currentState!.pushAndRemoveUntil(
+  //           MaterialPageRoute(builder: (context) => HomeScreen()),
+  //           (Route<dynamic> route) => false);
+  //       break;
+  //     case 'Message':
+  //       navigatorKey.currentState!.push(MaterialPageRoute(
+  //           builder: (context) => ChatScreen(chatRoomId: data['featureId'])));
+  //       break;
+  //   }
+  // }
 
   fetchWorkOrdersByUserId() async {
     setState(() {
@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchBanners();
     fetchWorkOrdersByUserId();
     fetchNewNotifcationCount();
-    initNotifications();
+    // initNotifications();
   }
 
   @override

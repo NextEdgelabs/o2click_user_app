@@ -1,6 +1,7 @@
 import '../../main.dart';
 
 import '../accountModule/screens/more_screen.dart';
+import '../chatModule/screens/chat_screen.dart';
 import 'dialog_Box.dart';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -32,6 +33,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   bool isLoading = true;
 
+  String? notificationId;
   final unselectedColor = Color(0xFF969698);
 
   void onTapped(int index) {
@@ -53,36 +55,31 @@ class _BottomNavBarState extends State<BottomNavBar> {
         isLoading = false;
       });
     }
-    // LocalNotificationService.initialize(
-    //     navigatorKey.currentContext!, handleNotificationClick);
-    // FirebaseMessaging.onBackgroundMessage(
-    //     (RemoteMessage message) => handleNotificationClick(message));
-    // FirebaseMessaging.instance.getInitialMessage().then((message) {
-    //   if (message != null) {
-    //     message.data['notificationId'] = message.messageId;
-    //     handleNotificationClick(message.data);
-    //     print(message.notification?.title);
-    //     print(message.notification);
-    //   }
-    // });
+    LocalNotificationService.initialize(
+        navigatorKey.currentContext!, handleNotificationClick);
+    FirebaseMessaging.onBackgroundMessage(
+        (RemoteMessage message) => handleNotificationClick(message));
 
-    // FirebaseMessaging.onMessage.listen((message) {
-    //   if (message.notification != null) {
-    //     message.data['notificationId'] = message.messageId;
-    //     LocalNotificationService.display(message);
-    //     print(message.notification?.title);
-    //     print(message.notification);
-    //   }
-    // });
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) {
+        message.data['notificationId'] = message.messageId;
+        handleNotificationClick(message.data);
+      }
+    });
 
-    // FirebaseMessaging.onMessageOpenedApp.listen((message) {
-    //   if (message.notification != null) {
-    //     message.data['notificationId'] = message.messageId;
-    //     handleNotificationClick(message.data);
-    //     print(message.notification?.title);
-    //     print(message.notification);
-    //   }
-    // });
+    FirebaseMessaging.onMessage.listen((message) {
+      if (message.notification != null) {
+        message.data['notificationId'] = message.messageId;
+        LocalNotificationService.display(message);
+      }
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      if (message.notification != null) {
+        message.data['notificationId'] = message.messageId;
+        handleNotificationClick(message.data);
+      }
+    });
     awaitStoreReady();
   }
 
@@ -104,7 +101,6 @@ class _BottomNavBarState extends State<BottomNavBar> {
     });
   }
 
-  String? notificationId;
   handleNotificationClick(data) async {
     final notificationIdString = storage.getItem('fcmNotificationIds');
     if (notificationIdString != null) {
@@ -114,10 +110,16 @@ class _BottomNavBarState extends State<BottomNavBar> {
       }
     }
     storage.setItem('fcmNotificationIds', json.encode(data['notificationId']));
+
     switch (data['type']) {
-      case 'case 1':
+      case 'Signup':
+        navigatorKey.currentState!.pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => HomeScreen()),
+            (Route<dynamic> route) => false);
         break;
-      case 'case 2':
+      case 'Message':
+        navigatorKey.currentState!.push(MaterialPageRoute(
+            builder: (context) => ChatScreen(chatRoomId: data['featureId'])));
         break;
     }
   }

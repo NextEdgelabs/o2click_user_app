@@ -19,15 +19,15 @@ import '../../navigation/navigators.dart';
 import '../models/work_order_model.dart';
 import '../providers/work_order_provider.dart';
 
-class workOrderDetailsScreen extends StatefulWidget {
-  workOrderDetailsScreen({required this.args});
-  final workOrderDetailsScreenArguments args;
+class WorkOrderDetailsScreen extends StatefulWidget {
+  WorkOrderDetailsScreen({required this.args});
+  final WorkOrderDetailsScreenArguments args;
 
   @override
-  State<workOrderDetailsScreen> createState() => _workOrderDetailsScreenState();
+  State<WorkOrderDetailsScreen> createState() => _WorkOrderDetailsScreenState();
 }
 
-class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
+class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
@@ -35,18 +35,34 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
   bool isCancelling = false;
   int starRating = 0;
   late WorkOrder workOrder;
+
+  late Map charges;
+  late int lastHour;
+  late DateTime lastHourDate;
+
   final feedBackController = new TextEditingController();
 
   getTimeLeftForCancellation() {
-    DateTime dateAfter24hrs = workOrder.createdAt.add(Duration(hours: 24));
-
-    return getTimeDifferenceText(DateTime.now(), dateAfter24hrs);
+    final Duration difference = lastHourDate.difference(DateTime.now());
+    if (difference.inSeconds < 0)
+      return (widget.args.workOrder.isUrgent
+              ? '$lastHour ${lastHour > 1 ? 'hrs' : 'hr'} has'
+              : '$lastHour ${lastHour > 1 ? 'hrs' : 'hr'} have') +
+          ' passed';
+    else
+      return getTimeDifferenceText(difference) + ' left';
   }
 
   getTimeMultiplier() {
-    DateTime dateAfter24hrs = workOrder.createdAt.add(Duration(hours: 24));
-    num diff = dateAfter24hrs.difference(DateTime.now()).inHours;
-    num multiplier = (24 - diff) / 24;
+    num multiplier = 0;
+    if (widget.args.workOrder.isUrgent) {
+      num diff = lastHourDate.difference(DateTime.now()).inMinutes;
+      multiplier = ((lastHour * 60) - diff) / (lastHour * 60);
+    } else {
+      num diff = lastHourDate.difference(DateTime.now()).inHours;
+      multiplier = (lastHour - diff) / lastHour;
+    }
+
     return multiplier;
   }
 
@@ -136,7 +152,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
             ));
   }
 
-  showCustomDialogBox() {
+  showCancelDialogBox() {
     Platform.isIOS
         ? showCupertinoDialog(
             barrierDismissible: true,
@@ -246,101 +262,168 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
           );
   }
 
-  cancelServiceContainer() {
-    return Padding(
-      padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.04),
-      child: Container(
-        padding:
-            EdgeInsets.symmetric(horizontal: dW * 0.05, vertical: dW * 0.04),
-        decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(width: 1, color: Colors.grey.withOpacity(0.1)),
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                  offset: Offset(0, 6),
-                  color: Colors.grey.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 8)
-            ]),
-        child: Column(children: [
-          Stack(
-            children: [
-              Container(
-                width: dW * 0.8,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(50),
-                ),
+  showCancellationDetails() {
+    return Platform.isIOS
+        ? showCupertinoDialog(
+            barrierDismissible: true,
+            context: context,
+            builder: (context) => CupertinoAlertDialog(
+              title: Text(
+                'Cancellation Charges',
+                style:
+                    TextStyle(fontSize: tS * 16, fontWeight: FontWeight.w500),
               ),
-              Container(
-                width: dW * 0.8 * getTimeMultiplier(),
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor,
-                  borderRadius: BorderRadius.circular(50),
-                ),
+              content: Column(
+                children: [],
               ),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: dW * 0.035),
-            child: Row(
-              children: [
-                SvgPicture.asset('assets/svgIcons/clock_icon_thin.svg',
-                    color: Colors.black.withOpacity(0.7), height: dW * 0.05),
-                Text("  ${getTimeLeftForCancellation()} left",
-                    style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
-                          fontSize: tS * 12,
-                        )),
-                Spacer(),
-                GestureDetector(
-                  onTap: () => showCustomDialogBox(),
-                  child: Container(
-                    color: Colors.transparent,
-                    padding: EdgeInsets.all(3),
-                    child: Text("Cancel Service",
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.red,
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * headline16,
-                            )),
+              actions: <Widget>[
+                CupertinoDialogAction(
+                  child: Text(
+                    'Ok',
+                    style: TextStyle(color: Theme.of(context).primaryColor),
                   ),
-                )
+                  onPressed: () {},
+                ),
               ],
             ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(right: 8.0),
-                child: SvgPicture.asset('assets/svgIcons/info_icon.svg',
-                    height: dW * 0.05),
-              ),
-              Expanded(
-                child: Container(
-                  child: Column(
-                    children: [
-                      Text(
-                          "If you cancel service within 24 hrs cancellation fee will be applied and after 24 hrs you cannont cancel service",
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.grey.withOpacity(0.7),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline12,
-                                  )),
-                    ],
+          )
+        : showDialog(
+            context: context,
+            builder: (ctx) => CancellationChargesBox(),
+          );
+  }
+
+  String getRefundNumber(int n) {
+    return (n == 0
+        ? 'no'
+        : n == 100
+            ? 'full'
+            : n.toString() + '%');
+  }
+
+  String get getRefundText {
+    final Duration differnce = lastHourDate.difference(DateTime.now());
+
+    String text = '';
+
+    if (differnce.isNegative) {
+      text = 'You will get no refund if you cancel now';
+//
+    } else {
+      for (int i = 0; i < charges.length; i++) {
+        if (charges.values.toList()[i]['hrs'] <= differnce.inHours &&
+            (i + 1 < charges.length) &&
+            charges.values.toList()[i + 1]['hrs'] > differnce.inHours) {
+          text = 'You will get ${getRefundNumber(charges.values.toList()[i]['refundPercent'])} refund if you cancel now'
+              // (charges.keys.toList()[i]).toString().toLowerCase()
+              ;
+//
+        } else if (differnce.inHours < 0 && (i + 1 == charges.length)) {
+          text = 'You will get no refund if you cancel now';
+        }
+      }
+    }
+    return text == '' ? '' : '*' + text;
+  }
+
+  cancelServiceContainer() {
+    return Container(
+      margin: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.04),
+      padding: EdgeInsets.only(
+        left: dW * 0.05,
+        right: dW * 0.05,
+        top: dW * 0.055,
+        bottom: dW * 0.035,
+      ),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(width: 1, color: Colors.grey.withOpacity(0.1)),
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+                offset: Offset(0, 6),
+                color: Colors.grey.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 8)
+          ]),
+      child: Column(
+          //
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Stack(
+              children: [
+                Container(
+                  width: dW * 0.8,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(50),
                   ),
                 ),
-              )
-            ],
-          )
-        ]),
-      ),
+                Container(
+                  width: dW * 0.8 * getTimeMultiplier(),
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor,
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: dW * 0.04),
+              child: Row(
+                children: [
+                  // if (DateTime.now().isBefore(workOrder.createdAt.add(Duration(
+                  //     hours: widget.args.workOrder.isUrgent ? 1 : 24))))
+                  ...[
+                    SvgPicture.asset('assets/svgIcons/clock_icon_thin.svg',
+                        color: Colors.black.withOpacity(0.7),
+                        height: dW * 0.05),
+                    Text("  " + getTimeLeftForCancellation(),
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: tS * 12,
+                            )),
+                  ],
+                  Spacer(),
+                  GestureDetector(
+                    onTap: () => showCancelDialogBox(),
+                    child: Container(
+                      color: Color.fromRGBO(0, 0, 0, 0),
+                      padding: EdgeInsets.all(3),
+                      child: Text("Cancel Service",
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Theme.of(context).primaryColor,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: tS * headline16,
+                                  )),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: showCancellationDetails,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 2.0, left: 3),
+                      child: SvgPicture.asset('assets/svgIcons/info_icon.svg',
+                          height: dW * 0.05),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (getRefundText != '')
+              Container(
+                margin: EdgeInsets.only(top: dW * 0.02),
+                child: Text(getRefundText,
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.grey.withOpacity(0.7),
+                          fontWeight: FontWeight.w400,
+                          fontSize: tS * 12.5,
+                        )),
+              ),
+          ]),
     );
   }
 
@@ -819,9 +902,17 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     workOrder = widget.args.workOrder;
+
+    final WorkOrderProvider workOrderProvider =
+        Provider.of<WorkOrderProvider>(context, listen: false);
+
+    charges = widget.args.workOrder.isUrgent
+        ? workOrderProvider.expressCancellationCharges
+        : workOrderProvider.normalCancellationCharges;
+    lastHour = charges.values.toList().last['hrs'];
+    lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
   }
 
   @override
@@ -935,10 +1026,8 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   ],
                 ),
               ),
-              if (DateTime.now()
-                      .isBefore(workOrder.createdAt.add(Duration(hours: 24))) &&
-                  (workOrder.serviceStatus == 'Pending' ||
-                      workOrder.serviceStatus == 'Inprogress'))
+              if (workOrder.serviceStatus == 'Pending' ||
+                  workOrder.serviceStatus == 'Inprogress')
                 cancelServiceContainer(),
 
               Divider(thickness: 1, color: Colors.grey.withOpacity(0.7)),
@@ -1012,7 +1101,7 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Document Details',
+                      Text('Query details',
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
@@ -1021,6 +1110,32 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
                                   )),
                       SizedBox(height: dW * 0.02),
                       Text(workOrder.query,
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black.withOpacity(0.7),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 13,
+                                  )),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.03),
+                child: Container(
+                  width: dW,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Instructions',
+                          style:
+                              Theme.of(context).textTheme.headline2!.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: tS * 13,
+                                  )),
+                      SizedBox(height: dW * 0.01),
+                      Text(workOrder.instructions,
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black.withOpacity(0.7),
@@ -1131,5 +1246,119 @@ class _workOrderDetailsScreenState extends State<workOrderDetailsScreen> {
             ],
           ),
         ));
+  }
+}
+
+// ignore: must_be_immutable
+class CancellationChargesBox extends StatelessWidget {
+  CancellationChargesBox({Key? key}) : super(key: key);
+
+  titleStyle(Color color) => TextStyle(
+        color: color,
+        fontSize: tS * 13,
+        fontWeight: FontWeight.w500,
+      );
+
+  double tS = 0;
+  double dW = 0;
+  double dH = 0;
+
+  Widget chargeRow(MapEntry charge) => Padding(
+        padding: EdgeInsets.only(top: dW * 0.03),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              alignment: Alignment.centerLeft,
+              width: dW * 0.5,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(charge.key + ' -',
+                    style: TextStyle(
+                      fontSize: tS * 13,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF5E5E5E),
+                    )),
+              ),
+            ),
+            Container(
+              alignment: Alignment.centerRight,
+              width: dW * 0.25,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                    (charge.value['refundPercent'] == 100
+                            ? 'Full'
+                            : charge.value['refundPercent'] == 0
+                                ? 'No'
+                                : (charge.value['refundPercent'].toString() +
+                                    '%')) +
+                        ' Refund',
+                    style: TextStyle(
+                      fontSize: tS * 13,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF5E5E5E),
+                    )),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget displayCharges(Map chargesMap) {
+    List<Widget> chargeRows = [];
+    chargesMap.entries.toList().forEach((c) => chargeRows.add(chargeRow(c)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: chargeRows,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    tS = MediaQuery.of(context).textScaleFactor;
+    dW = MediaQuery.of(context).size.width;
+    dH = MediaQuery.of(context).size.height;
+    return AlertDialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: dW * 0.05),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      title: Text(
+        'Cancellation Charges',
+        style: Theme.of(context).textTheme.headline1!.copyWith(
+              fontSize: tS * 16,
+              fontWeight: FontWeight.w500,
+              color: Theme.of(context).primaryColor,
+            ),
+      ),
+      content: Container(
+        width: dW,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: dW * 0.02),
+            Text('Normal Service', style: titleStyle(Color(0xffFFB682))),
+            displayCharges(Provider.of<WorkOrderProvider>(context)
+                .normalCancellationCharges),
+            SizedBox(height: dW * 0.07),
+            Text('Express Service', style: titleStyle(Color(0xff10B981))),
+            displayCharges(Provider.of<WorkOrderProvider>(context)
+                .expressCancellationCharges),
+          ],
+        ),
+      ),
+      // actions: [
+      //   TextButton(
+      //     style: TextButton.styleFrom(padding: EdgeInsets.all(0)),
+      //     onPressed: () => Navigator.pop(context),
+      //     child: Text(
+      //       'Ok',
+      //       style: TextStyle(color: Theme.of(context).primaryColor),
+      //     ),
+      //   ),
+      // ],
+    );
   }
 }

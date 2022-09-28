@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
 import 'package:open_file/open_file.dart';
@@ -69,16 +70,41 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
                   blurRadius: 5)
             ]),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          SvgPicture.asset('assets/svgIcons/document_icon_thin.svg'),
-          Container(
-            padding: EdgeInsets.only(left: dW * 0.03),
-            width: dW * 0.7,
-            child: Text('${doc['name']}',
-                style: Theme.of(context).textTheme.headline2!.copyWith(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                      fontSize: tS * 14,
-                    )),
+          Padding(
+            padding: EdgeInsets.only(bottom: 8.0),
+            child: SvgPicture.asset('assets/svgIcons/document_icon_thin.svg'),
+          ),
+          Column(
+            children: [
+              Container(
+                padding: EdgeInsets.only(left: dW * 0.03),
+                width: dW * 0.7,
+                child: Text('${doc['name']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                          fontSize: tS * 14,
+                        )),
+              ),
+              if (doc['date'] != null)
+                Container(
+                  padding: EdgeInsets.only(
+                    top: dW * 0.01,
+                    left: dW * 0.03,
+                  ),
+                  width: dW * 0.7,
+                  child: Text(
+                      DateFormat('dd-MM-yyyy')
+                          .format(DateTime.parse(doc['date']).toLocal()),
+                      style: Theme.of(context).textTheme.headline2!.copyWith(
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w400,
+                            fontSize: tS * 12,
+                          )),
+                ),
+            ],
           )
         ]),
       ),

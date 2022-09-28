@@ -13,6 +13,7 @@ import 'package:o2click/commonWidgets/bottom_sheet_holder.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -22,8 +23,6 @@ import 'package:video_compress/video_compress.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../fontSizes.dart';
-import '../../workOrderModule/models/work_order_model.dart';
-import '../models/creator_model.dart';
 import '../models/message_model.dart';
 import '../providers/chat_provider.dart';
 
@@ -545,6 +544,7 @@ class _ChatScreenState extends State<ChatScreen> {
             messageId: uniqueKey,
             accessToken: user.accessToken);
     if (response['success']) {
+      Provider.of<WorkOrderProvider>(context, listen: false).addFilesToOrder();
     } else {
       showSnackbar(response['message'], Colors.red);
     }

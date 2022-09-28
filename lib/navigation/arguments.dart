@@ -87,9 +87,9 @@ class ViewDocumentsScreenArguments {
       {required this.documents, required this.type, this.isLocal = false});
 }
 
-class workOrderDetailsScreenArguments {
+class WorkOrderDetailsScreenArguments {
   final WorkOrder workOrder;
   final bool fromHomeScreen;
-  workOrderDetailsScreenArguments(
+  WorkOrderDetailsScreenArguments(
       {required this.workOrder, this.fromHomeScreen = false});
 }

@@ -14,6 +14,19 @@ class WorkOrderProvider with ChangeNotifier {
   List<WorkOrder> get completedWorkOrders => [..._completedWorkOrders];
   List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
 
+  Map normalCancellationCharges = {
+    "If cancelled within 2 hrs": {"hrs": 0, "refundPercent": 100},
+    "If cancelled after 2 hrs": {"hrs": 2, "refundPercent": 50},
+    "If cancelled after 24 hrs": {"hrs": 24, "refundPercent": 0},
+  };
+
+  Map expressCancellationCharges = {
+    "If cancelled within 1 hr": {"hrs": 0, "refundPercent": 100},
+    "If cancelled after 1 hr": {"hrs": 1, "refundPercent": 0},
+  };
+
+  addFilesToOrder({chatRoomId, files, audios}) {}
+
   checkEligibiltyForInstantCashbackDiscount(
       String accessToken, num totalAmount) async {
     try {

@@ -89,9 +89,7 @@ String convertAmountString(double amount) {
   return strToReturn;
 }
 
-getTimeDifferenceText(DateTime date1, DateTime date2) {
-  final Duration differnce = date2.difference(date1);
-
+getTimeDifferenceText(Duration differnce) {
   if (differnce.inDays != 0)
     return '${differnce.inDays} ${differnce.inDays > 1 ? 'days' : 'day'}';
 

@@ -52,7 +52,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
     tS = MediaQuery.of(context).textScaleFactor;
     return GestureDetector(
         onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
-            arguments: workOrderDetailsScreenArguments(
+            arguments: WorkOrderDetailsScreenArguments(
                 workOrder: widget.args.workOrder,
                 fromHomeScreen: widget.args.fromHomeScreen)),
         child: Container(

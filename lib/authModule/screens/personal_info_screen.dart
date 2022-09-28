@@ -340,8 +340,12 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                     : showDatePicker(
                                         context: context,
                                         firstDate: DateTime(1900),
-                                        initialDate: DateTime.now(),
-                                        lastDate: DateTime.now(),
+                                        initialDate: selectedDate != null
+                                            ? selectedDate!
+                                            : DateTime(
+                                                DateTime.now().year - 18),
+                                        lastDate:
+                                            DateTime(DateTime.now().year - 18),
                                         initialEntryMode:
                                             DatePickerEntryMode.calendarOnly,
                                       ).then((date) {

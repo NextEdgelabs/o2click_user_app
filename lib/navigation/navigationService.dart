@@ -72,8 +72,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ViewDocumentsScreen(
           args: settings.arguments as ViewDocumentsScreenArguments));
     case NamedRoute.serivceRequestDetailsScreen:
-      return _getPageRoute(workOrderDetailsScreen(
-          args: settings.arguments as workOrderDetailsScreenArguments));
+      return _getPageRoute(WorkOrderDetailsScreen(
+          args: settings.arguments as WorkOrderDetailsScreenArguments));
     case NamedRoute.editProfileScreen:
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceStatusScreen:
