@@ -14,16 +14,46 @@ class WorkOrderProvider with ChangeNotifier {
   List<WorkOrder> get completedWorkOrders => [..._completedWorkOrders];
   List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
 
-  Map normalCancellationCharges = {
-    "If cancelled within 2 hrs": {"hrs": 0, "refundPercent": 100},
-    "If cancelled after 2 hrs": {"hrs": 2, "refundPercent": 50},
-    "If cancelled after 24 hrs": {"hrs": 24, "refundPercent": 0},
-  };
+  List normalCancellationCharges = [
+    {
+      "position": 1,
+      "title": "If cancelled within 2 hrs",
+      "startHour": 0,
+      "endHour": 2,
+      "refundPercent": 100
+    },
+    {
+      "position": 2,
+      "title": "If cancelled after 2 hrs",
+      "startHour": 2,
+      "endHour": 24,
+      "refundPercent": 50
+    },
+    {
+      "position": 3,
+      "title": "If cancelled after 24 hrs",
+      "startHour": 24,
+      "endHour": 100,
+      "refundPercent": 0
+    }
+  ];
 
-  Map expressCancellationCharges = {
-    "If cancelled within 1 hr": {"hrs": 0, "refundPercent": 100},
-    "If cancelled after 1 hr": {"hrs": 1, "refundPercent": 0},
-  };
+  List expressCancellationCharges = [
+    {
+      "position": 1,
+      "title": "If cancelled within 1 hr",
+      "startHour": 0,
+      "endHour": 1,
+      "refundPercent": 100
+    },
+    {
+      "position": 2,
+      "title": "If cancelled after 1 hr",
+      "startHour": 1,
+      "endHour": 100,
+      "refundPercent": 0
+    }
+  ];
 
   addFilesToOrder({chatRoomId, files, audios}) {}
 

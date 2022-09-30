@@ -94,7 +94,8 @@ getTimeDifferenceText(Duration differnce) {
     return '${differnce.inDays} ${differnce.inDays > 1 ? 'days' : 'day'}';
 
   if (differnce.inHours != 0) {
-    return '${differnce.inHours} ${differnce.inHours > 1 ? 'hours' : 'hour'}';
+    return '${differnce.inHours} ${differnce.inHours > 1 ? 'hrs' : 'hr'}' +
+        ' ${(differnce.inMinutes / 60).toStringAsFixed(0)} min';
   }
 
   if (differnce.inMinutes != 0) {

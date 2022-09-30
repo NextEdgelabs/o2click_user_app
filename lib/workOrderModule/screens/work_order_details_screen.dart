@@ -36,8 +36,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   int starRating = 0;
   late WorkOrder workOrder;
 
-  late Map charges;
-  late int lastHour;
+  late List charges;
+  late int lastHour = 24;
   late DateTime lastHourDate;
 
   final feedBackController = new TextEditingController();
@@ -45,10 +45,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   getTimeLeftForCancellation() {
     final Duration difference = lastHourDate.difference(DateTime.now());
     if (difference.inSeconds < 0)
-      return (widget.args.workOrder.isUrgent
-              ? '$lastHour ${lastHour > 1 ? 'hrs' : 'hr'} has'
-              : '$lastHour ${lastHour > 1 ? 'hrs' : 'hr'} have') +
-          ' passed';
+      return ('$lastHour ${lastHour > 1 ? 'hrs have' : 'hr has'}') + ' passed';
     else
       return getTimeDifferenceText(difference) + ' left';
   }
@@ -87,7 +84,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     } else {
       if (response['result'] != null) {
         workOrder = response['result'];
-        showCannotCancelDialogBox();
+        // showCannotCancelDialogBox(response['message']);
       } else
         showSnackbar(response['message'], Colors.red);
     }
@@ -302,30 +299,42 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   }
 
   String get getRefundText {
-    final Duration differnce = lastHourDate.difference(DateTime.now());
-
+    final Duration difference =
+        DateTime.now().difference(widget.args.workOrder.createdAt);
     String text = '';
 
-    if (differnce.isNegative) {
+    if (difference.isNegative) {
       text = 'You will get no refund if you cancel now';
 //
     } else {
       for (int i = 0; i < charges.length; i++) {
-        if (charges.values.toList()[i]['hrs'] <= differnce.inHours &&
-            (i + 1 < charges.length) &&
-            charges.values.toList()[i + 1]['hrs'] > differnce.inHours) {
-          text = 'You will get ${getRefundNumber(charges.values.toList()[i]['refundPercent'])} refund if you cancel now'
-              // (charges.keys.toList()[i]).toString().toLowerCase()
-              ;
-//
-        } else if (differnce.inHours < 0 && (i + 1 == charges.length)) {
-          text = 'You will get no refund if you cancel now';
+        var charge;
+        int j = charges.indexWhere((c) => c['position'] == (i + 1));
+        if (j != -1) {
+          charge = charges[j];
+        }
+
+        if (text == '' &&
+            (charge['startHour'] <= difference.inHours &&
+                charge['endHour'] > difference.inHours)) {
+          text =
+              'You will get ${getRefundNumber(charge['refundPercent'])} refund if you cancel now';
         }
       }
     }
     return text == '' ? '' : '*' + text;
   }
 
+// if (charges.values.toList()[i]['hrs'] <= difference.inHours &&
+//             (i + 1 < charges.length) &&
+//             charges.values.toList()[i + 1]['hrs'] > difference.inHours) {
+//           text = 'You will get ${getRefundNumber(charges.values.toList()[i]['refundPercent'])} refund if you cancel now'
+//               // (charges.keys.toList()[i]).toString().toLowerCase()
+//               ;
+// //
+//         } else if (difference.inHours < 0 && (i + 1 == charges.length)) {
+//           text = 'You will get no refund if you cancel now';
+//         }
   cancelServiceContainer() {
     return Container(
       margin: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.04),
@@ -911,7 +920,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     charges = widget.args.workOrder.isUrgent
         ? workOrderProvider.expressCancellationCharges
         : workOrderProvider.normalCancellationCharges;
-    lastHour = charges.values.toList().last['hrs'];
+    lastHour = charges.firstWhere(
+        (element) => element['position'] == charges.length)['startHour'];
     lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
   }
 
@@ -1263,7 +1273,7 @@ class CancellationChargesBox extends StatelessWidget {
   double dW = 0;
   double dH = 0;
 
-  Widget chargeRow(MapEntry charge) => Padding(
+  Widget chargeRow(Map charge) => Padding(
         padding: EdgeInsets.only(top: dW * 0.03),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1273,7 +1283,7 @@ class CancellationChargesBox extends StatelessWidget {
               width: dW * 0.5,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(charge.key + ' -',
+                child: Text('${charge['position']}. ' + charge['title'] + ' -',
                     style: TextStyle(
                       fontSize: tS * 13,
                       fontWeight: FontWeight.w500,
@@ -1287,12 +1297,11 @@ class CancellationChargesBox extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                    (charge.value['refundPercent'] == 100
+                    (charge['refundPercent'] == 100
                             ? 'Full'
-                            : charge.value['refundPercent'] == 0
+                            : charge['refundPercent'] == 0
                                 ? 'No'
-                                : (charge.value['refundPercent'].toString() +
-                                    '%')) +
+                                : (charge['refundPercent'].toString() + '%')) +
                         ' Refund',
                     style: TextStyle(
                       fontSize: tS * 13,
@@ -1305,12 +1314,12 @@ class CancellationChargesBox extends StatelessWidget {
         ),
       );
 
-  Widget displayCharges(Map chargesMap) {
-    List<Widget> chargeRows = [];
-    chargesMap.entries.toList().forEach((c) => chargeRows.add(chargeRow(c)));
+  Widget displayCharges(List charges) {
+    // List<Widget> chargeRows = [];
+    // charges.forEach((c) => chargeRows.add(chargeRow(c)));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: chargeRows,
+      children: charges.map<Widget>((c) => chargeRow(c)).toList(),
     );
   }
 
