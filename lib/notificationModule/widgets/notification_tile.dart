@@ -8,7 +8,10 @@ import 'package:o2click/notificationModule/models/notification.dart';
 import 'package:o2click/notificationModule/providers/notificationProvider.dart';
 import 'package:provider/provider.dart';
 
+import '../../chatModule/screens/chat_screen.dart';
 import '../../common_widgets.dart';
+import '../../main.dart';
+import '../../navigation/arguments.dart';
 
 class NotificationTile extends StatefulWidget {
   final Notifications notification;
@@ -25,17 +28,37 @@ class _NotificationTileState extends State<NotificationTile> {
   double tS = 0.0;
 
   onNotificationTap() async {
-    if (widget.notification.type == 'Message') {
-      push(context, NamedRoute.chatScreen,
-          arguments: widget.notification.featureId);
-    }
+    // if (widget.notification.type == 'Message') {
+    //   push(context, NamedRoute.chatScreen,
+    //       arguments: widget.notification.featureId);
+    // }
 
-    await Provider.of<NotificationProvider>(context, listen: false)
-        .updateViewState(
-            notificationId: widget.notification.id,
-            accessToken: Provider.of<AuthProvider>(context, listen: false)
-                .user
-                .accessToken);
+    Provider.of<NotificationProvider>(context, listen: false).updateViewState(
+        notificationId: widget.notification.id,
+        accessToken:
+            Provider.of<AuthProvider>(context, listen: false).user.accessToken);
+
+    switch (widget.notification.type) {
+      case 'Signup':
+        pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
+        break;
+
+      case 'Message':
+        push(context, NamedRoute.chatScreen,
+            arguments: widget.notification.featureId);
+        break;
+
+      case 'Transaction':
+        push(context, NamedRoute.walletScreen);
+        break;
+
+      case 'Order':
+        push(context, NamedRoute.loadingScreen,
+            arguments: LoadingScreenArguments(
+                feature: widget.notification.type,
+                featureId: widget.notification.featureId));
+        break;
+    }
   }
 
   @override

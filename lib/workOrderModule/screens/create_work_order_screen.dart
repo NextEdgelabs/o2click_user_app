@@ -788,7 +788,20 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                       color: Colors.black,
                                       fontWeight: FontWeight.w400)),
                           Container(
-                            margin: EdgeInsets.only(top: dW * 0.02),
+                              margin: EdgeInsets.only(top: dW * 0.035),
+                              child: Text(
+                                '*We will deliver the solution within the given timeline except Saturday, Sunaday and Goverment Holidays.',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline1!
+                                    .copyWith(
+                                      fontSize: tS * 13,
+                                      color: Color(0xFFACACB4),
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                              )),
+                          Container(
+                            margin: EdgeInsets.only(top: dW * 0.045),
                             width: dW,
                             padding: EdgeInsets.symmetric(
                                 horizontal: dW * 0.04, vertical: dW * 0.05),
@@ -809,7 +822,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               deliveryTypeTile(
                                   title: 'Normal Service',
                                   description:
-                                      'Solution will take at least a week',
+                                      '(Will be resolved within 7 working days)',
                                   deliveryCharge:
                                       widget.args.service.price['normal'],
                                   value: 'normal'),
@@ -820,7 +833,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                   deliveryCharge:
                                       widget.args.service.price['express'],
                                   description:
-                                      'We will try to deliver the solution within 24 hours, you will have to pay extra service charge for this.',
+                                      '(Will be resolved within 1 working day)',
                                   value: 'express'),
                             ]),
                           ),

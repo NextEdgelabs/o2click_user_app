@@ -1,24 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:o2click/accountModule/screens/services_by_service_status_screen.dart';
 import 'package:o2click/common_widgets.dart';
-import 'package:o2click/homeModule/widgets/work_order_tile.dart';
-import 'package:o2click/workOrderModule/models/work_order_model.dart';
-import 'package:o2click/servicesModule/providers/service_provider.dart';
-import 'package:provider/provider.dart';
-
-import '../../authModule/providers/authProvider.dart';
-import '../../commonFunctions.dart';
-import '../../commonWidgets/circular_loader.dart';
 import '../../fontSizes.dart';
 
-class ServiceStatusScreen extends StatefulWidget {
-  ServiceStatusScreen();
+class ServiceOrdersScreen extends StatefulWidget {
+  ServiceOrdersScreen();
 
   @override
-  State<ServiceStatusScreen> createState() => _ServiceStatusScreenState();
+  State<ServiceOrdersScreen> createState() => _ServiceOrdersScreenState();
 }
 
-class _ServiceStatusScreenState extends State<ServiceStatusScreen>
+class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
     with SingleTickerProviderStateMixin {
   late TabController tabBarController;
 
@@ -33,20 +25,18 @@ class _ServiceStatusScreenState extends State<ServiceStatusScreen>
 
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
     tabBarController.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final dH = MediaQuery.of(context).size.height;
     final dW = MediaQuery.of(context).size.width;
     final tS = MediaQuery.of(context).textScaleFactor;
     return GestureDetector(
       child: Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: 'Service Status'),
+        appBar: customAppBar(context: context, text: 'Service Orders'),
         body: Container(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.center, children: [

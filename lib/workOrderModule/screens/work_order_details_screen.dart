@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -39,6 +40,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   late List charges;
   late int lastHour = 24;
   late DateTime lastHourDate;
+  num multiplier = 0;
+  late Timer _timer;
 
   final feedBackController = new TextEditingController();
 
@@ -51,6 +54,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   }
 
   getTimeMultiplier() {
+    lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
     num multiplier = 0;
     if (widget.args.workOrder.isUrgent) {
       num diff = lastHourDate.difference(DateTime.now()).inMinutes;
@@ -60,7 +64,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
       multiplier = (lastHour - diff) / lastHour;
     }
 
-    return multiplier;
+    return multiplier < 0 ? 0.01 : multiplier;
   }
 
   updateWorkOrderStatus(String status) async {
@@ -79,14 +83,12 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 serviceBody: serviceBody,
                 fromHomeScreen: widget.args.fromHomeScreen,
                 accessToken: user.accessToken);
+
     if (response['success']) {
+      workOrder = response['result'];
       workOrder.serviceStatus = status;
     } else {
-      if (response['result'] != null) {
-        workOrder = response['result'];
-        // showCannotCancelDialogBox(response['message']);
-      } else
-        showSnackbar(response['message'], Colors.red);
+      showSnackbar(response['message'], Colors.red);
     }
     isCancelling = false;
     setState(() {});
@@ -370,7 +372,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   ),
                 ),
                 Container(
-                  width: dW * 0.8 * getTimeMultiplier(),
+                  width: dW * 0.8 * multiplier,
                   height: 5,
                   decoration: BoxDecoration(
                     color: Theme.of(context).primaryColor,
@@ -650,18 +652,22 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
 
   refundContainer() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: dW * 0.04),
-          child: Text(
-              'Refund will be transferred to your account within 4-5 working days',
-              style: Theme.of(context).textTheme.headline2!.copyWith(
-                    color: Colors.red,
-                    fontWeight: FontWeight.w400,
-                    fontSize: tS * headline14,
-                  )),
-        ),
-        if (widget.args.workOrder.cancelledOn != null) ...[
+        if (workOrder.transactionStatus != 'Refund Completed')
+          Padding(
+            padding: EdgeInsets.only(top: dW * 0.04),
+            child: Text(
+                workOrder.refundData == null
+                    ? 'No refund applicable for cancellation.'
+                    : 'Refund will be transferred to your account within 5-7 working days',
+                style: Theme.of(context).textTheme.headline2!.copyWith(
+                      color: Colors.red,
+                      fontWeight: FontWeight.w400,
+                      fontSize: tS * headline14,
+                    )),
+          ),
+        if (workOrder.cancelledOn != null && workOrder.refundData != null) ...[
           SizedBox(height: dW * 0.03),
           Row(
             children: [
@@ -672,7 +678,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   Container(
                       height: dW * 0.18,
                       width: 2,
-                      color: widget.args.workOrder.refundedOn != null
+                      color: workOrder.refundedOn != null
                           ? greenPrimary
                           : Colors.grey.shade300),
                   // vertical line
@@ -690,7 +696,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                         height: dW * 0.05,
                         decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: widget.args.workOrder.refundedOn != null
+                            color: workOrder.refundedOn != null
                                 ? greenPrimary
                                 : Colors.grey.shade300),
                       )
@@ -715,7 +721,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                     )),
                         Text(
                             DateFormat('dd MMM yyyy')
-                                .format(widget.args.workOrder.cancelledOn!),
+                                .format(workOrder.cancelledOn!),
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: greyTextColor2,
@@ -738,13 +744,13 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                       fontSize: tS * headline12,
                                     )),
                         Text(
-                            widget.args.workOrder.refundedOn == null
+                            workOrder.refundedOn == null
                                 ? ''
                                 : DateFormat('dd MMM, yyyy')
-                                    .format(widget.args.workOrder.refundedOn!),
+                                    .format(workOrder.refundedOn!),
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.grey.withOpacity(0.8),
+                                      color: greyTextColor2,
                                       fontWeight: FontWeight.w400,
                                       fontSize: tS * 11,
                                     ))
@@ -909,6 +915,26 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     }
   }
 
+  startTimeSetter() async {
+    multiplier = getTimeMultiplier();
+    _timer = Timer.periodic(Duration(minutes: 1), (_) {
+      setState(() {
+        multiplier = getTimeMultiplier();
+      });
+    });
+  }
+
+  bool get checkToShowRefundValue =>
+      workOrder.refundData != null &&
+      workOrder.refundData!['refundPercent'] > 0 &&
+      workOrder.transactionStatus == 'Refund Completed';
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -923,6 +949,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     lastHour = charges.firstWhere(
         (element) => element['position'] == charges.length)['startHour'];
     lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
+    startTimeSetter();
   }
 
   @override
@@ -1055,34 +1082,69 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 ),
               ),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${workOrder.service.name} Service',
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500,
-                            fontSize: tS * headline14,
-                          )),
-                  Spacer(),
-                  RichText(
-                      text: TextSpan(
-                          text:
-                              '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)} ',
+                  Container(
+                    alignment: Alignment.centerLeft,
+                    // color: Colors.red,
+                    width: dW * 0.55,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('${workOrder.service.name} Service',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: tS * 13,
-                                  ),
-                          children: [
-                        TextSpan(
-                            text: " Paid",
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: tS * headline14,
+                                  )),
+                    ),
+                  ),
+                  Spacer(),
+                  Container(
+                    // color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    width: dW * 0.35,
+                    child: RichText(
+                        textAlign: TextAlign.right,
+                        text: TextSpan(
+                            text: checkToShowRefundValue
+                                ? '\u20b9 ${getRefundValue(workOrder.refundData!)}'
+                                : '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: creditColor,
+                                      color: Colors.black,
                                       fontWeight: FontWeight.w600,
-                                      fontSize: tS * headline12,
-                                    ))
-                      ]))
+                                      fontSize: tS * 13,
+                                    ),
+                            children: [
+                              if (checkToShowRefundValue)
+                                TextSpan(
+                                    text:
+                                        ' (${workOrder.refundData!['refundPercent']}%)',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2!
+                                        .copyWith(
+                                          color: Colors.grey,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: tS * 13,
+                                        )),
+                              TextSpan(
+                                  text: checkToShowRefundValue
+                                      ? '  Refunded'
+                                      : '  Paid',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: creditColor,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: tS * 13,
+                                      ))
+                            ])),
+                  )
                 ],
               ),
               // SizedBox(height: dW * 0.01),

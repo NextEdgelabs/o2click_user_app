@@ -250,8 +250,10 @@ String getTransactionTitle(Transaction transaction) {
       ? 'Paid for ${transaction.service!.name} service'
       : transaction.transactionFor == 'Cashback'
           ? 'Cashback received'
-          : (transaction.transactionFor == 'Work Order' &&
-                  transaction.transactionType == 'Credit')
-              ? 'Refund'
+          : (transaction.transactionFor == 'Refund')
+              ? 'Refund of ${transaction.service!.name} service'
               : '';
 }
+
+getRefundValue(Map refundData) =>
+    refundData['refundCash'] + refundData['refundWallet'];

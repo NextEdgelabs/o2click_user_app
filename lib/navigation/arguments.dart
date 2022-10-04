@@ -93,3 +93,9 @@ class WorkOrderDetailsScreenArguments {
   WorkOrderDetailsScreenArguments(
       {required this.workOrder, this.fromHomeScreen = false});
 }
+
+class LoadingScreenArguments {
+  final String feature;
+  final String featureId;
+  LoadingScreenArguments({required this.feature, required this.featureId});
+}

@@ -8,6 +8,7 @@ class WorkOrder {
   final List? documents;
   final List? audioNotes;
   String serviceStatus;
+  String transactionStatus;
   final Service service;
   final DateTime dueDate;
   final num totalAmount;
@@ -18,6 +19,7 @@ class WorkOrder {
   final String rzpOrderId;
   DateTime? completedOn;
   DateTime? refundedOn;
+  Map? refundData;
   DateTime? cancelledOn;
   Map? feedback;
   final DateTime createdAt;
@@ -32,6 +34,7 @@ class WorkOrder {
     this.audioNotes,
     this.employee = '',
     required this.serviceStatus,
+    required this.transactionStatus,
     required this.service,
     required this.dueDate,
     required this.totalAmount,
@@ -42,6 +45,7 @@ class WorkOrder {
     required this.rzpOrderId,
     this.completedOn,
     this.refundedOn,
+    this.refundData,
     this.cancelledOn,
     this.feedback,
     this.isUrgent = false,
@@ -57,6 +61,7 @@ class WorkOrder {
       documents: requestData['documents'],
       audioNotes: requestData['audioNotes'],
       serviceStatus: requestData['customerServiceStatus'],
+      transactionStatus: requestData['transactionStatus'] ?? 'Pending',
       service: Service.jsonToService(requestData['service']),
       dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
       completedOn: requestData['completedOn'] != null
@@ -65,6 +70,7 @@ class WorkOrder {
       refundedOn: requestData['refundedOn'] != null
           ? DateTime.parse(requestData['refundedOn']).toLocal()
           : null,
+      refundData: requestData['refundData'],
       cancelledOn: requestData['cancelledOn'] != null
           ? DateTime.parse(requestData['cancelledOn']).toLocal()
           : null,

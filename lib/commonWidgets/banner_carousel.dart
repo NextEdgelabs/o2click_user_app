@@ -113,7 +113,8 @@ class Banners extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: FadeInImage(
-          placeholder: const AssetImage('assets/images/placeholder.jpg'),
+          placeholder:
+              const AssetImage('assets/images/placeholders/placeholder.jpg'),
           image: NetworkImage(
             image,
           ),
@@ -123,5 +124,3 @@ class Banners extends StatelessWidget {
     );
   }
 }
-
-

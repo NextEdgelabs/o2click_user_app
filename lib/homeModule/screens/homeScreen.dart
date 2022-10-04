@@ -354,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ),
-                            Text("Your Service Status",
+                            Text("Your Service Orders",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!

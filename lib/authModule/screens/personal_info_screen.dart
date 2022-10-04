@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 
@@ -42,6 +44,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   String? selectedGender;
   double textScaleFactor = 0.0;
   double deviceWidth = 0.0;
+  bool agreed = false;
 
   showCupertinoTimePicker(double width, double height) {
     showModalBottomSheet(
@@ -91,6 +94,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
 
   formSubmit() async {
     if (_formKey.currentState!.validate()) {
+      if (!agreed) {
+        showSnackbar('Please agree to the terms & conditions', Colors.red);
+        return;
+      }
       setState(() {
         isLoading = true;
       });
@@ -445,31 +452,92 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                               ),
                             ),
                           ),
+                          SizedBox(height: deviceWidth * 0.03),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: deviceWidth * 0.03),
-              buildRaisedButton(
-                deviceWidth * 0.9,
-                deviceWidth * 0.12,
-                isLoading ? () {} : formSubmit,
-                isLoading
-                    ? circularForButton(deviceWidth * 0.05)
-                    : Text(
-                        'Save & Next',
-                        style: Theme.of(context).textTheme.headline2?.copyWith(
-                              fontSize: textScaleFactor * 16,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: .50,
-                              color: Colors.white,
-                            ),
-                      ),
-                TargetPlatform.android,
-                Theme.of(context).primaryColor,
-                10,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: deviceWidth * 0.01,
+                      left: deviceWidth * 0.02,
+                    ),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                            fillColor: MaterialStateProperty.all(Colors.green),
+                            side: BorderSide(color: Colors.grey),
+                            value: agreed,
+                            onChanged: (val) {
+                              setState(() {
+                                agreed = val!;
+                              });
+                            }),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              agreed = !agreed;
+                            });
+                          },
+                          child: RichText(
+                              text: TextSpan(
+                                  text: "I agree to the ",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: textScaleFactor * 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey,
+                                      ),
+                                  children: [
+                                TextSpan(
+                                    recognizer: new TapGestureRecognizer()
+                                      ..onTap = () {
+                                        push(context,
+                                            NamedRoute.legalTermsScreen);
+                                        hideKeyBoard(context);
+                                      },
+                                    text: "Terms of Services*",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: textScaleFactor * 13.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.blue,
+                                        ))
+                              ])),
+                        )
+                      ],
+                    ),
+                  ),
+                  buildRaisedButton(
+                    deviceWidth * 0.9,
+                    deviceWidth * 0.12,
+                    isLoading ? () {} : formSubmit,
+                    isLoading
+                        ? circularForButton(deviceWidth * 0.05)
+                        : Text(
+                            'Save & Next',
+                            style:
+                                Theme.of(context).textTheme.headline2?.copyWith(
+                                      fontSize: textScaleFactor * 16,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: .50,
+                                      color: Colors.white,
+                                    ),
+                          ),
+                    TargetPlatform.android,
+                    Theme.of(context).primaryColor,
+                    10,
+                  ),
+                ],
               ),
               SizedBox(height: deviceWidth * 0.03)
             ],

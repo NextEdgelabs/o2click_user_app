@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +8,6 @@ import 'package:o2click/notificationModule/providers/notificationProvider.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
 import 'package:o2click/transactionModule/providers/transaction_provider.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
-import 'package:o2click/workOrderModule/screens/record_audio_note_screen.dart';
-import 'authModule/screens/on_board_screen.dart';
-import 'commonWidgets/localNotificationService.dart';
 import '../../homeModule/providers/homeProvider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../authModule/screens/splash_screen.dart';

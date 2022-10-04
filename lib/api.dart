@@ -1,7 +1,7 @@
 // var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
 
-// var webApi = {'domain': 'http://192.168.0.4:7200'}; //DEV
-var webApi = {'domain': 'http://192.168.1.38:7200'}; // DEV Atharv HOME
+var webApi = {'domain': 'http://192.168.0.113:7200'}; //DEV
+// var webApi = {'domain': 'http://192.168.1.38:7200'}; // DEV Atharv HOME
 
 // var webApi = {'domain': 'http://192.168.0.4:4444'}; // DEV Atharv Test Database
 // var webApi = {'domain': 'http://192.168.1.38:4444'}; // DEV Atharv HOME Test Database
@@ -33,6 +33,7 @@ var endPoint = {
 
   // Work Order Module
   'createWorkOrder': '/api/workOrder/createWorkOrder',
+  'fetchSingleWorkOrderById': '/api/workOrder/fetchSingleWorkOrderById',
   'fetchWorkOrdersByUserId': '/api/workOrder/fetchWorkOrdersByUserId',
   'fetchChatRoomById': '/api/workOrder/fetchChatRoomById',
   'updateWorkOrderTransactionStatus':

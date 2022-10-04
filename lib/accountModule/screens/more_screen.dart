@@ -147,9 +147,9 @@ class _MoreScreenState extends State<MoreScreen> {
                       text: 'Edit Profile'),
                   customOptionTile(
                       onTap: () =>
-                          push(context, NamedRoute.serviceStatusScreen),
+                          push(context, NamedRoute.serviceOrdersScreen),
                       svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                      text: 'Service Status'),
+                      text: 'Service Orders'),
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.walletScreen),
                       svgIcon: 'assets/svgIcons/wallet.svg',

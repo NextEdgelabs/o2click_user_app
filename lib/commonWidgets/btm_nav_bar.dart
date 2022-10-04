@@ -1,7 +1,13 @@
+import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/transactionModule/screens/walletScreen.dart';
+import 'package:o2click/workOrderModule/screens/work_order_details_screen.dart';
+
 import '../../main.dart';
 
 import '../accountModule/screens/more_screen.dart';
 import '../chatModule/screens/chat_screen.dart';
+import '../navigation/navigators.dart';
+import '../navigation/routes.dart';
 import 'dialog_Box.dart';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -17,6 +23,7 @@ import '../../authModule/providers/authProvider.dart';
 import '../commonWidgets/localNotificationService.dart';
 
 import '../homeModule/screens/homeScreen.dart';
+import 'loading_screen.dart';
 
 class BottomNavBar extends StatefulWidget {
   final index;
@@ -113,13 +120,21 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
     switch (data['type']) {
       case 'Signup':
-        navigatorKey.currentState!.pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => HomeScreen()),
-            (Route<dynamic> route) => false);
+        pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
         break;
+
       case 'Message':
-        navigatorKey.currentState!.push(MaterialPageRoute(
-            builder: (context) => ChatScreen(chatRoomId: data['featureId'])));
+        push(context, NamedRoute.chatScreen, arguments: data['featureId']);
+        break;
+
+      case 'Transaction':
+        push(context, NamedRoute.walletScreen);
+        break;
+
+      case 'Order':
+        push(context, NamedRoute.loadingScreen,
+            arguments: LoadingScreenArguments(
+                feature: data['type'], featureId: data['featureId']));
         break;
     }
   }

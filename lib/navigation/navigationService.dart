@@ -5,7 +5,7 @@ import 'package:o2click/accountModule/screens/faq_screen.dart';
 import 'package:o2click/accountModule/screens/help_screen.dart';
 import 'package:o2click/accountModule/screens/select_address_screen.dart';
 import 'package:o2click/accountModule/screens/select_language_screen.dart';
-import 'package:o2click/accountModule/screens/service_status_screen.dart';
+import 'package:o2click/accountModule/screens/service_orders_screen.dart';
 import 'package:o2click/accountModule/screens/settings_screen.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/screens/add_address_screen.dart';
@@ -15,6 +15,7 @@ import 'package:o2click/authModule/screens/personal_info_screen.dart';
 import 'package:o2click/authModule/screens/verify_otp_screen.dart';
 import 'package:o2click/chatModule/models/message_model.dart';
 import 'package:o2click/chatModule/screens/chat_screen.dart';
+import 'package:o2click/commonWidgets/loading_screen.dart';
 import 'package:o2click/homeModule/screens/homeScreen.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
@@ -76,8 +77,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
           args: settings.arguments as WorkOrderDetailsScreenArguments));
     case NamedRoute.editProfileScreen:
       return _getPageRoute(EditProfileScreen());
-    case NamedRoute.serviceStatusScreen:
-      return _getPageRoute(ServiceStatusScreen());
+    case NamedRoute.serviceOrdersScreen:
+      return _getPageRoute(ServiceOrdersScreen());
     case NamedRoute.walletScreen:
       return _getPageRoute(WalletScreen());
     case NamedRoute.selectAddressScreen:
@@ -125,6 +126,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.transactionDetailScreen:
       return _getPageRoute(
           TransactionDetailScreen(t_id: settings.arguments as String));
+    case NamedRoute.loadingScreen:
+      return _getPageRoute(
+          LoadingScreen(args: settings.arguments as LoadingScreenArguments));
     default:
       return _getPageRoute(HomeScreen());
   }

@@ -57,6 +57,53 @@ class WorkOrderProvider with ChangeNotifier {
 
   addFilesToOrder({chatRoomId, files, audios}) {}
 
+  fetchSingleWorkOrderById(
+      {required String accessToken, required String orderId}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['fetchSingleWorkOrderById']}';
+      final response = await RemoteServices.httpRequest(
+          method: 'POST',
+          url: url,
+          body: {'orderId': orderId},
+          accessToken: accessToken);
+
+      if (response['success']) {
+        final WorkOrder wo = WorkOrder.jsonToServiceRequest(response['result']);
+        response['result'] = wo;
+
+        int i = _workOrders.indexWhere((element) => element.id == orderId);
+        if (i != -1) {
+          _workOrders[i] = wo;
+        } else {
+          _workOrders.add(wo);
+        }
+        i = _pendingWorkOrders.indexWhere((element) => element.id == orderId);
+        if (i != -1) {
+          _pendingWorkOrders[i] = wo;
+        } else if (wo.serviceStatus != 'Completed' &&
+            wo.serviceStatus != 'Cancelled') {
+          _pendingWorkOrders.add(wo);
+        }
+        i = _cancelledWorkOrders.indexWhere((element) => element.id == orderId);
+        if (i != -1) {
+          _cancelledWorkOrders[i] = wo;
+        } else if (wo.serviceStatus == 'Cancelled') {
+          _cancelledWorkOrders.add(wo);
+        }
+        i = _completedWorkOrders.indexWhere((element) => element.id == orderId);
+        if (i != -1) {
+          _completedWorkOrders[i] = wo;
+        } else if (wo.serviceStatus == 'Completed') {
+          _completedWorkOrders.add(wo);
+        }
+      }
+
+      return response;
+    } catch (e) {
+      return {'success': false};
+    }
+  }
+
   checkEligibiltyForInstantCashbackDiscount(
       String accessToken, num totalAmount) async {
     try {
@@ -239,9 +286,13 @@ class WorkOrderProvider with ChangeNotifier {
       final body = serviceBody;
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
+      //
       if (response['success']) {
+        //
         final updatedRequest =
             WorkOrder.jsonToServiceRequest(response['result']);
+        response['result'] = updatedRequest;
+        //
         if (fromHomeScreen) {
           int i = _workOrders
               .indexWhere((req) => req.id == serviceBody['workOrderId']);
@@ -249,6 +300,7 @@ class WorkOrderProvider with ChangeNotifier {
             _workOrders[i] = updatedRequest;
             addServiceByServiceStatus(serviceBody['status'], _workOrders[i]);
           }
+          //
         } else if (currentStatus == 'Pending') {
           int i = _pendingWorkOrders
               .indexWhere((req) => req.id == serviceBody['workOrderId']);
@@ -258,15 +310,6 @@ class WorkOrderProvider with ChangeNotifier {
                 serviceBody['status'], _pendingWorkOrders[i]);
             _pendingWorkOrders.removeAt(i);
           }
-        }
-      } else if (response['result'] != null) {
-        final updatedRequest =
-            WorkOrder.jsonToServiceRequest(response['result']);
-        int i = _workOrders
-            .indexWhere((req) => req.id == serviceBody['workOrderId']);
-        if (i != -1) {
-          _workOrders[i] = updatedRequest;
-          response['result'] = updatedRequest;
         }
       }
       notifyListeners();

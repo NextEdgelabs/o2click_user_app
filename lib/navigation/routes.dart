@@ -1,4 +1,7 @@
 class NamedRoute {
+  // Common
+  static const String loadingScreen = '/loadingScreen';
+
   // Auth Module
   static const String onBoardingScreen = '/OnboardScreen';
   static const String loginScreen = '/loginScreen';
@@ -25,7 +28,7 @@ class NamedRoute {
 
   // Account Module
   static const String editProfileScreen = "/editProfileScreen";
-  static const String serviceStatusScreen = "/serviceStatusScreen";
+  static const String serviceOrdersScreen = "/serviceOrdersScreen";
   static const String walletScreen = "/walletScreen";
   static const String selectLanguageScreen = "/selectLanguageScreen";
   static const String selectAddressScreen = "/selectAddressScreen";
