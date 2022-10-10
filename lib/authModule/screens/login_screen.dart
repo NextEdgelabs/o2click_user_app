@@ -240,8 +240,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         margin: EdgeInsets.symmetric(vertical: width * 0.015),
                         child: Text(
                           mobileNo.text.length == 0
-                              ? 'Please enter your mobile number'
-                              : 'Please enter valid mobile number',
+                              ? language['emptyPhoneNumber']
+                              : language['invalidPhoneNumber'],
                           style: TextStyle(
                             color: Colors.red[700],
                             fontSize: textScaleFactor * 11.5,
@@ -276,23 +276,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   10,
                 ),
                 Spacer(),
-                Padding(
-                  padding: EdgeInsets.only(
-                      bottom: Platform.isIOS && width > 890
-                          ? width * 0.05
-                          : width * 0.03),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      margin: EdgeInsets.only(bottom: height * 0.004),
-                      child: buildPolicyText(
-                        width,
-                        context,
-                        textScaleFactor,
-                      ),
-                    ),
-                  ),
-                ),
+                // Padding(
+                //   padding: EdgeInsets.only(
+                //       bottom: Platform.isIOS && width > 890
+                //           ? width * 0.05
+                //           : width * 0.03),
+                //   child: Align(
+                //     alignment: Alignment.bottomCenter,
+                //     child: Container(
+                //       margin: EdgeInsets.only(bottom: height * 0.004),
+                //       child: buildPolicyText(
+                //         width,
+                //         context,
+                //         textScaleFactor,
+                //       ),
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           ),

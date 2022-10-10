@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/fontSizes.dart';
@@ -12,6 +13,7 @@ import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 import 'package:record_mp3/record_mp3.dart';
 
 import '../../commonFunctions.dart';
@@ -28,6 +30,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
+  Map language = {};
 
 // For player
   Duration currentPos = Duration.zero;
@@ -324,7 +327,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
             barrierDismissible: true,
             context: context,
             builder: (context) => CupertinoAlertDialog(
-              content: Text('Are you sure you want to add this audio note?',
+              content: Text(language['recordAudioDialogContent'],
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
@@ -333,7 +336,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
               actions: <Widget>[
                 CupertinoDialogAction(
                   child: Text(
-                    'CANCEL',
+                    (language['cancel'] as String).toUpperCase(),
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Colors.black,
                           fontWeight: FontWeight.w500,
@@ -344,7 +347,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
                 ),
                 CupertinoDialogAction(
                   child: Text(
-                    'DISCARD',
+                    (language['discard'] as String).toUpperCase(),
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -357,7 +360,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
                 ),
                 CupertinoDialogAction(
                   child: Text(
-                    'YES, ADD',
+                    (language['addAudio'] as String).toUpperCase(),
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -390,7 +393,7 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
                     TextButton(
                       onPressed: () => pop(context),
                       child: Text(
-                        'CANCLE',
+                        'CANCEL',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w500,
@@ -446,7 +449,6 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
     if (_timer != null) _timer!.cancel();
     releasePlayer();
@@ -457,9 +459,12 @@ class _RecordAudioNoteScreenState extends State<RecordAudioNoteScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: 'Record Audio Note'),
+        appBar:
+            customAppBar(context: context, text: language['recordAudioNote']),
         body: Container(
           width: dW,
           padding: EdgeInsets.symmetric(horizontal: dW * 0.04),

@@ -34,6 +34,8 @@ class _DoneScreenState extends State<DoneScreen> {
     final dH = MediaQuery.of(context).size.height;
     final dW = MediaQuery.of(context).size.width;
     final tS = MediaQuery.of(context).textScaleFactor;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
         body: Padding(
       padding:
@@ -52,7 +54,7 @@ class _DoneScreenState extends State<DoneScreen> {
                     SvgPicture.asset('assets/svgIcons/done_icon.svg',
                         height: dW * 0.3),
                     SizedBox(height: dW * 0.12),
-                    Text('Your Request Has Been Submitted Successfully',
+                    Text(language['requestSubmittedSuccessfully'],
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headline2?.copyWith(
                               fontSize: tS * 25,

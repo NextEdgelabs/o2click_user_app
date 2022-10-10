@@ -36,6 +36,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   bool isCancelling = false;
   int starRating = 0;
   late WorkOrder workOrder;
+  Map language = {};
 
   late List charges;
   late int lastHour = 24;
@@ -465,7 +466,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         Padding(
             padding: EdgeInsets.only(left: 8),
             child: Text(
-                '${type == 'document' ? 'Document' : 'Audio Note'} x ${count}',
+                '${type == 'document' ? language['documents'] : language['audioNotes']} x ${count}',
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Colors.black,
                       fontWeight: FontWeight.w400,
@@ -485,7 +486,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
             decoration: BoxDecoration(
                 color: Theme.of(context).primaryColor,
                 borderRadius: BorderRadius.circular(10)),
-            child: Text('View',
+            child: Text(language['view'],
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w500,
@@ -508,7 +509,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Final Response',
+            Text(language['finalResponse'],
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Theme.of(context).primaryColor,
                       fontWeight: FontWeight.w500,
@@ -563,14 +564,14 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         ),
         Padding(
           padding: EdgeInsets.only(top: dW * 0.01, bottom: dW * 0.04),
-          child: Text("Give feedback",
+          child: Text(language['giveFeedback'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                     fontSize: tS * headline16,
                   )),
         ),
-        Text("Rate your experience",
+        Text(language['rateExperience'],
             style: Theme.of(context).textTheme.headline2!.copyWith(
                   color: Colors.black,
                   fontWeight: FontWeight.w400,
@@ -590,7 +591,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         ),
         Padding(
           padding: EdgeInsets.only(top: dW * 0.06, bottom: dW * 0.02),
-          child: Text("Give your feedback, your feedback is valuable for us",
+          child: Text(language['yourFeedbackIsValuable'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w400,
@@ -600,7 +601,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         feedBackTextField(
             controller: feedBackController,
             textCapitalization: TextCapitalization.sentences,
-            hintText: 'Write your feedback here...',
+            hintText: language['writeFeedback'],
             validator: null),
         Padding(
           padding: EdgeInsets.only(top: dW * 0.04, bottom: dW * 0.03),
@@ -611,7 +612,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
             isSubmittingFeedback
                 ? circularForButton(dW * 0.05)
                 : Text(
-                    'Submit Feedback',
+                    language['submitFeedback'],
                     style: Theme.of(context).textTheme.headline2?.copyWith(
                           fontSize: tS * 16,
                           fontWeight: FontWeight.w600,
@@ -712,7 +713,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Refund Processing",
+                        Text(language['refundProcessing'],
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: greyTextColor,
@@ -736,7 +737,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Refund Completed",
+                        Text(language['refundCompleted'],
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -957,6 +958,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -1024,7 +1027,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 child: Row(
                   children: [
                     Text(
-                        'Service ID : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
+                        language['service'] +
+                            ' ID : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black.withOpacity(0.6),
                               fontWeight: FontWeight.w400,
@@ -1038,7 +1042,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   SvgPicture.asset('assets/svgIcons/calendar_icon.svg',
                       color: Theme.of(context).primaryColor, height: dW * 0.05),
                   Text(
-                      '  Requested date - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                      '  ${language['requestedDate']} - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black.withOpacity(0.6),
                             fontWeight: FontWeight.w400,
@@ -1054,7 +1058,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                         color: Theme.of(context).primaryColor,
                         height: dW * 0.045),
                     Text(
-                        '  Due date - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                        '  ${language['dueDate']} - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black.withOpacity(0.6),
                               fontWeight: FontWeight.w400,
@@ -1072,7 +1076,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
                 child: Row(
                   children: [
-                    Text('Payment Details',
+                    Text(language['paymentDetails'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w500,
@@ -1133,8 +1137,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                         )),
                               TextSpan(
                                   text: checkToShowRefundValue
-                                      ? '  Refunded'
-                                      : '  Paid',
+                                      ? ('  ' + language['refunded'])
+                                      : ('  ' + language['paid']),
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!
@@ -1173,7 +1177,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Query details',
+                      Text(language['queryDetails'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
@@ -1199,7 +1203,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Instructions',
+                      Text(language['instructions'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
@@ -1235,7 +1239,9 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                       alignment: Alignment.centerLeft,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Document x ${workOrder.documents!.length}',
+                        child: Text(
+                            language['documents'] +
+                                ' x ${workOrder.documents!.length}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -1244,7 +1250,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                     )),
                       ),
                     ),
-                    trailingText: 'View documents ',
+                    trailingText: language['viewDocuments'],
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               if (workOrder.audioNotes != null &&
                   workOrder.audioNotes!.isNotEmpty)
@@ -1259,7 +1265,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                            'Audio Note x ${workOrder.audioNotes!.length}',
+                            language['audioNotes'] +
+                                ' x ${workOrder.audioNotes!.length}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -1268,7 +1275,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                     )),
                       ),
                     ),
-                    trailingText: 'View audio notes ',
+                    trailingText: language['viewAudioNotes'] + ' ',
                     trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.invoiceScreen,
@@ -1279,7 +1286,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     alignment: Alignment.centerLeft,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Invoice',
+                      child: Text(language['invoice'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black,
@@ -1288,7 +1295,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                   )),
                     ),
                   ),
-                  trailingText: 'View invoice ',
+                  trailingText: language['viewInvoice'] + ' ',
                   trailingIcon: 'assets/svgIcons/arrow_right.svg'),
               customTile(
                   onTap: () => push(context, NamedRoute.chatScreen,
@@ -1297,14 +1304,14 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Chat Support',
+                      Text(language['chatSupport'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Theme.of(context).primaryColor,
                                     fontWeight: FontWeight.w600,
                                     fontSize: tS * headline16,
                                   )),
-                      Text('Help regarding this purchase',
+                      Text(language['chatSupportDescription'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Colors.black.withOpacity(0.5),

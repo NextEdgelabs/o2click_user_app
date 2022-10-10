@@ -83,10 +83,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     notifications = Provider.of<NotificationProvider>(context).notifications;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: 'Notifications'),
+        appBar: customAppBar(context: context, text: language['notifications']),
         body: isFetching
             ? Container(
                 width: dW,

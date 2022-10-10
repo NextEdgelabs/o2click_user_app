@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
 import 'package:open_file/open_file.dart';
+import 'package:provider/provider.dart';
 
+import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 
 class ViewDocumentsScreen extends StatefulWidget {
@@ -20,6 +22,7 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
   double dW = 0.0;
   double tS = 0.0;
   bool isDownloading = false;
+  Map language = {};
 
   Future openFile({required String url, String? fileName}) async {
     setState(() {
@@ -48,7 +51,7 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
     return GestureDetector(
       onTap: () {
         if (widget.args.isLocal)
-          openLocalDocument(doc['fileUrl']);
+          openLocalDocument(context, doc['fileUrl']);
         else
           openFile(url: doc['fileUrl'], fileName: doc['name']);
       },
@@ -116,10 +119,15 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
       appBar: AppBar(
         elevation: 0.2,
-        title: Text("View Documents",
+        title: Text(
+            widget.args.type == 'audio'
+                ? language['viewAudioNotes']
+                : language['viewDocuments'],
             style: Theme.of(context).textTheme.headline2!.copyWith(
                   color: Colors.black,
                   fontWeight: FontWeight.w600,

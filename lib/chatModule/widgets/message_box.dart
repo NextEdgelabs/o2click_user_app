@@ -253,7 +253,8 @@ class _MessageBoxState extends State<MessageBox> {
                       GestureDetector(
                         onTap: () {
                           if (widget.message.isLocal)
-                            openLocalDocument(widget.message.content.url);
+                            openLocalDocument(
+                                context, widget.message.content.url);
                           else
                             openFile(
                                 url: widget.message.content.url,

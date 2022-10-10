@@ -234,6 +234,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   Widget build(BuildContext context) {
     final deviceWidth = MediaQuery.of(context).size.width;
     final deviceHeight = MediaQuery.of(context).size.height;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     return WillPopScope(
       onWillPop: _willPopCallback,
@@ -269,7 +270,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 children: [
                   Expanded(
                       child: bottomNavigationBarItem(
-                          label: 'Home',
+                          label: language['home'],
                           selectedSvgIcon:
                               'assets/svgIcons/home_screen_icon.svg',
                           unselectedSvgIcon:
@@ -283,7 +284,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
                       color: Theme.of(context).primaryColor.withOpacity(0.2)),
                   Expanded(
                       child: bottomNavigationBarItem(
-                          label: 'More',
+                          label: language['more'],
                           selectedSvgIcon:
                               'assets/svgIcons/more_selected_icon.svg',
                           unselectedSvgIcon:

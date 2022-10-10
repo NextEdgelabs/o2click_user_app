@@ -440,7 +440,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   padding: EdgeInsets.only(right: dW * 0.04),
                   child: GestureDetector(
                       onTap: () {
-                        openLocalDocument(pdfPath!);
+                        openLocalDocument(context, pdfPath!);
                       },
                       child: Container(
                         padding: EdgeInsets.all(5),

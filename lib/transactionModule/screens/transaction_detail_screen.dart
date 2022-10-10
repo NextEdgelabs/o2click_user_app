@@ -5,6 +5,7 @@ import 'package:o2click/colors.dart';
 import 'package:o2click/transactionModule/providers/transaction_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/custom_appbar.dart';
 import '../models/transaction_model.dart';
@@ -24,6 +25,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double textScale = 0.0;
+  Map language = {};
 
   TextStyle headerStyle([Color? color]) =>
       Theme.of(context).textTheme.headline1!.copyWith(
@@ -94,6 +96,8 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     textScale = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     final Transaction transaction = Provider.of<TransactionProvider>(context)
         .transactions
         .firstWhere((t) => t.id == widget.t_id);
@@ -134,7 +138,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    getTransactionTitle(transaction),
+                                    getTransactionTitle(context, transaction),
                                     style: headerStyle(),
                                   ),
                                 ),
@@ -221,7 +225,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                             ),
                           ),
                           Text(
-                            'Payment Details',
+                            language['paymentDetails'],
                             style: headerStyle(),
                           ),
                           Padding(
@@ -230,7 +234,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                               bottom: dW * 0.01,
                             ),
                             child: Text(
-                              'Transaction ID',
+                              language['transaction'] + ' ID',
                               style: fadedHeaderStyle(),
                             ),
                           ),
@@ -247,17 +251,20 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                               top: dW * 0.04,
                               // bottom: dW * 0.02,
                             ),
-                            child:
-                                Text('Debited From', style: fadedHeaderStyle()),
+                            child: Text(
+                                transaction.transactionType == 'Debit'
+                                    ? language['debitedFrom']
+                                    : language['creditedTo'],
+                                style: fadedHeaderStyle()),
                           ),
                           if (transaction.transactionMedium == 'Hybrid' ||
                               transaction.transactionMedium == 'Wallet')
-                            paidByRow(
-                                'Wallet', 'wallet', transaction.walletAmount),
+                            paidByRow(language['wallet'], 'wallet',
+                                transaction.walletAmount),
                           if (transaction.transactionMedium == 'Hybrid' ||
                               transaction.transactionMedium == 'Cash')
-                            paidByRow(
-                                'Bank Account', 'bank', transaction.cashAmount),
+                            paidByRow(language['bankAccount'], 'bank',
+                                transaction.cashAmount),
                         ],
                       )),
                 ),

@@ -115,12 +115,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
     services = Provider.of<ServiceProvider>(context).services;
+
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0.2,
-          title: Text("Services",
+          title: Text(language['services'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w600,

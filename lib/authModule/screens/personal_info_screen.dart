@@ -230,6 +230,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     final deviceHeight = MediaQuery.of(context).size.height;
     deviceWidth = MediaQuery.of(context).size.width;
     textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     return WillPopScope(
       onWillPop: _willPopCallback,
@@ -252,7 +253,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                           Container(
                             width: deviceWidth * 0.8,
                             child: Text(
-                              'Create Profile',
+                              language['createProfile'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
@@ -270,7 +271,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                             constraints:
                                 BoxConstraints(maxWidth: deviceWidth * 0.7),
                             child: Text(
-                              'Full Name',
+                              language['fullName'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -284,10 +285,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                               child: customTextField(
                                   controller: fullNameController,
                                   textCapitalization: TextCapitalization.words,
-                                  hintText: 'Full Name',
+                                  hintText: language['fullName'],
                                   validator: (value) {
                                     if (value!.isEmpty) {
-                                      return 'Please enter your name';
+                                      return language['nameValidation'];
                                     }
                                   })),
                           SizedBox(height: deviceWidth * 0.09),
@@ -297,7 +298,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                             constraints:
                                 BoxConstraints(maxWidth: deviceWidth * 0.7),
                             child: Text(
-                              'E-mail',
+                              language['email'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -314,10 +315,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                   hintText: 'E-mail',
                                   validator: (value) {
                                     if (value!.isEmpty) {
-                                      return 'Please enter your email address';
+                                      return language['emailEmptyValidation'];
                                     } else if (!EmailValidator.validate(
                                         value)) {
-                                      return 'Please provide a valid email address';
+                                      return language['emailInvalidValidation'];
                                     }
                                   })),
                           SizedBox(height: deviceWidth * 0.09),
@@ -327,7 +328,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                             constraints:
                                 BoxConstraints(maxWidth: deviceWidth * 0.7),
                             child: Text(
-                              'DOB',
+                              language['dob'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -389,7 +390,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                       contentPadding: EdgeInsets.symmetric(
                                           vertical: deviceWidth * 0.04,
                                           horizontal: deviceWidth * 0.034),
-                                      hintText: "DOB",
+                                      hintText: language['dob'],
                                       fillColor: Theme.of(context)
                                           .primaryColor
                                           .withOpacity(0.1),
@@ -446,7 +447,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                     },
                                     validator: (value) {
                                       if (value!.isEmpty) {
-                                        return 'Please enter your DOB';
+                                        return language['dobValidation'];
                                       }
                                     }),
                               ),
@@ -486,7 +487,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                           },
                           child: RichText(
                               text: TextSpan(
-                                  text: "I agree to the ",
+                                  text: language['iAgree'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2
@@ -503,7 +504,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                             NamedRoute.legalTermsScreen);
                                         hideKeyBoard(context);
                                       },
-                                    text: "Terms of Services*",
+                                    text: language['termsOfServices'],
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline2
@@ -524,7 +525,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                     isLoading
                         ? circularForButton(deviceWidth * 0.05)
                         : Text(
-                            'Save & Next',
+                            language['saveAndNext'],
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
                                       fontSize: textScaleFactor * 16,

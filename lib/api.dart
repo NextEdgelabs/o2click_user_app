@@ -1,6 +1,6 @@
 // var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
 
-var webApi = {'domain': 'http://192.168.0.113:7200'}; //DEV
+var webApi = {'domain': 'http://192.168.0.114:7200'}; //DEV
 // var webApi = {'domain': 'http://192.168.1.38:7200'}; // DEV Atharv HOME
 
 // var webApi = {'domain': 'http://192.168.0.4:4444'}; // DEV Atharv Test Database

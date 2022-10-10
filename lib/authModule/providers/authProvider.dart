@@ -35,9 +35,7 @@ class AuthProvider with ChangeNotifier {
       if (responseData['success']) {
         if (type == "Razorpay") {
           razorPayId = responseData['result']['value'];
-        } else if (type == "English") {
-          selectedLanguage = responseData['result']['value'];
-        } else if (type == "Hindi") {
+        } else if (type.contains("Customer-")) {
           selectedLanguage = responseData['result']['value'];
         } else if (type == "Tax") {
           tax = responseData['result']['value'] ?? 18;

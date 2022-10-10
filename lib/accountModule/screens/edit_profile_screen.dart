@@ -34,6 +34,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final addressController = new TextEditingController();
   String? selectedProfilePic;
 
+  Map language = {};
+
   getInitialData() async {
     user = Provider.of<AuthProvider>(context, listen: false).user;
     nameController.text = user.fullName;
@@ -195,6 +197,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     user = Provider.of<AuthProvider>(context).user;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     // addressController.text =
     //     default= null ? getFullAddress() : '';
@@ -202,7 +205,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0.2,
-          title: Text("Edit Profile",
+          title: Text(language['editProfile'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w600,
@@ -255,7 +258,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               GestureDetector(
                 onTap: () => galleryOrCamBottomSheet(pickProfilePic,
                     width: dW, context: context),
-                child: Text('Change Profile Photo',
+                child: Text(language['changeProfilePhoto'],
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -268,7 +271,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Name',
+                    Text(language['name'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.grey.withOpacity(0.9),
                               fontWeight: FontWeight.w500,
@@ -277,10 +280,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     customTextField(
                         controller: nameController,
                         textCapitalization: TextCapitalization.words,
-                        hintText: 'Enter your full name',
+                        hintText: language['nameHint'],
                         validator: (val) {
                           if (val!.isEmpty || val == '') {
-                            return 'Please enter your full name';
+                            return language['nameValidation'];
                           }
                         })
                   ],
@@ -291,7 +294,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Phone Number',
+                    Text(language['phoneNumber'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.grey.withOpacity(0.9),
                               fontWeight: FontWeight.w500,
@@ -300,12 +303,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     customTextField(
                         controller: phoneController,
                         textInputType: TextInputType.phone,
-                        hintText: 'Enter your phone number',
+                        hintText: language['phoneNumberHint'],
+                        readOnly: true,
                         validator: (val) {
                           if (val!.isEmpty || val == '') {
-                            return 'Please enter your phone number';
+                            return language['phoneEmptyValidation'];
                           } else if (val.length < 10) {
-                            return 'Please enter valid phone number';
+                            return language['phoneInvalidValidation'];
                           }
                         })
                   ],
@@ -316,7 +320,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Email',
+                    Text(language['email'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.grey.withOpacity(0.9),
                               fontWeight: FontWeight.w500,
@@ -325,12 +329,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     customTextField(
                         controller: emailController,
                         textInputType: TextInputType.emailAddress,
-                        hintText: 'Enter your email addresss',
+                        hintText: language['emailHint'],
                         validator: (value) {
                           if (value!.isEmpty) {
-                            return 'Please enter your email address';
+                            return language['emailEmptyValidation'];
                           } else if (!EmailValidator.validate(value)) {
-                            return 'Please provide a valid email address';
+                            return language['emailInvalidValidation'];
                           }
                         })
                   ],

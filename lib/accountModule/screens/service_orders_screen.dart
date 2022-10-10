@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:o2click/accountModule/screens/services_by_service_status_screen.dart';
 import 'package:o2click/common_widgets.dart';
+import 'package:provider/provider.dart';
+import '../../authModule/providers/authProvider.dart';
 import '../../fontSizes.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
@@ -13,6 +15,7 @@ class ServiceOrdersScreen extends StatefulWidget {
 class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
     with SingleTickerProviderStateMixin {
   late TabController tabBarController;
+  Map language = {};
 
   @override
   void initState() {
@@ -33,10 +36,12 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
   Widget build(BuildContext context) {
     final dW = MediaQuery.of(context).size.width;
     final tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return GestureDetector(
       child: Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: 'Service Orders'),
+        appBar: customAppBar(context: context, text: language['serviceOrders']),
         body: Container(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -80,7 +85,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
                                       : Colors.transparent),
                               child: Center(
                                 child: Text(
-                                  "Pending",
+                                  language['pending'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline5!
@@ -107,7 +112,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
                                       : Colors.transparent),
                               child: Center(
                                 child: Text(
-                                  "Completed",
+                                  language['completed'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline5!
@@ -134,7 +139,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
                                       : Colors.transparent),
                               child: Center(
                                 child: Text(
-                                  "Cancelled",
+                                  language['cancelled'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline5!

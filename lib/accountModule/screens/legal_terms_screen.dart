@@ -53,7 +53,10 @@ class _LegalTermsScreenState extends State<LegalTermsScreen> {
     tS = MediaQuery.of(context).textScaleFactor;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: customAppBar(context: context, text: 'Terms of Services'),
+      appBar: customAppBar(
+          context: context,
+          text: Provider.of<AuthProvider>(context, listen: false)
+              .selectedLanguage['termsOfServices']),
       body: screenBody(),
     );
   }

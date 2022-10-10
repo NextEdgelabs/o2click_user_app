@@ -60,6 +60,7 @@ class _ChatScreenState extends State<ChatScreen> {
   int recordDuration = 0;
   int seconds = 0;
   int minutes = 0;
+  Map language = {};
 
   getAudioDurationText() {
     minutes = (recordDuration / 60).floor();
@@ -257,7 +258,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     cursorColor: Theme.of(context).primaryColor,
                     textInputAction: TextInputAction.newline,
                     decoration: InputDecoration(
-                      hintText: 'Type here...',
+                      hintText: language['typeHere'],
                       hintStyle:
                           TextStyle(color: Colors.black.withOpacity(0.4)),
                       contentPadding: EdgeInsets.symmetric(vertical: dW * 0.03),
@@ -359,7 +360,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     pop(context);
                     pickImageToUpload();
                   },
-                  title: Text('Upload Image'),
+                  title: Text(language['uploadImage']),
                   leading: Icon(
                     Icons.photo_camera,
                     color: Theme.of(context).primaryColor,
@@ -371,7 +372,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       pop(context);
                       pickVideoToUpload();
                     },
-                    title: Text('Upload Video'),
+                    title: Text(language['uploadVideo']),
                     leading: Icon(Icons.videocam,
                         color: Theme.of(context).primaryColor,
                         size: dW * 0.06)),
@@ -660,8 +661,10 @@ class _ChatScreenState extends State<ChatScreen> {
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     messages = Provider.of<ChatProvider>(context).messages;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
-      appBar: customAppBar(context: context, text: 'Chat Support'),
+      appBar: customAppBar(context: context, text: language['chatSupport']),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

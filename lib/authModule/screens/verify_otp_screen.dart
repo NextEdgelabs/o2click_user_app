@@ -263,7 +263,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               Container(
                 margin: const EdgeInsets.only(left: 3),
                 child: Text(
-                  "Mobile Verification",
+                  language["verification"],
                   style: Theme.of(context).textTheme.headline2?.copyWith(
                         fontSize: textScaleFactor * headline22,
                         fontWeight: FontWeight.w600,
@@ -275,7 +275,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               Container(
                 alignment: Alignment.topLeft,
                 child: Text(
-                  "Please enter the 6-digit code send you at",
+                  language['enterCode'],
                   style: Theme.of(context).textTheme.headline2?.copyWith(
                         fontSize: textScaleFactor * headline12,
                         fontWeight: FontWeight.w400,
@@ -297,9 +297,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                   textAlign: TextAlign.left,
                 ),
               ),
-              SizedBox(
-                height: width * 0.07,
-              ),
+              SizedBox(height: width * 0.07),
               Container(
                 // height: width * 0.12,
                 width: width * 0.87,
@@ -352,7 +350,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                   },
                   validator: (value) {
                     if (value!.length == 0) {
-                      return '';
+                      return language['emptyOtp'];
                     }
                   },
                 ),
@@ -369,7 +367,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 _isLoading
                     ? circularForButton(width * 0.05)
                     : Text(
-                        'Verify OTP',
+                        language['verifyOtp'],
                         style: Theme.of(context).textTheme.headline2?.copyWith(
                               fontSize: textScaleFactor * 16,
                               fontWeight: FontWeight.w600,
@@ -418,7 +416,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                   : otpSentCount > 3
                                       ? () {
                                           showSnackbar(
-                                              'You are out of attempts. Please Try again later',
+                                              language['outOfAttempts'],
                                               Colors.red);
                                           return;
                                         }
@@ -430,7 +428,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                 text: TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Didn\'t get it? ',
+                                      text: language['didntGetOtp'],
                                       style: TextStyle(
                                         fontSize: textScaleFactor * 15,
                                         color: otpSentCount >= 3
@@ -440,7 +438,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: 'Resend',
+                                      text: language['resend'],
                                       style: TextStyle(
                                         fontSize: textScaleFactor * 15,
                                         color: !isReadyToResend
@@ -457,8 +455,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                         text: _start == 0
                                             ? '0:00'
                                             : _start > 9
-                                                ? " in: 0:${_start}"
-                                                : " in: 0:0${_start}",
+                                                ? " ${language['in']} : 0:${_start}"
+                                                : " ${language['in']} : 0:0${_start}",
                                         style: TextStyle(
                                           fontSize: textScaleFactor * 15,
                                           color: otpSentCount >= 3
@@ -492,22 +490,22 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     ),
                   ),
                 ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    margin: EdgeInsets.only(
-                        bottom: Platform.isIOS && width > 890
-                            ? width * 0.05
-                            : width * 0.03),
-                    child: buildPolicyText(
-                      width,
-                      context,
-                      textScaleFactor,
-                    ),
-                  ),
-                ),
-              )
+              // Expanded(
+              //   child: Align(
+              //     alignment: Alignment.bottomCenter,
+              //     child: Container(
+              //       margin: EdgeInsets.only(
+              //           bottom: Platform.isIOS && width > 890
+              //               ? width * 0.05
+              //               : width * 0.03),
+              //       child: buildPolicyText(
+              //         width,
+              //         context,
+              //         textScaleFactor,
+              //       ),
+              //     ),
+              //   ),
+              // )
             ],
           ),
         ),

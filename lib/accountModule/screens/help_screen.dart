@@ -3,6 +3,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:provider/provider.dart';
+
+import '../../authModule/providers/authProvider.dart';
 
 class HelpScreen extends StatefulWidget {
   const HelpScreen({Key? key}) : super(key: key);
@@ -15,6 +18,7 @@ class _HelpScreenState extends State<HelpScreen> {
   double dH = 0.0;
   double dW = 0.0;
   double tS = 0.0;
+  Map language = {};
 
   customOptionTile(
       {required String text,
@@ -60,6 +64,8 @@ class _HelpScreenState extends State<HelpScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: customAppBar(context: context, text: 'Help'),
@@ -81,10 +87,10 @@ class _HelpScreenState extends State<HelpScreen> {
                 ]),
             child: Column(children: [
               customOptionTile(
-                  text: 'FAQs',
+                  text: language['faqs'],
                   onTap: () => push(context, NamedRoute.faqScreen)),
               customOptionTile(
-                  text: 'Legal Terms & Conditions',
+                  text: language['legalTerms'],
                   onTap: () {
                     push(context, NamedRoute.legalTermsScreen);
                   },

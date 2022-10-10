@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:provider/provider.dart';
 
 import '../../colors.dart';
 import '../models/transaction_model.dart';
@@ -41,6 +43,8 @@ class TransactionListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return GestureDetector(
       onTap: () => push(
         context,
@@ -66,7 +70,7 @@ class TransactionListTile extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        getTransactionTitle(transaction),
+                        getTransactionTitle(context, transaction),
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.headline1!.copyWith(
                               fontWeight: FontWeight.w400,
@@ -133,8 +137,8 @@ class TransactionListTile extends StatelessWidget {
                       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                         Text(
                           transaction.transactionType == 'Credit'
-                              ? 'Credited To'
-                              : 'Debited From',
+                              ? language['creditedTo']
+                              : language['debitedFrom'],
                           style: metaStyle(context),
                         ),
                         if (transaction.transactionMedium == 'Wallet' ||

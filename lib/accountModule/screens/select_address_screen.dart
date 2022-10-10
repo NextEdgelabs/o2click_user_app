@@ -33,6 +33,8 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
   bool showOption = false;
   int showOptionOfTile = -1;
 
+  Map language = {};
+
   showOptions(int index) {
     setState(() {
       showOptionOfTile = index;
@@ -251,7 +253,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                       child: Container(
                           margin: EdgeInsets.only(bottom: dW * 0.04),
                           width: dW * 0.3,
-                          child: Text('Edit',
+                          child: Text(language['edit'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline1!
@@ -265,36 +267,34 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                                     .textTheme
                                     .headline1!
                                     .copyWith(fontWeight: FontWeight.w500),
-                                content:
-                                    'You cannot remove your existing default address. Change your default address and then proceed',
-                                okBtnText: "Okay",
+                                content: language['cannotRemoveDeafultAddress'],
+                                okBtnText: language['okay'],
                                 titleStyle: Theme.of(context)
                                     .textTheme
                                     .headline2!
                                     .copyWith(
                                         color: Theme.of(context).primaryColor),
                                 context: context,
-                                title: 'Alert',
+                                title: language['alert'],
                                 okBtnPress: () {
                                   pop(context);
                                   disableOptions();
                                 })
                             : customDialogBox(
-                                okBtnText: 'Remove',
-                                cancelBtnText: 'Cancel',
+                                okBtnText: language['remove'],
+                                cancelBtnText: language['cancel'],
                                 okBtnPress: () {
                                   removeAddress(address.id);
                                 },
                                 cancelBtnPress: () {
                                   pop(context);
                                 },
-                                content:
-                                    'Are you sure you want to remove this address',
+                                content: language['removeAddressDialogContent'],
                                 contentStyle: Theme.of(context)
                                     .textTheme
                                     .headline1!
                                     .copyWith(fontWeight: FontWeight.w500),
-                                title: 'Remove Address',
+                                title: language['removeAddress'],
                                 titleStyle: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -367,10 +367,13 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     user = Provider.of<AuthProvider>(context).user;
+
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: "Select Address"),
+        appBar: customAppBar(context: context, text: language['selectAddress']),
         body: GestureDetector(
           onTap: disableOptions,
           child: Padding(
@@ -385,7 +388,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                           SizedBox(height: dW * 0.02),
                           if (user.addresses.isEmpty)
                             Center(
-                              child: Text("You haven't added any address yet",
+                              child: Text(language['noAddresses'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!
@@ -416,7 +419,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                     isSubmitting
                         ? circularForButton(dW * 0.05)
                         : Text(
-                            'Add New Address',
+                            language['addNewAddress'],
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
                                       fontSize: tS * 16,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../authModule/providers/authProvider.dart';
 import 'custom_appbar.dart';
 
 class ScreenLayout extends StatefulWidget {
@@ -14,11 +16,14 @@ class _ScreenLayoutState extends State<ScreenLayout> {
   double dW = 0.0;
   double textScale = 0.0;
 
+  Map language = {};
+
   @override
   Widget build(BuildContext context) {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     textScale = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     PreferredSizeWidget? appBar = CustomAppBar(
       title: 'Title',

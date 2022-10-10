@@ -48,6 +48,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
   num walletAmount = 0;
   num discountedAmount = 0;
 
+  Map language = {};
+
   TextStyle headerStyle() => Theme.of(context).textTheme.headline2!.copyWith(
         color: Colors.black,
         fontWeight: FontWeight.w500,
@@ -132,11 +134,12 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Payment Details", style: headerStyle()),
-          priceListRow('Service Charges', widget.args.service.price['normal']),
+          Text(language['paymentDetails'], style: headerStyle()),
+          priceListRow(
+              language['serviceCharges'], widget.args.service.price['normal']),
           if (widget.args.isExpressDelivery)
             priceListRow(
-                'Express Service',
+                language['expressCharges'],
                 (widget.args.service.price['express'] -
                     widget.args.service.price['normal']),
                 Theme.of(context).primaryColor),
@@ -150,18 +153,20 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                 height: null,
                 color: Colors.grey.withOpacity(0.3)),
           ),
-          priceListRow('Subtotal', totalAmount - SGSTAmount - CGSTAmount),
-          priceListRow('SGST', SGSTAmount),
-          priceListRow('CGST', CGSTAmount),
+          priceListRow(
+              language['subtotal'], totalAmount - SGSTAmount - CGSTAmount),
+          priceListRow(language['sgst'], SGSTAmount),
+          priceListRow(language['cgst'], CGSTAmount),
           if (isWalletApplied)
-            priceListRow('Wallet Credits', walletAmount, greenPrimary, true),
+            priceListRow(
+                language['walletCredits'], walletAmount, greenPrimary, true),
           Divider(thickness: 1, color: Colors.grey.withOpacity(0.6)),
           Padding(
             padding: EdgeInsets.only(top: dW * 0.02),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Total Payable',
+                Text(language['totalPayable'],
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -211,15 +216,15 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
 
   createWorkOrder() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    if (!agreed) {
-      showSnackbar(
-          "Please select checkbox to agree Terms of Services", Colors.red);
+    int i = user.addresses.indexWhere((a) => a.isDefault);
+
+    if (i == -1) {
+      showSnackbar(language['addAddressValidation'], Colors.red);
       return;
     }
-    bool isAddressAvaiable =
-        user.addresses.indexWhere((a) => a.isDefault) != -1;
-    if (!isAddressAvaiable) {
-      showSnackbar("Please add your address", Colors.red);
+
+    if (!agreed) {
+      showSnackbar(language['checkBoxValidation'], Colors.red);
       return;
     }
 
@@ -386,6 +391,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     walletAmount = isWalletApplied
         ? (user.walletBalance >= totalAmount)
@@ -409,7 +415,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
         backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0.2,
-          title: Text('Summary',
+          title: Text(language['summary'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w600,
@@ -468,7 +474,10 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('${widget.args.service.name} Service',
+                                    Text(
+                                        widget.args.service.name +
+                                            ' ' +
+                                            language['services'],
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2
@@ -518,14 +527,15 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Text('Pay Using Wallet',
+                                    Text(language['payUsingWallet'],
                                         style: headerStyle()),
                                     Padding(
                                       padding: EdgeInsets.only(top: dW * 0.01),
                                       child: Row(
                                         children: [
                                           Text(
-                                            'Available Credits  :   ',
+                                            language['availableCredits'] +
+                                                '  :   ',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .headline1!
@@ -566,7 +576,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                                         .walletBalance <=
                                                     0
                                                 ? showSnackbar(
-                                                    'Insufficient wallet balance',
+                                                    language[
+                                                        'insufficientBalance'],
                                                     Colors.red)
                                                 : setState(() {
                                                     isWalletApplied =
@@ -591,8 +602,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                               width: dW,
                               child: Column(
                                 children: [
-                                  Text(
-                                      'Review your service details and address to avoid cancellations',
+                                  Text(language['reviewServiceDetails'],
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2
@@ -656,7 +666,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                                   width: 1),
                                               borderRadius:
                                                   BorderRadius.circular(10)),
-                                          child: Text("Change",
+                                          child: Text(language['change'],
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .headline2!
@@ -714,7 +724,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                   push(context, NamedRoute.legalTermsScreen),
                               child: RichText(
                                   text: TextSpan(
-                                      text: "I agree to the ",
+                                      text: language['iAgree'],
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2
@@ -725,7 +735,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                           ),
                                       children: [
                                     TextSpan(
-                                        text: "Terms of Services*",
+                                        text: language['termsOfServices'],
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2

@@ -4,6 +4,9 @@ import 'package:o2click/common_widgets.dart';
 import 'package:o2click/fontSizes.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
+import 'package:provider/provider.dart';
+
+import '../../authModule/providers/authProvider.dart';
 
 class FAQQuestion {
   final String question;
@@ -26,6 +29,7 @@ class _FAQScreenState extends State<FAQScreen> {
   double dW = 0.0;
   double dH = 0.0;
   double tS = 0.0;
+  Map language = {};
 
   List<FAQQuestion> aboutUsQuestions = [
     FAQQuestion(
@@ -170,6 +174,8 @@ class _FAQScreenState extends State<FAQScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: customAppBar(context: context, text: 'FAQs'),
@@ -192,7 +198,7 @@ class _FAQScreenState extends State<FAQScreen> {
               ),
               Row(
                 children: [
-                  Text('FAQs',
+                  Text(language['faqs'],
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black,
                             fontWeight: FontWeight.w600,
@@ -201,11 +207,14 @@ class _FAQScreenState extends State<FAQScreen> {
                 ],
               ),
               SizedBox(height: dW * 0.05),
-              customFAQSection(title: 'Abous Us', questions: aboutUsQuestions),
-              customFAQSection(title: 'Account', questions: accountQuestions),
               customFAQSection(
-                  title: 'Service booking', questions: serviceQuestions),
-              customFAQSection(title: 'Payment', questions: paymentQuestions),
+                  title: language['aboutUs'], questions: aboutUsQuestions),
+              customFAQSection(
+                  title: language['account'], questions: accountQuestions),
+              customFAQSection(
+                  title: 'serviceBooking', questions: serviceQuestions),
+              customFAQSection(
+                  title: language['payment'], questions: paymentQuestions),
             ],
           )),
     );

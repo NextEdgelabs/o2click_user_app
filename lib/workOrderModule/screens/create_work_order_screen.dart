@@ -44,6 +44,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
   TextEditingController queryController = new TextEditingController();
   TextEditingController instructionsController = new TextEditingController();
   TextEditingController dueDateController = new TextEditingController();
+  Map language = {};
 
   deliveryTypeTile(
       {required String title,
@@ -276,7 +277,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     dense: true,
                     contentPadding: EdgeInsets.symmetric(
                         vertical: 2, horizontal: dW * 0.02),
-                    title: Text('View Documents',
+                    title: Text(language['viewDocuments'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -295,7 +296,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     visualDensity: VisualDensity(horizontal: 0, vertical: -4),
                     contentPadding: EdgeInsets.symmetric(
                         vertical: 2, horizontal: dW * 0.02),
-                    title: Text('Add Documents',
+                    title: Text(language['addDocuments'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -316,7 +317,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     dense: true,
                     contentPadding: EdgeInsets.symmetric(
                         vertical: 2, horizontal: dW * 0.02),
-                    title: Text('View Audio Notes',
+                    title: Text(language['viewAudioNotes'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -335,7 +336,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     visualDensity: VisualDensity(horizontal: 0, vertical: -4),
                     contentPadding: EdgeInsets.symmetric(
                         vertical: 2, horizontal: dW * 0.02),
-                    title: Text('Add Audio Notes',
+                    title: Text(language['addAudioNotes'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
@@ -490,6 +491,8 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -583,7 +586,8 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                       Padding(
                         padding:
                             EdgeInsets.only(bottom: dW * 0.02, top: dW * 0.05),
-                        child: Text("${widget.args.service.name} Details",
+                        child: Text(
+                            "${widget.args.service.name} ${language['details']}",
                             style:
                                 Theme.of(context).textTheme.headline2?.copyWith(
                                       fontSize: tS * headline16,
@@ -598,7 +602,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                         ),
                         constraints: BoxConstraints(maxWidth: dW * 0.7),
                         child: Text(
-                          'Add Query',
+                          language['addQuery'],
                           style: Theme.of(context)
                               .textTheme
                               .headline5!
@@ -612,7 +616,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                           child: customTextField(
                               controller: queryController,
                               textCapitalization: TextCapitalization.sentences,
-                              hintText: 'Write your description here',
+                              hintText: language['addQueryHint'],
                               validator: (value) {
                                 if (value!.isEmpty) {
                                   return 'Please enter your query';
@@ -623,7 +627,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                         margin: EdgeInsets.only(bottom: dW * 0.01),
                         constraints: BoxConstraints(maxWidth: dW * 0.7),
                         child: Text(
-                          'Add Instructions',
+                          language['addInstructions'],
                           style: Theme.of(context)
                               .textTheme
                               .headline5!
@@ -637,7 +641,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                           child: customTextField(
                               controller: instructionsController,
                               textCapitalization: TextCapitalization.sentences,
-                              hintText: 'Write your instructions here',
+                              hintText: language['addInstructionsHint'],
                               validator: null)),
                       // SizedBox(height: dW * 0.08),
                       // Container(
@@ -763,8 +767,8 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                           customAddDocumentButton(
                               type: 'document',
                               svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                              text: "Add Document",
-                              viewText: "Documents",
+                              text: language['addDocuments'],
+                              viewText: language['documents'],
                               selectedFiles: selectedDocuments),
                           SizedBox(height: dW * 0.03),
                           customAddDocumentButton(
@@ -779,7 +783,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Service Delivery Type',
+                          Text(language['selectDeliveryType'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -790,7 +794,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                           Container(
                               margin: EdgeInsets.only(top: dW * 0.035),
                               child: Text(
-                                '*We will deliver the solution within the given timeline except Saturday, Sunaday and Goverment Holidays.',
+                                language['dueDateDisclaimer'],
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline1!
@@ -820,20 +824,20 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                 ]),
                             child: Column(children: [
                               deliveryTypeTile(
-                                  title: 'Normal Service',
+                                  title: language['normalService'],
                                   description:
-                                      '(Will be resolved within 7 working days)',
+                                      language['normalServiceDescription'],
                                   deliveryCharge:
                                       widget.args.service.price['normal'],
                                   value: 'normal'),
                               SizedBox(height: dW * 0.04),
                               deliveryTypeTile(
-                                  title: 'Express Service',
+                                  title: language['expressService'],
                                   titleColor: greenPrimary,
                                   deliveryCharge:
                                       widget.args.service.price['express'],
                                   description:
-                                      '(Will be resolved within 1 working day)',
+                                      language['expressServiceDescription'],
                                   value: 'express'),
                             ]),
                           ),
@@ -853,7 +857,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                 isSendingRequest
                     ? circularForButton(dW * 0.05)
                     : Text(
-                        'Continue',
+                        language['continue'],
                         style: Theme.of(context).textTheme.headline2?.copyWith(
                               fontSize: tS * 16,
                               fontWeight: FontWeight.w600,

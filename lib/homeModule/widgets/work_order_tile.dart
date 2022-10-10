@@ -6,7 +6,9 @@ import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/workOrderModule/models/work_order_model.dart';
+import 'package:provider/provider.dart';
 
+import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../fontSizes.dart';
 
@@ -23,6 +25,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
   double dW = 0.0;
   double tS = 0.0;
 
+  Map language = {};
   late WorkOrder workOrder;
 
   Color get serviceStatusColor {
@@ -59,6 +62,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return GestureDetector(
         onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
             arguments: WorkOrderDetailsScreenArguments(
@@ -96,7 +101,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                       color: greenPrimary.withOpacity(0.15)),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('Express Service',
+                    child: Text(language['expressService'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: greenPrimary,
                               fontWeight: FontWeight.w500,
@@ -113,7 +118,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                   children: [
                     Row(
                       children: [
-                        Text('${workOrder.service.name} Service',
+                        Text('${workOrder.service.name} ${language['service']}',
                             style:
                                 Theme.of(context).textTheme.headline2!.copyWith(
                                       color: Colors.black,
@@ -155,7 +160,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                             Padding(
                               padding: EdgeInsets.only(left: dW * 0.02),
                               child: Text(
-                                  "Document x ${workOrder.documents!.length}",
+                                  language['documents'] +
+                                      " x ${workOrder.documents!.length}",
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!
@@ -181,7 +187,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                             Padding(
                               padding: EdgeInsets.only(left: dW * 0.02),
                               child: Text(
-                                  "Audio Notes x ${workOrder.audioNotes!.length}",
+                                  language['audioNotes'] +
+                                      " x ${workOrder.audioNotes!.length}",
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2!
@@ -248,7 +255,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Text(
-                                          "Cancelled on - ${DateFormat('dd MMM yyyy').format(workOrder.cancelledOn!)}",
+                                          language['cancelledOn'] +
+                                              " - ${DateFormat('dd MMM yyyy').format(workOrder.cancelledOn!)}",
                                           style: Theme.of(context)
                                               .textTheme
                                               .headline2!
@@ -266,8 +274,10 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                     child: Text(
                                         workOrder.transactionStatus ==
                                                 'Refund Completed'
-                                            ? '\u20b9${(getRefundValue(workOrder.refundData!)).toStringAsFixed(2)} Refunded'
-                                            : "\u20b9${workOrder.totalAmount.toStringAsFixed(2)} paid",
+                                            ? '\u20b9${(getRefundValue(workOrder.refundData!)).toStringAsFixed(2)} ' +
+                                                language['refunded']
+                                            : "\u20b9${workOrder.totalAmount.toStringAsFixed(2)} " +
+                                                language['paid'],
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2!
@@ -292,7 +302,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                     padding: EdgeInsets.only(
                                         left: dW * 0.02, top: dW * 0.005),
                                     child: Text(
-                                        "Due date - ${DateFormat('dd MMM yyyy').format(workOrder.dueDate)}",
+                                        language['dueDate'] +
+                                            " - ${DateFormat('dd MMM yyyy').format(workOrder.dueDate)}",
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2!

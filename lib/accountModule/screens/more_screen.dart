@@ -23,6 +23,7 @@ class _MoreScreenState extends State<MoreScreen> {
   double dW = 0.0;
   double tS = 0.0;
   late UserModal user;
+  Map language = {};
 
   customOptionTile(
       {required String svgIcon,
@@ -99,6 +100,8 @@ class _MoreScreenState extends State<MoreScreen> {
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
     user = Provider.of<AuthProvider>(context).user;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
         body: Container(
       width: dW,
@@ -144,38 +147,38 @@ class _MoreScreenState extends State<MoreScreen> {
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.editProfileScreen),
                       svgIcon: 'assets/svgIcons/edit_profile_icon.svg',
-                      text: 'Edit Profile'),
+                      text: language['editProfile']),
                   customOptionTile(
                       onTap: () =>
                           push(context, NamedRoute.serviceOrdersScreen),
                       svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                      text: 'Service Orders'),
+                      text: language['serviceOrders']),
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.walletScreen),
                       svgIcon: 'assets/svgIcons/wallet.svg',
-                      text: 'Wallet'),
+                      text: language['wallet']),
                   customOptionTile(
                       onTap: () =>
                           push(context, NamedRoute.selectLanguageScreen),
                       svgIcon: 'assets/svgIcons/language_icon.svg',
-                      text: 'Language'),
+                      text: language['language']),
                   customOptionTile(
                       onTap: () =>
                           push(context, NamedRoute.selectAddressScreen),
                       svgIcon: 'assets/svgIcons/manage_address_icon.svg',
-                      text: 'Manage Address'),
-                  customOptionTile(
-                      onTap: () => push(context, NamedRoute.settingsScreen),
-                      svgIcon: 'assets/svgIcons/settings_icon.svg',
-                      text: 'Settings'),
+                      text: language['manageAddress']),
+                  // customOptionTile(
+                  //     onTap: () => push(context, NamedRoute.settingsScreen),
+                  //     svgIcon: 'assets/svgIcons/settings_icon.svg',
+                  //     text: language['settings']),
                   customOptionTile(
                       onTap: () => push(context, NamedRoute.helpScreen),
                       svgIcon: 'assets/svgIcons/help_icon.svg',
-                      text: 'Help'),
+                      text: language['help']),
                   customOptionTile(
                       onTap: () => showDialogueBox(),
                       svgIcon: 'assets/svgIcons/logout_icon.svg',
-                      text: 'Logout',
+                      text: language['logout'],
                       showDivider: false),
                 ],
               ),

@@ -36,6 +36,15 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   final landMarkController = new TextEditingController();
   final _formKey = GlobalKey<FormState>();
   List typesOfAddress = ['Home', 'Office', 'Other'];
+  Map language = {};
+
+  getLanguage(String type) {
+    return type == 'Home'
+        ? language['home']
+        : type == 'Office'
+            ? language['office']
+            : language['other'];
+  }
 
   customTypeContainer(String type) {
     return GestureDetector(
@@ -68,7 +77,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     : Theme.of(context).primaryColor,
                 height: dW * 0.04,
               ),
-              Text('  $type',
+              Text('  ' + getLanguage(type),
                   style: Theme.of(context).textTheme.headline5!.copyWith(
                       fontSize: tS * headline12,
                       color: selectedType == type
@@ -160,6 +169,11 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
   manageAddress() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     if (widget.addressToUpdate == null) {
       if (selectedType == '') {
         showSnackbar('Please select the type of address', Colors.red);
@@ -254,6 +268,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: customAppBar(context: context, text: "Add Address"),
@@ -273,8 +289,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         SizedBox(height: dW * 0.06),
                         Padding(
                           padding: EdgeInsets.only(bottom: dW * 0.015),
-                          child: Text(
-                              'Flat no., House no., Building, Apartment',
+                          child: Text(language['flatNo&etc'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -291,7 +306,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text('Area, Street, Sector, Village',
+                          child: Text(language['area'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -308,7 +323,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text('Pincode*',
+                          child: Text(language['pincode'] + '*',
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -320,13 +335,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         customTextField(
                             controller: pincodeController,
                             textInputType: TextInputType.number,
-                            hintText: 'Pincode (Required)',
+                            hintText: language['pincodeHint'],
                             validator: (val) {
                               if (val!.isEmpty || val == '') {
-                                return 'Please enter your pincode';
+                                return language['pincodeEmptyValidation'];
                               }
                               if (val.length != 6) {
-                                return 'Please enter valid pincode';
+                                return language['pincodeInvalidValidation'];
                               }
                             }),
                         Padding(
@@ -341,7 +356,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                     Padding(
                                       padding:
                                           EdgeInsets.only(bottom: dW * 0.015),
-                                      child: Text('City*',
+                                      child: Text(language['city'] + '*',
                                           style: Theme.of(context)
                                               .textTheme
                                               .headline5!
@@ -356,10 +371,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                         controller: cityController,
                                         textCapitalization:
                                             TextCapitalization.words,
-                                        hintText: 'City (Required)',
+                                        hintText: language['cityHint'],
                                         validator: (val) {
                                           if (val!.isEmpty || val == '') {
-                                            return 'Please enter your city';
+                                            return language['cityValidation'];
                                           }
                                         }),
                                   ]),
@@ -369,7 +384,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                     Padding(
                                       padding:
                                           EdgeInsets.only(bottom: dW * 0.015),
-                                      child: Text('State*',
+                                      child: Text(language['state'] + '*',
                                           style: Theme.of(context)
                                               .textTheme
                                               .headline5!
@@ -384,10 +399,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                         controller: stateController,
                                         textCapitalization:
                                             TextCapitalization.words,
-                                        hintText: 'State (Required)',
+                                        hintText: language['stateHint'],
                                         validator: (val) {
                                           if (val!.isEmpty || val == '') {
-                                            return 'Please enter your state';
+                                            return language['stateValidation'];
                                           }
                                         }),
                                   ]),
@@ -397,7 +412,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text('Landmark (Optional)',
+                          child: Text(language['landmark'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -414,7 +429,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text('Type Of Address',
+                          child: Text(language['typeOfAddress'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -447,7 +462,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 isSavingAddress
                     ? circularForButton(dW * 0.05)
                     : Text(
-                        'Save Address & Procced',
+                        language['saveAddress'],
                         style: Theme.of(context).textTheme.headline2?.copyWith(
                               fontSize: tS * 16,
                               fontWeight: FontWeight.w600,

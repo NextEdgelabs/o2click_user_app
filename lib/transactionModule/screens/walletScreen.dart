@@ -22,6 +22,7 @@ class _WalletScreenState extends State<WalletScreen> {
   double textScale = 0.0;
   bool isLoading = false;
   late UserModal user;
+  Map language = {};
 
   init() async {
     setState(() {
@@ -53,13 +54,15 @@ class _WalletScreenState extends State<WalletScreen> {
     dH = MediaQuery.of(context).size.height;
     dW = MediaQuery.of(context).size.width;
     textScale = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
+
     user = Provider.of<AuthProvider>(context).user;
     final List<Transaction> transactions =
         Provider.of<TransactionProvider>(context).transactions;
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Wallet',
+        title: language['wallet'],
         deviceWidth: dW,
         elevation: 1.0,
       ),
@@ -88,7 +91,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           children: [
                             SizedBox(
                               width: dW * 0.4,
-                              child: Text('Available Balance',
+                              child: Text(language['availableBalance'],
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline3!
@@ -149,7 +152,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Transaction history',
+                          Text(language['transactionHistory'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!

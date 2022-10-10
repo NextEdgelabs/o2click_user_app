@@ -126,7 +126,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     final response = await Provider.of<AuthProvider>(context, listen: false)
-        .getAppConfig(language);
+        .getAppConfig('Customer-' + language);
 
     return response;
   }

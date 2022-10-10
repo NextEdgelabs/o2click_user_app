@@ -4,6 +4,7 @@ import 'dart:ffi';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -233,25 +234,31 @@ Future<File?> downloadFile(String url, String? fileName) async {
 //     showSnackbar('Could not open file', Colors.red);
 // }
 
-openLocalDocument(String path) {
+openLocalDocument(BuildContext context, String path) {
   try {
     OpenFile.open(path);
   } catch (e) {
     print(e);
-    showSnackbar('Unable to view', Colors.red);
+    showSnackbar(
+        Provider.of<AuthProvider>(context).selectedLanguage['unableToView'],
+        Colors.red);
   }
 }
 
 hideKeyBoard(BuildContext context) =>
     FocusScope.of(context).requestFocus(FocusNode());
 
-String getTransactionTitle(Transaction transaction) {
+String getTransactionTitle(BuildContext context, Transaction transaction) {
+  final language =
+      Provider.of<AuthProvider>(context, listen: false).selectedLanguage;
   return transaction.transactionFor == 'Work Order'
-      ? 'Paid for ${transaction.service!.name} service'
+      ? language['paidFor'] +
+          ' ${transaction.service!.name} ${(language['service'] as String).toLowerCase()}'
       : transaction.transactionFor == 'Cashback'
-          ? 'Cashback received'
+          ? language['cashbackReceived']
           : (transaction.transactionFor == 'Refund')
-              ? 'Refund of ${transaction.service!.name} service'
+              ? language['refundOf'] +
+                  ' ${transaction.service!.name} ${(language['service'] as String).toLowerCase()}'
               : '';
 }
 
