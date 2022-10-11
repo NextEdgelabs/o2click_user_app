@@ -99,3 +99,14 @@ class LoadingScreenArguments {
   final String featureId;
   LoadingScreenArguments({required this.feature, required this.featureId});
 }
+
+class SelectLanguageScreenArguments {
+  final bool fromOnboarding;
+  final referralCode;
+  final referredByUserId;
+  SelectLanguageScreenArguments({
+    this.fromOnboarding = false,
+    this.referralCode,
+    this.referredByUserId,
+  });
+}

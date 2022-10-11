@@ -256,22 +256,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            GestureDetector(
-                              onTap: () =>
-                                  push(context, NamedRoute.servicesScreen),
-                              child: Container(
-                                width: dW,
-                                height: dW * 0.12,
-                                margin: EdgeInsets.only(
-                                    top: dW * 0.07, bottom: dW * 0.08),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: dW * 0.03, horizontal: dW * 0.05),
-                                decoration: BoxDecoration(
-                                    color: Theme.of(context).primaryColor,
-                                    borderRadius: BorderRadius.circular(10)),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                  top: dW * 0.07, bottom: dW * 0.08),
+                              child: ElevatedButton(
+                                onPressed: () =>
+                                    push(context, NamedRoute.servicesScreen),
+                                style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: dW * 0.04),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(15))),
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(language['bookServices'],
                                         style: Theme.of(context)
@@ -279,18 +277,62 @@ class _HomeScreenState extends State<HomeScreen> {
                                             .headline2!
                                             .copyWith(
                                               color: Colors.white,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: tS * headline16,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: tS * 26,
                                             )),
-                                    SvgPicture.asset(
-                                      'assets/svgIcons/forward_arrow_long.svg',
-                                      color: Colors.white,
-                                      height: dW * 0.04,
-                                    )
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        left: dW * 0.03,
+                                        // top: dW * 0.005,
+                                      ),
+                                      child: SvgPicture.asset(
+                                        'assets/svgIcons/forward_arrow_long.svg',
+                                        color: Colors.white,
+                                        height: dW * 0.04,
+                                      ),
+                                      // child: Icon(
+                                      //   Icons.arrow_forward_ios_rounded,
+                                      // ),
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
+                            // GestureDetector(
+                            //   onTap: () =>
+                            //       push(context, NamedRoute.servicesScreen),
+                            //   child: Container(
+                            //     width: dW,
+                            //     height: dW * 0.12,
+                            //     margin: EdgeInsets.only(
+                            //         top: dW * 0.07, bottom: dW * 0.08),
+                            //     padding: EdgeInsets.symmetric(
+                            //         vertical: dW * 0.03, horizontal: dW * 0.05),
+                            //     decoration: BoxDecoration(
+                            //         color: Theme.of(context).primaryColor,
+                            //         borderRadius: BorderRadius.circular(10)),
+                            //     child: Row(
+                            //       mainAxisAlignment:
+                            //           MainAxisAlignment.spaceBetween,
+                            //       children: [
+                            //         Text(language['bookServices'],
+                            //             style: Theme.of(context)
+                            //                 .textTheme
+                            //                 .headline2!
+                            //                 .copyWith(
+                            //                   color: Colors.white,
+                            //                   fontWeight: FontWeight.w500,
+                            //                   fontSize: tS * headline16,
+                            //                 )),
+                            //         SvgPicture.asset(
+                            //           'assets/svgIcons/forward_arrow_long.svg',
+                            //           color: Colors.white,
+                            //           height: dW * 0.04,
+                            //         )
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
                             Text(language['yourServiceOrders'],
                                 style: Theme.of(context)
                                     .textTheme

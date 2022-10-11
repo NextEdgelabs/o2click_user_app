@@ -535,7 +535,7 @@ class AuthProvider with ChangeNotifier {
     return true;
   }
 
-  setLangaugeInStorage(String language) async {
+  setLanguageInStorage(String language) async {
     await storage.ready;
     storage.setItem(
         'language',

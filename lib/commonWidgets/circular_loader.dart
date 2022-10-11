@@ -22,13 +22,14 @@ class CircularLoader extends StatelessWidget {
   }
 }
 
-Widget circularForButton(double width, {Color color = Colors.white}) {
+Widget circularForButton(double width,
+    {Color color = Colors.white, double sW = 2.3}) {
   return Center(
     child: Container(
       height: width,
       width: width,
       child: CircularProgressIndicator(
-        strokeWidth: 2.3,
+        strokeWidth: sW,
         valueColor: AlwaysStoppedAnimation(color),
       ),
     ),

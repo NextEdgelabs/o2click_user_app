@@ -84,7 +84,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.selectAddressScreen:
       return _getPageRoute(SelectAddressScreen());
     case NamedRoute.selectLanguageScreen:
-      return _getPageRoute(SelectLanguageScreen());
+      return _getPageRoute(SelectLanguageScreen(
+          args: settings.arguments as SelectLanguageScreenArguments));
     case NamedRoute.settingsScreen:
       return _getPageRoute(SettingsScreen());
     case NamedRoute.helpScreen:

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,7 +11,6 @@ import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/commonWidgets/gallery_or_cam_bottom_sheet.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
-import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
 import '../../commonFunctions.dart';
@@ -222,9 +223,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 8),
                   child: isUpdating
                       ? Container(
-                          width: dW * 0.04,
-                          height: dW * 0.04,
-                          child: CircularLoader(android: dW * 0.04, iOS: 7))
+                          padding: EdgeInsets.symmetric(
+                            vertical: dW * 0.05,
+                            horizontal: dW * 0.03,
+                          ),
+                          child: circularForButton(dW * 0.04,
+                              color: Theme.of(context).primaryColor, sW: 2))
                       : Icon(Icons.check,
                           color: Theme.of(context).primaryColor,
                           size: dW * 0.07),
@@ -244,7 +248,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       decoration: BoxDecoration(shape: BoxShape.circle),
                       child: ClipRRect(
                           borderRadius: BorderRadius.circular(500),
-                          child: Image.asset(selectedProfilePic!,
+                          child: Image.file(File(selectedProfilePic!),
                               fit: BoxFit.cover)),
                     )
                   : getProfilePic(

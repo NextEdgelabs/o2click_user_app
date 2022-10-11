@@ -80,10 +80,13 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
-  goToOnBoardingScreen() {
-    pushAndRemoveUntil(context, NamedRoute.onBoardingScreen,
-        arguments: OnBoardingScreenArguments(
-            referralCode: referralCode, referredByUserId: referredByUserId));
+  goToSelectLanguageScreen() {
+    pushAndRemoveUntil(context, NamedRoute.selectLanguageScreen,
+        arguments: SelectLanguageScreenArguments(
+          fromOnboarding: true,
+          referralCode: referralCode,
+          referredByUserId: referredByUserId,
+        ));
   }
 
   _checkForactiveUser() async {
@@ -102,13 +105,13 @@ class _SplashScreenState extends State<SplashScreen> {
         if (user['message'] != "New User" && response['success']) {
           pushAndRemoveUntil(context, NamedRoute.bottomNavBarScreen);
         } else {
-          goToOnBoardingScreen();
+          goToSelectLanguageScreen();
         }
       } else {
-        goToOnBoardingScreen();
+        goToSelectLanguageScreen();
       }
     } else {
-      goToOnBoardingScreen();
+      goToSelectLanguageScreen();
     }
   }
 
@@ -122,7 +125,7 @@ class _SplashScreenState extends State<SplashScreen> {
       language = languageMap['language'];
     } else {
       Provider.of<AuthProvider>(context, listen: false)
-          .setLangaugeInStorage(language);
+          .setLanguageInStorage(language);
     }
 
     final response = await Provider.of<AuthProvider>(context, listen: false)
