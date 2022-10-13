@@ -53,7 +53,7 @@ class ThemeNotifier with ChangeNotifier {
     colorScheme: ColorScheme.light(primary: Color(0xFFFA7C59)),
     buttonColor: Color(0xFFFA7C59),
     accentColor: Color(0xffECA215),
-    fontFamily: 'Poppins',
+    fontFamily: 'NotoSans',
     backgroundColor: const Color(0xFFE5E5E5),
     accentIconTheme: IconThemeData(color: Colors.white),
     dividerColor: Colors.white54,

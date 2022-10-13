@@ -160,9 +160,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         .updateProfile(userBody: userBody, accessToken: user.accessToken);
     if (response['success']) {
       pop(context);
-      showSnackbar(response['message'], Theme.of(context).primaryColor);
+      showSnackbar(
+          language[response['message']], Theme.of(context).primaryColor);
     } else {
-      showSnackbar(response['message'], Colors.red);
+      showSnackbar(language[response['message']], Colors.red);
     }
     setState(() {
       isUpdating = false;

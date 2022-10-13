@@ -183,7 +183,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         for (int i = 0; i < user.addresses.length; i++) {
           if (user.addresses[i].type != 'Other' &&
               user.addresses[i].type == selectedType) {
-            showSnackbar('$selectedType address already exists', Colors.red);
+            showSnackbar('$selectedType ${language['addressAlreadyExists']}',
+                Colors.red);
             return;
           }
         }

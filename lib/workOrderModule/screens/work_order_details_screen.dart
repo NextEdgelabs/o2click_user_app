@@ -97,7 +97,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
 
   submitFeedback() async {
     if (starRating == 0) {
-      showSnackbar('Atleast 1-star rating is required', Colors.red);
+      showSnackbar(language['starRatingValidation'], Colors.red);
       return;
     }
     isSubmittingFeedback = true;
@@ -128,43 +128,19 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     setState(() {});
   }
 
-  showCannotCancelDialogBox() {
-    customDialogBox(
-        context: context,
-        title: 'Alert!',
-        titleStyle: Theme.of(context).textTheme.headline2!.copyWith(
-              color: Colors.red,
-              fontWeight: FontWeight.w600,
-              fontSize: tS * 18,
-            ),
-        content: 'You cannot cancel service after 24 hours',
-        contentStyle: Theme.of(context).textTheme.headline2!.copyWith(
-              color: Colors.black,
-              fontWeight: FontWeight.w400,
-              fontSize: tS * 14,
-            ),
-        okBtnText: 'OK',
-        okBtnPress: () => pop(context),
-        okBtnStyle: Theme.of(context).textTheme.headline2!.copyWith(
-              color: Theme.of(context).primaryColor,
-              fontWeight: FontWeight.w400,
-              fontSize: tS * 14,
-            ));
-  }
-
   showCancelDialogBox() {
     Platform.isIOS
         ? showCupertinoDialog(
             barrierDismissible: true,
             context: context,
             builder: (context) => CupertinoAlertDialog(
-              title: Text('Cancel Service',
+              title: Text(language['cancelService'],
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.red,
                         fontWeight: FontWeight.w400,
-                        fontSize: tS * 14,
+                        fontSize: tS * 16,
                       )),
-              content: Text('Are you sure you want to cancel the service?',
+              content: Text(language['cancelServiceDialogContent'],
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
@@ -173,7 +149,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               actions: <Widget>[
                 CupertinoDialogAction(
                   child: Text(
-                    'Don\'t cancel',
+                    language['no'],
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Colors.black,
                           fontWeight: FontWeight.w500,
@@ -184,7 +160,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 ),
                 CupertinoDialogAction(
                   child: Text(
-                    'Cancel Service',
+                    language['yes'],
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -206,14 +182,14 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               title: Text(
-                'Cancel Service',
+                language['cancelService'],
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Colors.red,
                       fontWeight: FontWeight.w400,
                       fontSize: tS * 14,
                     ),
               ),
-              content: Text('Are you sure you want to cancel the service?',
+              content: Text(language['cancelServiceDialogContent'],
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
@@ -230,7 +206,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                               Theme.of(context).primaryColor.withOpacity(0.2)),
                       onPressed: () => pop(context),
                       child: Text(
-                        'Don\'t cancel',
+                        language['no'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Theme.of(context).primaryColor,
                               fontWeight: FontWeight.w500,
@@ -247,7 +223,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                         updateWorkOrderStatus('Cancelled');
                       },
                       child: Text(
-                        'Cancel Service',
+                        language['yes'] + ', ' + language['cancel'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w500,
@@ -405,7 +381,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     child: Container(
                       color: Color.fromRGBO(0, 0, 0, 0),
                       padding: EdgeInsets.all(3),
-                      child: Text("Cancel Service",
+                      child: Text(language['cancelService'],
                           style:
                               Theme.of(context).textTheme.headline2!.copyWith(
                                     color: Theme.of(context).primaryColor,
@@ -708,6 +684,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               Padding(
                 padding: EdgeInsets.only(left: dW * 0.04),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(height: dW * 0.04),
                     Column(
@@ -964,7 +941,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0.2,
-          title: Text('Service Status',
+          title: Text(language['serviceStatus'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w600,
@@ -1027,8 +1004,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 child: Row(
                   children: [
                     Text(
-                        language['service'] +
-                            ' ID : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
+                        '${language['serviceId']} : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: Colors.black.withOpacity(0.6),
                               fontWeight: FontWeight.w400,

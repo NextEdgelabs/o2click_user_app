@@ -40,6 +40,8 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   bool isLoading = true;
 
+  Map language = {};
+
   String? notificationId;
   final unselectedColor = Color(0xFF969698);
 
@@ -150,11 +152,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
         return true;
       },
       context: context,
-      title: 'Alert!',
+      title: language['alert'],
       titleStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-      content: 'Do you wish to exit?',
-      okBtnText: 'Yes',
-      cancelBtnText: 'No',
+      content: language['wantToExit'],
+      okBtnText: language['yes'],
+      cancelBtnText: language['no'],
       cancelBtnStyle: TextStyle(color: Colors.blue),
     );
 
@@ -234,7 +236,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   Widget build(BuildContext context) {
     final deviceWidth = MediaQuery.of(context).size.width;
     final deviceHeight = MediaQuery.of(context).size.height;
-    final language = Provider.of<AuthProvider>(context).selectedLanguage;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
 
     return WillPopScope(
       onWillPop: _willPopCallback,

@@ -126,7 +126,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
               ]),
           child: Row(
             children: [
-              Text(languageString,
+              Text(language['${languageString}ToDisplay'],
                   style: Theme.of(context).textTheme.headline2!.copyWith(
                         color: isSelected
                             ? Theme.of(context).primaryColor
@@ -151,6 +151,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
       setState(() {
         isLoading = true;
       });
+
       final response = await Provider.of<AuthProvider>(context, listen: false)
           .getAppConfig('AvailableLanguages');
       if (response['result'] != null && response['result']['value'] != null) {
@@ -168,15 +169,14 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
     await storage.ready;
     var languageMap = storage.getItem('language');
 
-    if (!widget.args.fromOnboarding) {
-      if (languageMap != null) {
-        languageMap = json.decode(languageMap);
-        selectedLanguageString =
-            currentLanguageString = languageMap['language'];
-      } else {
-        selectedLanguageString = currentLanguageString = 'English';
-      }
+    // if (!widget.args.fromOnboarding) {
+    if (languageMap != null) {
+      languageMap = json.decode(languageMap);
+      selectedLanguageString = currentLanguageString = languageMap['language'];
+    } else {
+      selectedLanguageString = currentLanguageString = 'English';
     }
+    // }
   }
 
   @override

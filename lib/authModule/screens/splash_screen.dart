@@ -1,12 +1,7 @@
 import 'dart:convert';
-
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
-import '../../homeModule/screens/homeScreen.dart';
-
-import 'on_board_screen.dart';
 import 'package:flutter/material.dart';
 import '../../authModule/providers/authProvider.dart';
 import 'package:localstorage/localstorage.dart';
@@ -22,11 +17,13 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   final LocalStorage storage = LocalStorage('O2CLICK');
   bool isLoggedOut = true;
-  bool _seen = false;
+
   var userDetailString;
 
   var referralCode = '';
   var referredByUserId = '';
+
+  Map language = {};
 
   // initDynamicLinks() async {
   //   final PendingDynamicLinkData? data =
@@ -146,14 +143,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    final tS = MediaQuery.of(context).textScaleFactor;
+    final dH = MediaQuery.of(context).size.height;
+    final language = Provider.of<AuthProvider>(context).selectedLanguage;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
@@ -164,21 +162,14 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // SvgPicture.asset(
-            //   'assets/svgIcons/taxi_driver.svg',
-            //   width: width,
-            //   fit: BoxFit.cover,
-            //   height: width * 0.3,
-            // ),
             Container(
                 margin: EdgeInsets.symmetric(vertical: width * 0.05),
-                child: Text(
-                  'O2 Click',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headline5!
-                      .copyWith(color: Theme.of(context).primaryColor),
-                ))
+                child: Image.asset('assets/images/splash_screen_logo.png')),
+            Text('Your Personal Assistant',
+                style: Theme.of(context).textTheme.headline1!.copyWith(
+                      fontSize: tS * 22,
+                      fontWeight: FontWeight.w500,
+                    )),
           ],
         ),
       ),

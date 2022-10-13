@@ -342,7 +342,7 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Rate Service",
+                            Text(language['rateService'],
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!

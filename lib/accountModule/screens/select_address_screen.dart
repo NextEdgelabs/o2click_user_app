@@ -143,9 +143,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         GestureDetector(
-                          onTap: () {
-                            setDefaultAddress(address.id);
-                          },
+                          onTap: () => setDefaultAddress(address.id),
                           child: SvgPicture.asset(
                             address.isDefault
                                 ? 'assets/svgIcons/selected_bullet_icon.svg'
@@ -261,52 +259,53 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                     ),
                     InkWell(
                       onTap: () => {
-                        address.isDefault
-                            ? customDialogBox(
-                                contentStyle: Theme.of(context)
-                                    .textTheme
-                                    .headline1!
-                                    .copyWith(fontWeight: FontWeight.w500),
-                                content: language['cannotRemoveDeafultAddress'],
-                                okBtnText: language['okay'],
-                                titleStyle: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                        color: Theme.of(context).primaryColor),
-                                context: context,
-                                title: language['alert'],
-                                okBtnPress: () {
-                                  pop(context);
-                                  disableOptions();
-                                })
-                            : customDialogBox(
-                                okBtnText: language['remove'],
-                                cancelBtnText: language['cancel'],
-                                okBtnPress: () {
-                                  removeAddress(address.id);
-                                },
-                                cancelBtnPress: () {
-                                  pop(context);
-                                },
-                                content: language['removeAddressDialogContent'],
-                                contentStyle: Theme.of(context)
-                                    .textTheme
-                                    .headline1!
-                                    .copyWith(fontWeight: FontWeight.w500),
-                                title: language['removeAddress'],
-                                titleStyle: Theme.of(context)
-                                    .textTheme
-                                    .headline2!
-                                    .copyWith(
-                                        color: Theme.of(context).primaryColor),
-                                context: context)
+                        // address.isDefault
+                        //     ? customDialogBox(
+                        //         contentStyle: Theme.of(context)
+                        //             .textTheme
+                        //             .headline1!
+                        //             .copyWith(fontWeight: FontWeight.w500),
+                        //         content: language['cannotRemoveDeafultAddress'],
+                        //         okBtnText: language['okay'],
+                        //         titleStyle: Theme.of(context)
+                        //             .textTheme
+                        //             .headline2!
+                        //             .copyWith(
+                        //                 color: Theme.of(context).primaryColor),
+                        //         context: context,
+                        //         title: language['alert'],
+                        //         okBtnPress: () {
+                        //           pop(context);
+                        //           disableOptions();
+                        //         })
+                        //     :
+                        customDialogBox(
+                            okBtnText: language['remove'],
+                            cancelBtnText: language['cancel'],
+                            okBtnPress: () {
+                              removeAddress(address.id);
+                            },
+                            cancelBtnPress: () {
+                              pop(context);
+                            },
+                            content: language['removeAddressDialogContent'],
+                            contentStyle: Theme.of(context)
+                                .textTheme
+                                .headline1!
+                                .copyWith(fontWeight: FontWeight.w500),
+                            title: language['removeAddress'],
+                            titleStyle: Theme.of(context)
+                                .textTheme
+                                .headline2!
+                                .copyWith(
+                                    color: Theme.of(context).primaryColor),
+                            context: context)
                       },
                       child: Container(
                           // padding: EdgeInsets.all(),
                           // margin: EdgeInsets.only(bottom: dW * 0.04),
                           width: dW * 0.3,
-                          child: Text('Remove',
+                          child: Text(language['remove'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline1!
@@ -373,7 +372,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
 
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: customAppBar(context: context, text: language['selectAddress']),
+        appBar: customAppBar(context: context, text: language['manageAddress']),
         body: GestureDetector(
           onTap: disableOptions,
           child: Padding(
@@ -385,7 +384,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          SizedBox(height: dW * 0.02),
+                          SizedBox(height: dW * 0.1),
                           if (user.addresses.isEmpty)
                             Center(
                               child: Text(language['noAddresses'],
@@ -395,7 +394,7 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                                       .copyWith(
                                         color: Colors.grey.withOpacity(0.7),
                                         fontWeight: FontWeight.w500,
-                                        fontSize: tS * headline14,
+                                        fontSize: tS * 16,
                                       )),
                             ),
                           if (user.addresses.isNotEmpty)

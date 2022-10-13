@@ -121,13 +121,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       setState(() {
         inCorrect = true;
       });
-      showSnackbar('Please enter OTP', Colors.red);
+      showSnackbar(language['emptyOtp'], Colors.red);
       return;
     } else if (_otpController.text.length < 6) {
       setState(() {
         inCorrect = true;
       });
-      showSnackbar('Please enter valid OTP', Colors.red);
+      showSnackbar(language['invalidOtp'], Colors.red);
 
       return;
     }

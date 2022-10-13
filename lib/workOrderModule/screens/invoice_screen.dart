@@ -390,8 +390,14 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
   initData() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    String currentAddress =
-        getFullAddress(user.addresses.firstWhere((a) => a.isDefault));
+    late Address address;
+    int i = user.addresses.indexWhere((a) => a.isDefault);
+    if (1 != -1) {
+      address = user.addresses[i];
+    } else {
+      address = user.addresses[0];
+    }
+    String currentAddress = getFullAddress(address);
     num serviceAmount = widget.workOrder.isUrgent
         ? widget.workOrder.service.price['express']
         : widget.workOrder.service.price['normal'];

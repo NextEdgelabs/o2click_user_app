@@ -162,7 +162,10 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                 language['walletCredits'], walletAmount, greenPrimary, true),
           Divider(thickness: 1, color: Colors.grey.withOpacity(0.6)),
           Padding(
-            padding: EdgeInsets.only(top: dW * 0.02),
+            padding: EdgeInsets.only(
+              top: dW * 0.02,
+              right: dW * 0.015,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -216,9 +219,9 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
 
   createWorkOrder() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    int i = user.addresses.indexWhere((a) => a.isDefault);
+    // int i = user.addresses.indexWhere((a) => a.isDefault);
 
-    if (i == -1) {
+    if (user.addresses.isEmpty) {
       showSnackbar(language['addAddressValidation'], Colors.red);
       return;
     }
@@ -299,11 +302,11 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       },
       context: context,
       contentStyle: TextStyle(fontSize: tS * 15),
-      title: 'Alert!',
+      title: language['alert'],
       titleStyle: TextStyle(fontSize: tS * 20, fontWeight: FontWeight.w500),
-      content: 'Are you sure you want to discard this purchase?',
-      okBtnText: 'Yes',
-      cancelBtnText: 'No',
+      content: language['discardPurchaseDialogContent'],
+      okBtnText: language['yes'],
+      cancelBtnText: language['no'],
       okBtnStyle: TextStyle(color: Theme.of(context).primaryColor),
       cancelBtnStyle: TextStyle(color: Theme.of(context).primaryColor),
     );
@@ -325,6 +328,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
     int i = user.addresses.indexWhere((element) => element.isDefault);
     if (i != -1) {
       return user.addresses[i];
+    } else if (user.addresses.isNotEmpty) {
+      return user.addresses[0];
     } else
       return null;
   }
@@ -688,7 +693,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                                     GestureDetector(
                                       onTap: () => push(context,
                                           NamedRoute.selectAddressScreen),
-                                      child: Text(' Add address',
+                                      child: Text(' ' + language['addAddress'],
                                           style: Theme.of(context)
                                               .textTheme
                                               .headline2
@@ -756,13 +761,14 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                               ? circularForButton(dW * 0.05)
                               : Text(
                                   cashAmount <= 0
-                                      ? 'Place service request'
-                                      : 'Pay \u20b9 ${cashAmount.toStringAsFixed(2)}',
+                                      ? language['placeServiceRequest']
+                                      : language['pay'] +
+                                          ' \u20B9${cashAmount.toStringAsFixed(2)}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .headline2
                                       ?.copyWith(
-                                        fontSize: tS * 16,
+                                        fontSize: tS * 17,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: .50,
                                         color: Colors.white,

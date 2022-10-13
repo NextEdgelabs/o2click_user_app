@@ -619,7 +619,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               hintText: language['addQueryHint'],
                               validator: (value) {
                                 if (value!.isEmpty) {
-                                  return 'Please enter your query';
+                                  return language['queryValidation'];
                                 }
                               })),
                       SizedBox(height: dW * 0.08),
@@ -774,8 +774,8 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                           customAddDocumentButton(
                               type: 'audio',
                               svgIcon: 'assets/svgIcons/audio_note_icon.svg',
-                              text: "Add Audio Note",
-                              viewText: "Audio Notes",
+                              text: language['addAudioNotes'],
+                              viewText: language['audioNotes'],
                               selectedFiles: selectedAudioNotes)
                         ],
                       ),
