@@ -1,5 +1,7 @@
 import 'package:o2click/servicesModule/models/service_model.dart';
 
+import '../../authModule/model/userModel.dart';
+
 class WorkOrder {
   final String id;
   final String query;
@@ -25,6 +27,7 @@ class WorkOrder {
   final DateTime createdAt;
   final bool isUrgent;
   final FinalResponse? finalResponse;
+  final Address address;
 
   WorkOrder({
     required this.id,
@@ -51,10 +54,12 @@ class WorkOrder {
     this.isUrgent = false,
     required this.createdAt,
     this.finalResponse,
+    required this.address,
   });
 
   static WorkOrder jsonToServiceRequest(Map requestData) => WorkOrder(
       id: requestData['_id'],
+      address: Address.jsonToAddress(requestData['address']),
       query: requestData['query'],
       instructions: requestData['instructions'] ?? '',
       employee: requestData['employee'] ?? '',

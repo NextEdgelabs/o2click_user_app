@@ -54,7 +54,7 @@ class Address {
   });
 
   static Address jsonToAddress(Map addressData) => Address(
-      id: addressData['_id'],
+      id: addressData['_id'] ?? '',
       isDefault: addressData['isDefault'] ?? false,
       type: addressData['type'],
       residence: addressData['residence'],

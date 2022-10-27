@@ -57,7 +57,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   getTimeMultiplier() {
     lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
     num multiplier = 0;
-    if (widget.args.workOrder.isUrgent) {
+    if (workOrder.isUrgent) {
       num diff = lastHourDate.difference(DateTime.now()).inMinutes;
       multiplier = ((lastHour * 60) - diff) / (lastHour * 60);
     } else {
@@ -73,7 +73,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     setState(() {});
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final serviceBody = {
-      "workOrderId": widget.args.workOrder.id,
+      "workOrderId": workOrder.id,
       "status": status,
       "roleToUpdate": "Customer"
     };
@@ -104,7 +104,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     setState(() {});
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     final feedbackBody = {
-      "workOrderId": widget.args.workOrder.id,
+      "workOrderId": workOrder.id,
       "rating": starRating,
       "feedback": feedBackController.text.trim().isEmpty
           ? ''
@@ -907,6 +907,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
       workOrder.refundData!['refundPercent'] > 0 &&
       workOrder.transactionStatus == 'Refund Completed';
 
+  divider() => Divider(thickness: 1, color: Color(0xFFD9D9D9));
+
   @override
   void dispose() {
     _timer.cancel();
@@ -956,7 +958,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
           child: Column(
             children: [
               SizedBox(height: dW * 0.06),
-              if (widget.args.workOrder.isUrgent) ...[
+              if (workOrder.isUrgent) ...[
                 Container(
                     width: dW,
                     alignment: Alignment.center,
@@ -1047,7 +1049,62 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   workOrder.serviceStatus == 'Inprogress')
                 cancelServiceContainer(),
 
-              Divider(thickness: 1, color: Colors.grey.withOpacity(0.7)),
+              divider(),
+              if (!workOrder.isUrgent)
+                Container(
+                  width: dW,
+                  decoration: BoxDecoration(
+                      border: Border.all(color: greenPrimary),
+                      borderRadius: BorderRadius.circular(10)),
+                  margin: EdgeInsets.symmetric(vertical: dW * 0.03),
+                  padding: EdgeInsets.fromLTRB(
+                      dW * 0.04, dW * 0.04, dW * 0.04, dW * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        language['expressService'],
+                        style: Theme.of(context).textTheme.headline1!.copyWith(
+                              fontSize: tS * 15,
+                              fontWeight: FontWeight.w600,
+                              color: greenSecondary,
+                            ),
+                      ),
+                      SizedBox(height: dW * 0.02),
+                      Text(
+                        language['expressServiceDescription'],
+                        style: Theme.of(context).textTheme.headline1!.copyWith(
+                              fontSize: tS * 13,
+                              fontWeight: FontWeight.w400,
+                              color: greenPrimary,
+                            ),
+                      ),
+                      SizedBox(height: dW * 0.045),
+                      Container(
+                        width: dW,
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              push(context, NamedRoute.servicesScreen),
+                          style: ElevatedButton.styleFrom(
+                              padding:
+                                  EdgeInsets.symmetric(vertical: dW * 0.015),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15))),
+                          child: Text(language['apply'],
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: tS * 18,
+                                  )),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              divider(),
               Padding(
                 padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
                 child: Row(
