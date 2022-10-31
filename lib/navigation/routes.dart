@@ -25,6 +25,7 @@ class NamedRoute {
   static const String invoiceScreen = "/invoiceScreen";
   static const String serivceRequestDetailsScreen =
       "/serivceRequestDetailsScreen";
+  static const String convertToExpressScreen = "/convertToExpressScreen";
 
   // Account Module
   static const String editProfileScreen = "/editProfileScreen";

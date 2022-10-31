@@ -219,7 +219,6 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
 
   createWorkOrder() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    // int i = user.addresses.indexWhere((a) => a.isDefault);
 
     if (user.addresses.isEmpty) {
       showSnackbar(language['addAddressValidation'], Colors.red);
@@ -244,6 +243,15 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       serviceBody['cashbackAmount'] = discountedAmount.toString();
       serviceBody['cashbackGiven'] = (discountedAmount > 0).toString();
       serviceBody['wasInstantCashback'] = (discountedAmount > 0).toString();
+
+      int i = user.addresses.indexWhere((a) => a.isDefault);
+      if (i != -1) {
+        serviceBody['address'] =
+            json.encode(Address.addressToJson(user.addresses[i]));
+      } else {
+        serviceBody['address'] =
+            json.encode(Address.addressToJson(user.addresses[0]));
+      }
 
       final response =
           await Provider.of<WorkOrderProvider>(context, listen: false)

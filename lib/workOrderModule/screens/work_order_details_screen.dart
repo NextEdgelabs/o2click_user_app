@@ -1049,61 +1049,64 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   workOrder.serviceStatus == 'Inprogress')
                 cancelServiceContainer(),
 
-              divider(),
-              if (!workOrder.isUrgent)
-                Container(
-                  width: dW,
-                  decoration: BoxDecoration(
-                      border: Border.all(color: greenPrimary),
-                      borderRadius: BorderRadius.circular(10)),
-                  margin: EdgeInsets.symmetric(vertical: dW * 0.03),
-                  padding: EdgeInsets.fromLTRB(
-                      dW * 0.04, dW * 0.04, dW * 0.04, dW * 0.04),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        language['expressService'],
-                        style: Theme.of(context).textTheme.headline1!.copyWith(
-                              fontSize: tS * 15,
-                              fontWeight: FontWeight.w600,
-                              color: greenSecondary,
-                            ),
-                      ),
-                      SizedBox(height: dW * 0.02),
-                      Text(
-                        language['expressServiceDescription'],
-                        style: Theme.of(context).textTheme.headline1!.copyWith(
-                              fontSize: tS * 13,
-                              fontWeight: FontWeight.w400,
-                              color: greenPrimary,
-                            ),
-                      ),
-                      SizedBox(height: dW * 0.045),
-                      Container(
-                        width: dW,
-                        child: ElevatedButton(
-                          onPressed: () =>
-                              push(context, NamedRoute.servicesScreen),
-                          style: ElevatedButton.styleFrom(
-                              padding:
-                                  EdgeInsets.symmetric(vertical: dW * 0.015),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15))),
-                          child: Text(language['apply'],
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2!
-                                  .copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: tS * 18,
-                                  )),
-                        ),
-                      )
-                    ],
-                  ),
-                ),
+              // divider(),
+              // if (!workOrder.isUrgent)
+              //   Container(
+              //     width: dW,
+              //     decoration: BoxDecoration(
+              //         border: Border.all(color: greenPrimary),
+              //         borderRadius: BorderRadius.circular(10)),
+              //     margin: EdgeInsets.symmetric(vertical: dW * 0.03),
+              //     padding: EdgeInsets.fromLTRB(
+              //         dW * 0.04, dW * 0.04, dW * 0.04, dW * 0.04),
+              //     child: Column(
+              //       crossAxisAlignment: CrossAxisAlignment.start,
+              //       children: [
+              //         Text(
+              //           language['expressService'],
+              //           style: Theme.of(context).textTheme.headline1!.copyWith(
+              //                 fontSize: tS * 15,
+              //                 fontWeight: FontWeight.w600,
+              //                 color: greenSecondary,
+              //               ),
+              //         ),
+              //         SizedBox(height: dW * 0.02),
+              //         Text(
+              //           language['expressServiceDescription'],
+              //           style: Theme.of(context).textTheme.headline1!.copyWith(
+              //                 fontSize: tS * 13,
+              //                 fontWeight: FontWeight.w400,
+              //                 color: greenPrimary,
+              //               ),
+              //         ),
+              //         SizedBox(height: dW * 0.045),
+              //         Container(
+              //           width: dW,
+              //           child: TextButton(
+              //             onPressed: () => push(
+              //                 context, NamedRoute.convertToExpressScreen,
+              //                 arguments: ConvertToExpressScreenArguments(
+              //                     workOrder: workOrder)),
+              //             style: TextButton.styleFrom(
+              //                 backgroundColor: greenPrimary,
+              //                 padding:
+              //                     EdgeInsets.symmetric(vertical: dW * 0.025),
+              //                 shape: RoundedRectangleBorder(
+              //                     borderRadius: BorderRadius.circular(10))),
+              //             child: Text(language['apply'],
+              //                 style: Theme.of(context)
+              //                     .textTheme
+              //                     .headline2!
+              //                     .copyWith(
+              //                       color: Colors.white,
+              //                       fontWeight: FontWeight.w600,
+              //                       fontSize: tS * 18,
+              //                     )),
+              //           ),
+              //         )
+              //       ],
+              //     ),
+              //   ),
               divider(),
               Padding(
                 padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),

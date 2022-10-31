@@ -31,6 +31,7 @@ import '../chatModule/screens/open_media_full_screen.dart';
 import '../commonWidgets/btm_nav_bar.dart';
 import '../notificationModule/screens/notification_screen.dart';
 import '../workOrderModule/models/work_order_model.dart';
+import '../workOrderModule/screens/convert_to_express_screen.dart';
 import '../workOrderModule/screens/create_work_order_screen.dart';
 import '../workOrderModule/screens/done_screen.dart';
 import '../workOrderModule/screens/failed_screen.dart';
@@ -75,6 +76,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.serivceRequestDetailsScreen:
       return _getPageRoute(WorkOrderDetailsScreen(
           args: settings.arguments as WorkOrderDetailsScreenArguments));
+    case NamedRoute.convertToExpressScreen:
+      return _getPageRoute(ConvertToExpressScreen(
+          args: settings.arguments as ConvertToExpressScreenArguments));
     case NamedRoute.editProfileScreen:
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceOrdersScreen:

@@ -63,4 +63,14 @@ class Address {
       state: addressData['state'],
       pincode: addressData['pincode'],
       landmark: addressData['landmark']);
+
+  static Map addressToJson(Address address) => {
+        "type": address.type,
+        "residence": address.residence,
+        "area": address.area,
+        "city": address.city,
+        "state": address.state,
+        "pincode": address.pincode,
+        "landmark": address.landmark,
+      };
 }

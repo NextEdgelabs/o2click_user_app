@@ -110,3 +110,8 @@ class SelectLanguageScreenArguments {
     this.referredByUserId,
   });
 }
+
+class ConvertToExpressScreenArguments {
+  final WorkOrder workOrder;
+  ConvertToExpressScreenArguments({required this.workOrder});
+}
