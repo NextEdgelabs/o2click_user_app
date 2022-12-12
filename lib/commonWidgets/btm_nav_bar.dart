@@ -252,7 +252,6 @@ class _BottomNavBarState extends State<BottomNavBar> {
           height: Platform.isIOS && deviceHeight > 890
               ? deviceWidth * 0.19
               : deviceWidth * 0.165,
-          // height: Platform.isIOS ? null : deviceWidth * 0.165,
           child: Container(
               decoration: BoxDecoration(
                 boxShadow: [

@@ -243,6 +243,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       serviceBody['cashbackAmount'] = discountedAmount.toString();
       serviceBody['cashbackGiven'] = (discountedAmount > 0).toString();
       serviceBody['wasInstantCashback'] = (discountedAmount > 0).toString();
+      serviceBody['price'] = json.encode(widget.args.service.price);
 
       int i = user.addresses.indexWhere((a) => a.isDefault);
       if (i != -1) {

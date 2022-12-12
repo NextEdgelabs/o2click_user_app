@@ -35,8 +35,8 @@ class LocalNotificationService {
 
       final NotificationDetails notificationDetails = NotificationDetails(
         android: AndroidNotificationDetails(
-          "com.neo2click.user",
-          "com.neo2click.user channel",
+          "com.o2click.app",
+          "com.o2click.app channel",
           // "this is out channel",
           importance: Importance.max,
           priority: Priority.high,

@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "527597947657",
-    "project_id": "o2click-c7a11",
-    "storage_bucket": "o2click-c7a11.appspot.com"
+    "project_number": "29522383987",
+    "project_id": "o2-click-4d663",
+    "storage_bucket": "o2-click-4d663.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:527597947657:android:fee7bd834d4ba50d1aa1d8",
+        "mobilesdk_app_id": "1:29522383987:android:7b4f3adf7359a09d2dc606",
         "android_client_info": {
-          "package_name": "com.neo2click.user"
+          "package_name": "com.o2click.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "527597947657-cpal8unluglcjbdnkq98b47tjh4rncdp.apps.googleusercontent.com",
+          "client_id": "29522383987-bf00d2ocgiic64tonofidoc3kvn11urh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.neo2click.user",
+            "package_name": "com.o2click.app",
             "certificate_hash": "7125fcc7ebd2c1a990139cc1c760fbbccd511225"
           }
         },
         {
-          "client_id": "527597947657-hed5ibfrkeksv6j8f78db7kqe53q6li1.apps.googleusercontent.com",
+          "client_id": "29522383987-dl5ade0as4h71mn0lemdt0bpg3gt6ovg.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyC-TosxAgB1WDxhiDxJ4JBqXO5izTqciAw"
+          "current_key": "AIzaSyD155xNFkaAQ6ffYv5B7TDcEDI5E-8yHVQ"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "527597947657-hed5ibfrkeksv6j8f78db7kqe53q6li1.apps.googleusercontent.com",
+              "client_id": "29522383987-dl5ade0as4h71mn0lemdt0bpg3gt6ovg.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

@@ -17,7 +17,7 @@ class AuthProvider with ChangeNotifier {
   int adminContact = 0;
   List bannerImages = [];
 
-  Map selectedLanguage = {};
+  Map selectedLanguage = {}; // adaptLang
 
   int tax = 18;
 

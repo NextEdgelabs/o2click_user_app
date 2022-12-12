@@ -967,7 +967,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: greenPrimary.withOpacity(0.1)),
-                    child: Text('Express Service',
+                    child: Text(language['expressService'],
                         style: Theme.of(context).textTheme.headline2!.copyWith(
                               color: greenPrimary,
                               fontWeight: FontWeight.w500,
@@ -977,7 +977,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               ],
               Row(
                 children: [
-                  Text('${workOrder.service.name} Service',
+                  Text('${workOrder.service.name} ' + language['service'],
                       style: Theme.of(context).textTheme.headline2!.copyWith(
                             color: Colors.black.withOpacity(0.9),
                             fontWeight: FontWeight.w600,
@@ -1046,11 +1046,14 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                 ),
               ),
               if (workOrder.serviceStatus == 'Pending' ||
-                  workOrder.serviceStatus == 'Inprogress')
+                  workOrder.serviceStatus == 'Inprogress' ||
+                  workOrder.serviceStatus == 'Stuck')
                 cancelServiceContainer(),
 
-              // divider(),
-              // if (!workOrder.isUrgent)
+              // Convert to EXPRESS
+              // if (!workOrder.isUrgent &&
+              //     workOrder.serviceStatus != 'Completed' &&
+              //     workOrder.serviceStatus != 'Cancelled')
               //   Container(
               //     width: dW,
               //     decoration: BoxDecoration(
@@ -1065,18 +1068,27 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               //         Text(
               //           language['expressService'],
               //           style: Theme.of(context).textTheme.headline1!.copyWith(
-              //                 fontSize: tS * 15,
+              //                 fontSize: tS * 16,
               //                 fontWeight: FontWeight.w600,
               //                 color: greenSecondary,
               //               ),
               //         ),
-              //         SizedBox(height: dW * 0.02),
+              //         SizedBox(height: dW * 0.01),
               //         Text(
-              //           language['expressServiceDescription'],
+              //           '*' +
+              //               language['convertToServiceDescription'] +
+              //               ' \u20B9' +
+              //               (widget.args.workOrder.price['express'] -
+              //                       widget.args.workOrder.price['normal'])
+              //                   .toString() +
+              //               ' ' +
+              //               (language['more'] as String).toLowerCase() +
+              //               '.*',
               //           style: Theme.of(context).textTheme.headline1!.copyWith(
               //                 fontSize: tS * 13,
               //                 fontWeight: FontWeight.w400,
               //                 color: greenPrimary,
+              //                 fontStyle: FontStyle.italic,
               //               ),
               //         ),
               //         SizedBox(height: dW * 0.045),
@@ -1093,7 +1105,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               //                     EdgeInsets.symmetric(vertical: dW * 0.025),
               //                 shape: RoundedRectangleBorder(
               //                     borderRadius: BorderRadius.circular(10))),
-              //             child: Text(language['apply'],
+              //             child: Text(language['convertToExpress'],
               //                 style: Theme.of(context)
               //                     .textTheme
               //                     .headline2!

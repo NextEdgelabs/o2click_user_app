@@ -28,6 +28,7 @@ class WorkOrder {
   final bool isUrgent;
   final FinalResponse? finalResponse;
   final Address address;
+  final Map price;
 
   WorkOrder({
     required this.id,
@@ -55,11 +56,13 @@ class WorkOrder {
     required this.createdAt,
     this.finalResponse,
     required this.address,
+    required this.price,
   });
 
   static WorkOrder jsonToServiceRequest(Map requestData) => WorkOrder(
       id: requestData['_id'],
       address: Address.jsonToAddress(requestData['address']),
+      price: requestData['price'],
       query: requestData['query'],
       instructions: requestData['instructions'] ?? '',
       employee: requestData['employee'] ?? '',

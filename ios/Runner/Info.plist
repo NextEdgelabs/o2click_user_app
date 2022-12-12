@@ -26,7 +26,7 @@
 				<key>CFBundleTypeRole</key>
 				<string>Editor</string>
 				<key>CFBundleURLName</key>
-				<string>com.neo2click.user</string>
+				<string>com.o2click.app</string>
 				<!-- <key>CFBundleURLSchemes</key>
 				<array>
 					<string>app-1-1068225271878-ios-ac908a3449245e2fb39247</string>
