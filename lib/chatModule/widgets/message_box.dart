@@ -13,7 +13,7 @@ import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_safe/open_file_safe.dart';
 import 'package:provider/provider.dart';
 
 import '../../fontSizes.dart';

@@ -1,8 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
-import 'dart:math' as math;
 
-import 'package:email_validator/email_validator.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -10,13 +7,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
-import 'package:open_file/open_file.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
 import '../../colors.dart';
-import '../../commonFunctions.dart';
 import '../../commonWidgets/raised_button.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';

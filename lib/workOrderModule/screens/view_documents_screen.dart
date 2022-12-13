@@ -3,7 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/workOrderModule/widgets/audio_note_widget.dart';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_safe/open_file_safe.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';

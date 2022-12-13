@@ -70,7 +70,7 @@ class _MyAppState extends State<MyApp> {
                 data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
               );
             },
-            title: 'O2Click',
+            title: 'O2 Click',
             theme: theme.getTheme(),
             debugShowCheckedModeBanner: false,
             // home: BottomNavBar(),

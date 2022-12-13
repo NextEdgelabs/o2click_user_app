@@ -163,7 +163,10 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-                margin: EdgeInsets.symmetric(vertical: width * 0.05),
+                margin: EdgeInsets.symmetric(
+                  vertical: width * 0.05,
+                  horizontal: width * 0.25,
+                ),
                 child: Image.asset('assets/images/splash_screen_logo.png')),
             Text('Your Personal Assistant',
                 style: Theme.of(context).textTheme.headline1!.copyWith(

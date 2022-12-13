@@ -13,7 +13,7 @@ import 'package:o2click/commonWidgets/dialog_Box.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/workOrderModule/models/work_order_model.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_safe/open_file_safe.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/model/userModel.dart';

@@ -1,5 +1,5 @@
 name: o2click
-description: A new Flutter project.
+description: Your Personal Assistant.
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using . This is preferred for private packages.
@@ -41,7 +41,7 @@ dependencies:
   flutter_html: ^3.0.0-alpha.5
   shimmer: ^2.0.0
   file_picker: ^4.6.1
-  open_file: ^3.2.1
+  open_file_safe: ^3.2.3
   razorpay_flutter: ^1.3.0
   video_compress: ^3.1.1
   video_player: ^2.4.4
