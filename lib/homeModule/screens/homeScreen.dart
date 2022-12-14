@@ -193,7 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Padding(
               padding: EdgeInsets.symmetric(
-                  horizontal: dW * 0.04, vertical: dW * 0.02),
+                horizontal: dW * 0.04,
+                vertical: dW * 0.02,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

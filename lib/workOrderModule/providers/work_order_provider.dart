@@ -15,45 +15,73 @@ class WorkOrderProvider with ChangeNotifier {
   List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
 
   List normalCancellationCharges = [
-    {
-      "position": 1,
-      "title": "If cancelled within 2 hrs",
-      "startHour": 0,
-      "endHour": 2,
-      "refundPercent": 100
-    },
-    {
-      "position": 2,
-      "title": "If cancelled after 2 hrs",
-      "startHour": 2,
-      "endHour": 24,
-      "refundPercent": 50
-    },
-    {
-      "position": 3,
-      "title": "If cancelled after 24 hrs",
-      "startHour": 24,
-      "endHour": 100,
-      "refundPercent": 0
-    }
+    // {
+    //   "position": 1,
+    //   "title": "If cancelled within 2 hrs",
+    //   "startHour": 0,
+    //   "endHour": 2,
+    //   "refundPercent": 100
+    // },
+    // {
+    //   "position": 2,
+    //   "title": "If cancelled after 2 hrs",
+    //   "startHour": 2,
+    //   "endHour": 24,
+    //   "refundPercent": 50
+    // },
+    // {
+    //   "position": 3,
+    //   "title": "If cancelled after 24 hrs",
+    //   "startHour": 24,
+    //   "endHour": 100,
+    //   "refundPercent": 0
+    // }
   ];
 
   List expressCancellationCharges = [
-    {
-      "position": 1,
-      "title": "If cancelled within 1 hr",
-      "startHour": 0,
-      "endHour": 1,
-      "refundPercent": 100
-    },
-    {
-      "position": 2,
-      "title": "If cancelled after 1 hr",
-      "startHour": 1,
-      "endHour": 100,
-      "refundPercent": 0
-    }
+    // {
+    //   "position": 1,
+    //   "title": "If cancelled within 1 hr",
+    //   "startHour": 0,
+    //   "endHour": 1,
+    //   "refundPercent": 100
+    // },
+    // {
+    //   "position": 2,
+    //   "title": "If cancelled after 1 hr",
+    //   "startHour": 1,
+    //   "endHour": 100,
+    //   "refundPercent": 0
+    // }
   ];
+
+  getCancellationEligibility({
+    required String accessToken,
+    required String query,
+  }) async {
+    try {
+      final url =
+          '${webApi['domain']}${endPoint['getCancellationEligibility']}$query';
+
+      final response = await RemoteServices.httpRequest(
+          method: 'GET', url: url, accessToken: accessToken);
+
+      if (response['success']) {
+        normalCancellationCharges =
+            response['charges']['value']['normalCancellationCharges'];
+        expressCancellationCharges =
+            response['charges']['value']['expressCancellationCharges'];
+        notifyListeners();
+      }
+      return response;
+      //
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Failed to check refund eligibility'
+      };
+    }
+  }
 
   addFilesToOrder({chatRoomId, files, audios}) {}
 

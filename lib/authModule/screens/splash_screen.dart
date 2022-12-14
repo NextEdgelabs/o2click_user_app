@@ -138,7 +138,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   myInit() async {
-    await _checkForactiveUser();
+    Future.delayed(Duration(seconds: 2), _checkForactiveUser);
   }
 
   @override
@@ -170,7 +170,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Image.asset('assets/images/splash_screen_logo.png')),
             Text('Your Personal Assistant',
                 style: Theme.of(context).textTheme.headline1!.copyWith(
-                      fontSize: tS * 22,
+                      fontSize: tS * 23,
                       fontWeight: FontWeight.w500,
                     )),
           ],

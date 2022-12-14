@@ -15,14 +15,17 @@ class ThemeNotifier with ChangeNotifier {
     dividerColor: Colors.black12,
     textTheme: TextTheme(
       headline1: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 14,
         color: Color(0xff707070),
       ),
       headline2: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 24,
         fontWeight: FontWeight.bold,
       ),
       headline3: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 16,
         fontWeight: FontWeight.bold,
         letterSpacing: .30,
@@ -53,24 +56,27 @@ class ThemeNotifier with ChangeNotifier {
     colorScheme: ColorScheme.light(primary: Color(0xFFFA7C59)),
     buttonColor: Color(0xFFFA7C59),
     accentColor: Color(0xffECA215),
-    fontFamily: 'NotoSans',
+    fontFamily: 'Poppins',
     backgroundColor: const Color(0xFFE5E5E5),
     accentIconTheme: IconThemeData(color: Colors.white),
     dividerColor: Colors.white54,
     disabledColor: Colors.purple[300],
     textTheme: TextTheme(
       headline1: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: Colors.black,
       ),
       headline2: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 16,
         fontWeight: FontWeight.bold,
         color: Colors.black,
       ),
       //Title
       headline3: TextStyle(
+        fontFamily: 'Poppins',
         fontSize: 18,
         fontWeight: FontWeight.bold,
         color: Colors.black,

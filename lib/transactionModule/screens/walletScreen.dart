@@ -75,56 +75,56 @@ class _WalletScreenState extends State<WalletScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: dW * 0.05),
-                    Card(
-                      margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
-                      elevation: 1.7,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: dW * 0.05,
-                          vertical: dW * 0.04,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                              width: dW * 0.4,
-                              child: Text(language['availableBalance'],
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline3!
-                                      .copyWith(
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: textScale * 16,
-                                        color: Color(0xFF3E3E3E),
-                                      )),
-                            ),
-                            Container(
-                              alignment: Alignment.centerRight,
-                              width: dW * 0.3,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                    '\u20B9 ' +
-                                        convertAmountString(
-                                            user.walletBalance.toDouble()),
-                                    textAlign: TextAlign.right,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline4!
-                                        .copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: textScale * 24,
-                                          color: Theme.of(context).primaryColor,
-                                        )),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    // SizedBox(height: dW * 0.05),
+                    // Card(
+                    //   margin: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                    //   elevation: 1.7,
+                    //   shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(12)),
+                    //   child: Padding(
+                    //     padding: EdgeInsets.symmetric(
+                    //       horizontal: dW * 0.05,
+                    //       vertical: dW * 0.04,
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //       children: [
+                    //         SizedBox(
+                    //           width: dW * 0.4,
+                    //           child: Text(language['availableBalance'],
+                    //               style: Theme.of(context)
+                    //                   .textTheme
+                    //                   .headline3!
+                    //                   .copyWith(
+                    //                     fontWeight: FontWeight.w500,
+                    //                     fontSize: textScale * 16,
+                    //                     color: Color(0xFF3E3E3E),
+                    //                   )),
+                    //         ),
+                    //         Container(
+                    //           alignment: Alignment.centerRight,
+                    //           width: dW * 0.3,
+                    //           child: FittedBox(
+                    //             fit: BoxFit.scaleDown,
+                    //             child: Text(
+                    //                 '\u20B9 ' +
+                    //                     convertAmountString(
+                    //                         user.walletBalance.toDouble()),
+                    //                 textAlign: TextAlign.right,
+                    //                 style: Theme.of(context)
+                    //                     .textTheme
+                    //                     .headline4!
+                    //                     .copyWith(
+                    //                       fontWeight: FontWeight.w600,
+                    //                       fontSize: textScale * 24,
+                    //                       color: Theme.of(context).primaryColor,
+                    //                     )),
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
                     // Card(
                     //   margin: EdgeInsets.only(top: dW * 0.05),
                     //   elevation: 1.7,

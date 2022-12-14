@@ -1,10 +1,7 @@
-var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
+// var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
 
-// var webApi = {'domain': 'http://192.168.0.100:7200'}; //DEV
+var webApi = {'domain': 'http://192.168.0.105:7200'}; //DEV
 // var webApi = {'domain': 'http://192.168.1.35:7200'}; // DEV Atharv HOME
-
-// var webApi = {'domain': 'http://192.168.0.4:4444'}; // DEV Atharv Test Database
-// var webApi = {'domain': 'http://192.168.1.38:4444'}; // DEV Atharv HOME Test Database
 
 var endPoint = {
   //Authentication
@@ -42,6 +39,7 @@ var endPoint = {
   'submitFeedback': '/api/workOrder/submitFeedback',
   'checkEligibiltyForInstantCashbackDiscount':
       '/api/workOrder/checkEligibiltyForInstantCashbackDiscount',
+  'getCancellationEligibility': '/api/workOrder/getCancellationEligibility',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',
