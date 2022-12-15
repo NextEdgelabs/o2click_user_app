@@ -266,12 +266,13 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
         if (cashAmount > 0) {
           push(context, NamedRoute.paymentScreen,
               arguments: PaymentScreenArguments(
-                  amount: totalAmount,
+                  amount: cashAmount,
                   rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
                       .razorPayId,
-                  rzpOrderId: placedServiceRequest!.rzpOrderId,
+                  rzpOrderId: placedServiceRequest!.rzpOrderId.first,
                   workOrder: placedServiceRequest!,
                   user: user));
+          //
         } else {
           pushAndRemoveUntil(context, NamedRoute.doneScreen);
         }
@@ -282,10 +283,10 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
       if (cashAmount > 0) {
         push(context, NamedRoute.paymentScreen,
             arguments: PaymentScreenArguments(
-                amount: totalAmount,
+                amount: cashAmount,
                 rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
                     .razorPayId,
-                rzpOrderId: placedServiceRequest!.rzpOrderId,
+                rzpOrderId: placedServiceRequest!.rzpOrderId.first,
                 workOrder: placedServiceRequest!,
                 user: user));
       } else {

@@ -1,6 +1,6 @@
-// var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
+var webApi = {'domain': 'http://3.6.251.228:7200'}; //PROD
 
-var webApi = {'domain': 'http://192.168.0.105:7200'}; //DEV
+// var webApi = {'domain': 'http://192.168.0.4:7200'}; //DEV
 // var webApi = {'domain': 'http://192.168.1.35:7200'}; // DEV Atharv HOME
 
 var endPoint = {
@@ -40,6 +40,7 @@ var endPoint = {
   'checkEligibiltyForInstantCashbackDiscount':
       '/api/workOrder/checkEligibiltyForInstantCashbackDiscount',
   'getCancellationEligibility': '/api/workOrder/getCancellationEligibility',
+  'convertToExpress': '/api/workOrder/convertToExpress',
 
   // Chat module
   'createNewMessage': '/api/chat/createNewMessage',

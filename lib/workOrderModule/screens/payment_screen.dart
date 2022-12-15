@@ -59,13 +59,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
     } else {
       pushReplacement(context, NamedRoute.failScreen);
     }
-    // else
-    // showSnackbar("Payment failed", Colors.red);
 
     Provider.of<WorkOrderProvider>(context, listen: false)
         .updateWorkOrderTransactionStatus(
       workOrderId: widget.args.workOrder.id,
-      status: 'Failed',
+      status: widget.args.convertToExpress ? '' : 'Failed',
+      convertToExpressTransactionStatus:
+          widget.args.convertToExpress ? 'Failed' : '',
       accessToken:
           Provider.of<AuthProvider>(context, listen: false).user.accessToken,
     );
@@ -74,8 +74,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
   void paymentSuccess(PaymentSuccessResponse paymentSuccessResponse) async {
     print("Success: " + paymentSuccessResponse.orderId.toString());
 
-    Provider.of<WorkOrderProvider>(context, listen: false)
-        .insertServiceRequest(widget.args.workOrder);
+    if (!widget.args.convertToExpress) {
+      Provider.of<WorkOrderProvider>(context, listen: false)
+          .insertServiceRequest(widget.args.workOrder);
+    }
+
     pushAndRemoveUntil(context, NamedRoute.doneScreen);
   }
 

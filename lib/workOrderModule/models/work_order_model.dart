@@ -18,7 +18,7 @@ class WorkOrder {
   final num cashAmount;
   final String invoice;
   final String chatRoomId;
-  final String rzpOrderId;
+  final List rzpOrderId;
   DateTime? completedOn;
   DateTime? refundedOn;
   Map? refundData;
@@ -29,6 +29,10 @@ class WorkOrder {
   final FinalResponse? finalResponse;
   final Address address;
   final Map price;
+  final String? convertToExpressTransactionStatus;
+  final num? conversionTotalAmount;
+  final num? conversionWalletAmount;
+  final num? conversionCashAmount;
 
   WorkOrder({
     required this.id,
@@ -57,43 +61,53 @@ class WorkOrder {
     this.finalResponse,
     required this.address,
     required this.price,
+    this.convertToExpressTransactionStatus,
+    this.conversionTotalAmount,
+    this.conversionWalletAmount,
+    this.conversionCashAmount,
   });
 
   static WorkOrder jsonToServiceRequest(Map requestData) => WorkOrder(
-      id: requestData['_id'],
-      address: Address.jsonToAddress(requestData['address']),
-      price: requestData['price'],
-      query: requestData['query'],
-      instructions: requestData['instructions'] ?? '',
-      employee: requestData['employee'] ?? '',
-      documents: requestData['documents'],
-      audioNotes: requestData['audioNotes'],
-      serviceStatus: requestData['customerServiceStatus'],
-      transactionStatus: requestData['transactionStatus'] ?? 'Pending',
-      service: Service.jsonToService(requestData['service']),
-      dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
-      completedOn: requestData['completedOn'] != null
-          ? DateTime.parse(requestData['completedOn']).toLocal()
-          : null,
-      refundedOn: requestData['refundedOn'] != null
-          ? DateTime.parse(requestData['refundedOn']).toLocal()
-          : null,
-      refundData: requestData['refundData'],
-      cancelledOn: requestData['cancelledOn'] != null
-          ? DateTime.parse(requestData['cancelledOn']).toLocal()
-          : null,
-      createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
-      totalAmount: requestData['totalAmount'] ?? 0,
-      walletAmount: requestData['walletAmount'] ?? 0,
-      cashAmount: requestData['cashAmount'] ?? 0,
-      isUrgent: requestData['isUrgent'] ?? false,
-      invoice: requestData['invoice'] ?? '',
-      feedback: requestData['feedback'],
-      rzpOrderId: requestData['rzpOrderId'] ?? '',
-      finalResponse: requestData['finalResponse'] != null
-          ? FinalResponse.jsonToFinalResponse(requestData['finalResponse'])
-          : null,
-      chatRoomId: requestData['chatRoomId'] ?? '');
+        id: requestData['_id'],
+        address: Address.jsonToAddress(requestData['address']),
+        price: requestData['price'],
+        query: requestData['query'],
+        instructions: requestData['instructions'] ?? '',
+        employee: requestData['employee'] ?? '',
+        documents: requestData['documents'],
+        audioNotes: requestData['audioNotes'],
+        serviceStatus: requestData['customerServiceStatus'],
+        transactionStatus: requestData['transactionStatus'] ?? 'Pending',
+        service: Service.jsonToService(requestData['service']),
+        dueDate: DateTime.parse(requestData['customerDueDate']).toLocal(),
+        completedOn: requestData['completedOn'] != null
+            ? DateTime.parse(requestData['completedOn']).toLocal()
+            : null,
+        refundedOn: requestData['refundedOn'] != null
+            ? DateTime.parse(requestData['refundedOn']).toLocal()
+            : null,
+        refundData: requestData['refundData'],
+        cancelledOn: requestData['cancelledOn'] != null
+            ? DateTime.parse(requestData['cancelledOn']).toLocal()
+            : null,
+        createdAt: DateTime.parse(requestData['createdAt']).toLocal(),
+        totalAmount: requestData['totalAmount'] ?? 0,
+        walletAmount: requestData['walletAmount'] ?? 0,
+        cashAmount: requestData['cashAmount'] ?? 0,
+        isUrgent: requestData['isUrgent'] ?? false,
+        invoice: requestData['invoice'] ?? '',
+        feedback: requestData['feedback'],
+        rzpOrderId: requestData['rzpOrderId'] ?? '',
+        finalResponse: requestData['finalResponse'] != null
+            ? FinalResponse.jsonToFinalResponse(requestData['finalResponse'])
+            : null,
+        chatRoomId: requestData['chatRoomId'] ?? '',
+        convertToExpressTransactionStatus:
+            requestData['convertToExpressTransactionStatus'],
+        conversionTotalAmount: requestData['conversionTotalAmount'],
+        conversionWalletAmount: requestData['conversionWalletAmount'],
+        conversionCashAmount: requestData['conversionCashAmount'],
+      );
 }
 
 class FinalResponse {

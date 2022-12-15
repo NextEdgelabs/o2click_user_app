@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
+import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,9 @@ import 'package:provider/provider.dart';
 import '../../commonWidgets/raised_button.dart';
 
 class DoneScreen extends StatefulWidget {
-  const DoneScreen({Key? key}) : super(key: key);
+  final DoneScreenArguments? args;
+
+  const DoneScreen({Key? key, this.args}) : super(key: key);
 
   @override
   State<DoneScreen> createState() => _DoneScreenState();
@@ -54,7 +57,10 @@ class _DoneScreenState extends State<DoneScreen> {
                     SvgPicture.asset('assets/svgIcons/done_icon.svg',
                         height: dW * 0.3),
                     SizedBox(height: dW * 0.12),
-                    Text(language['requestSubmittedSuccessfully'],
+                    Text(
+                        widget.args != null && widget.args!.message != ''
+                            ? widget.args!.message
+                            : language['requestSubmittedSuccessfully'],
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headline2?.copyWith(
                               fontSize: tS * 25,

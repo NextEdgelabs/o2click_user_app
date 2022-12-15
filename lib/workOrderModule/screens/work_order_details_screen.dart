@@ -859,20 +859,72 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     super.dispose();
   }
 
+  convertToExpressContainer() => Container(
+        width: dW,
+        decoration: BoxDecoration(
+            border: Border.all(color: greenPrimary),
+            borderRadius: BorderRadius.circular(10)),
+        margin: EdgeInsets.symmetric(vertical: dW * 0.03),
+        padding:
+            EdgeInsets.fromLTRB(dW * 0.04, dW * 0.04, dW * 0.04, dW * 0.04),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              language['expressService'],
+              style: Theme.of(context).textTheme.headline1!.copyWith(
+                    fontSize: tS * 16,
+                    fontWeight: FontWeight.w600,
+                    color: greenSecondary,
+                  ),
+            ),
+            SizedBox(height: dW * 0.01),
+            Text(
+              '*' +
+                  language['convertToServiceDescription'] +
+                  ' \u20B9' +
+                  (widget.args.workOrder.price['express'] -
+                          widget.args.workOrder.price['normal'])
+                      .toString() +
+                  ' ' +
+                  (language['more'] as String).toLowerCase() +
+                  '.*',
+              style: Theme.of(context).textTheme.headline1!.copyWith(
+                    fontSize: tS * 13,
+                    fontWeight: FontWeight.w400,
+                    color: greenPrimary,
+                    fontStyle: FontStyle.italic,
+                  ),
+            ),
+            SizedBox(height: dW * 0.045),
+            Container(
+              width: dW,
+              child: TextButton(
+                onPressed: () => push(
+                    context, NamedRoute.convertToExpressScreen,
+                    arguments:
+                        ConvertToExpressScreenArguments(workOrder: workOrder)),
+                style: TextButton.styleFrom(
+                    backgroundColor: greenPrimary,
+                    padding: EdgeInsets.symmetric(vertical: dW * 0.025),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10))),
+                child: Text(language['convertToExpress'],
+                    style: Theme.of(context).textTheme.headline2!.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: tS * 18,
+                        )),
+              ),
+            )
+          ],
+        ),
+      );
+
   @override
   void initState() {
     super.initState();
     workOrder = widget.args.workOrder;
-
-    // final WorkOrderProvider workOrderProvider =
-    //     Provider.of<WorkOrderProvider>(context, listen: false);
-
-    // charges = widget.args.workOrder.isUrgent
-    //     ? workOrderProvider.expressCancellationCharges
-    //     : workOrderProvider.normalCancellationCharges;
-    // lastHour = charges.firstWhere(
-    //     (element) => element['position'] == charges.length)['startHour'];
-    // lastHourDate = workOrder.createdAt.add(Duration(hours: lastHour));
   }
 
   @override
@@ -994,74 +1046,11 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
               //   cancelServiceContainer(),
 
               // Convert to EXPRESS
-              // if (!workOrder.isUrgent &&
-              //     workOrder.serviceStatus != 'Completed' &&
-              //     workOrder.serviceStatus != 'Cancelled')
-              //   Container(
-              //     width: dW,
-              //     decoration: BoxDecoration(
-              //         border: Border.all(color: greenPrimary),
-              //         borderRadius: BorderRadius.circular(10)),
-              //     margin: EdgeInsets.symmetric(vertical: dW * 0.03),
-              //     padding: EdgeInsets.fromLTRB(
-              //         dW * 0.04, dW * 0.04, dW * 0.04, dW * 0.04),
-              //     child: Column(
-              //       crossAxisAlignment: CrossAxisAlignment.start,
-              //       children: [
-              //         Text(
-              //           language['expressService'],
-              //           style: Theme.of(context).textTheme.headline1!.copyWith(
-              //                 fontSize: tS * 16,
-              //                 fontWeight: FontWeight.w600,
-              //                 color: greenSecondary,
-              //               ),
-              //         ),
-              //         SizedBox(height: dW * 0.01),
-              //         Text(
-              //           '*' +
-              //               language['convertToServiceDescription'] +
-              //               ' \u20B9' +
-              //               (widget.args.workOrder.price['express'] -
-              //                       widget.args.workOrder.price['normal'])
-              //                   .toString() +
-              //               ' ' +
-              //               (language['more'] as String).toLowerCase() +
-              //               '.*',
-              //           style: Theme.of(context).textTheme.headline1!.copyWith(
-              //                 fontSize: tS * 13,
-              //                 fontWeight: FontWeight.w400,
-              //                 color: greenPrimary,
-              //                 fontStyle: FontStyle.italic,
-              //               ),
-              //         ),
-              //         SizedBox(height: dW * 0.045),
-              //         Container(
-              //           width: dW,
-              //           child: TextButton(
-              //             onPressed: () => push(
-              //                 context, NamedRoute.convertToExpressScreen,
-              //                 arguments: ConvertToExpressScreenArguments(
-              //                     workOrder: workOrder)),
-              //             style: TextButton.styleFrom(
-              //                 backgroundColor: greenPrimary,
-              //                 padding:
-              //                     EdgeInsets.symmetric(vertical: dW * 0.025),
-              //                 shape: RoundedRectangleBorder(
-              //                     borderRadius: BorderRadius.circular(10))),
-              //             child: Text(language['convertToExpress'],
-              //                 style: Theme.of(context)
-              //                     .textTheme
-              //                     .headline2!
-              //                     .copyWith(
-              //                       color: Colors.white,
-              //                       fontWeight: FontWeight.w600,
-              //                       fontSize: tS * 18,
-              //                     )),
-              //           ),
-              //         )
-              //       ],
-              //     ),
-              //   ),
+              if (!workOrder.isUrgent &&
+                  workOrder.serviceStatus != 'Completed' &&
+                  workOrder.serviceStatus != 'Cancelled')
+                convertToExpressContainer(),
+              //
               divider(),
               Padding(
                 padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
@@ -1142,6 +1131,72 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                   )
                 ],
               ),
+
+              // Convert to Express
+              if (workOrder.convertToExpressTransactionStatus != null)
+                Padding(
+                  padding: EdgeInsets.only(top: dW * 0.03),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        alignment: Alignment.centerLeft,
+                        // color: Colors.red,
+                        width: dW * 0.55,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('Convert to Express',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: tS * headline14,
+                                  )),
+                        ),
+                      ),
+                      Spacer(),
+                      Container(
+                        // color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        width: dW * 0.35,
+                        child: RichText(
+                            textAlign: TextAlign.right,
+                            text: TextSpan(
+                                text:
+                                    '\u20b9 ${workOrder.conversionTotalAmount!.toStringAsFixed(2)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: tS * 13,
+                                    ),
+                                children: [
+                                  TextSpan(
+                                      text: workOrder
+                                                  .convertToExpressTransactionStatus ==
+                                              'Success'
+                                          ? ('  ' + language['paid'])
+                                          : workOrder
+                                              .convertToExpressTransactionStatus,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headline2!
+                                          .copyWith(
+                                            color: creditColor,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: tS * 13,
+                                          ))
+                                ])),
+                      )
+                    ],
+                  ),
+                ),
               // SizedBox(height: dW * 0.01),
               // Row(
               //   children: [

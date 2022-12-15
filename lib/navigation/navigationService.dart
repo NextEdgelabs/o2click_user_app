@@ -64,7 +64,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.createServiceRequestScreen:
       return _getPageRoute(CreateWorkOrderScreen(
           args: settings.arguments as CreateWorkOrderScreenArguments));
-    case NamedRoute.serviceRequestSummaryScreen:
+    case NamedRoute.workOrderSummaryScreen:
       return _getPageRoute(WorkOrderSummaryScreen(
           args: settings.arguments as WorkOrderSummaryScreenArguments));
     case NamedRoute.paymentScreen:
@@ -125,7 +125,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(
           InvoiceScreen(workOrder: settings.arguments as WorkOrder));
     case NamedRoute.doneScreen:
-      return _getPageRoute(DoneScreen());
+      return _getPageRoute(DoneScreen(
+          args: settings.arguments == null
+              ? null
+              : settings.arguments as DoneScreenArguments?));
     case NamedRoute.failScreen:
       return _getPageRoute(FailedScreen());
     case NamedRoute.transactionDetailScreen:

@@ -69,11 +69,13 @@ class PaymentScreenArguments {
   final String rayzorPayId;
   final String rzpOrderId;
   final WorkOrder workOrder;
+  final bool convertToExpress;
   final UserModal user;
   PaymentScreenArguments({
     required this.amount,
     required this.rayzorPayId,
     required this.rzpOrderId,
+    this.convertToExpress = false,
     required this.workOrder,
     required this.user,
   });
@@ -114,4 +116,9 @@ class SelectLanguageScreenArguments {
 class ConvertToExpressScreenArguments {
   final WorkOrder workOrder;
   ConvertToExpressScreenArguments({required this.workOrder});
+}
+
+class DoneScreenArguments {
+  final String message;
+  DoneScreenArguments({this.message = ''});
 }

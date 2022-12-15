@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:o2click/colors.dart';
 import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/servicesModule/providers/service_provider.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/model/userModel.dart';
@@ -229,7 +231,49 @@ class _ConvertToExpressScreenState extends State<ConvertToExpressScreen> {
     );
   }
 
-  convertOrderAndPay() async {}
+  convertToExpress() async {
+    setState(() => isLoading = true);
+    final response =
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .convertToExpress(accessToken: user.accessToken, body: {
+      'workOrderId': workOrder.id,
+      'cashAmount': cashAmount,
+      'walletAmount': walletAmount,
+      'customerId': user.id,
+    });
+
+    if (response['success']) {
+      if (cashAmount > 0) {
+        if (Provider.of<AuthProvider>(context, listen: false).razorPayId ==
+            '') {
+          await Provider.of<AuthProvider>(context, listen: false)
+              .getAppConfig("Razorpay");
+        }
+
+        push(context, NamedRoute.paymentScreen,
+            arguments: PaymentScreenArguments(
+                amount: cashAmount,
+                rayzorPayId: Provider.of<AuthProvider>(context, listen: false)
+                    .razorPayId,
+                rzpOrderId: response['rzpOrderId'],
+                workOrder: workOrder,
+                convertToExpress: true,
+                user: user));
+        //
+      } else {
+        push(context, NamedRoute.doneScreen,
+            arguments:
+                DoneScreenArguments(message: language['convertedToExpress']));
+      }
+      //
+    } else {
+      Provider.of<AuthProvider>(context, listen: false)
+          .isUserExists(phone: user.phone);
+      showSnackbar(response['message'] ?? 'Failed to convert', Colors.red);
+    }
+
+    setState(() => isLoading = false);
+  }
 
   @override
   void initState() {
@@ -245,14 +289,14 @@ class _ConvertToExpressScreenState extends State<ConvertToExpressScreen> {
     tS = MediaQuery.of(context).textScaleFactor;
     language = Provider.of<AuthProvider>(context).selectedLanguage;
 
+    user = Provider.of<AuthProvider>(context).user;
+
     walletAmount = isWalletApplied
         ? (user.walletBalance >= conversionAmount)
             ? conversionAmount
             : user.walletBalance
         : 0;
     cashAmount = conversionAmount - walletAmount;
-
-    user = Provider.of<AuthProvider>(context).user;
 
     PreferredSizeWidget? appBar = CustomAppBar(
       title: language['expressService'],
@@ -414,7 +458,7 @@ class _ConvertToExpressScreenState extends State<ConvertToExpressScreen> {
                 child: buildRaisedButton(
                   dW,
                   dW * 0.12,
-                  convertOrderAndPay,
+                  convertToExpress,
                   isLoading
                       ? circularForButton(dW * 0.05)
                       : Text(

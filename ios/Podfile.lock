@@ -109,7 +109,7 @@ PODS:
     - nanopb/encode (= 2.30909.0)
   - nanopb/decode (2.30909.0)
   - nanopb/encode (2.30909.0)
-  - open_file (0.0.1):
+  - open_file_safe (0.0.1):
     - Flutter
   - path_provider_ios (0.0.1):
     - Flutter
@@ -152,7 +152,7 @@ DEPENDENCIES:
   - flutter_local_notifications (from `.symlinks/plugins/flutter_local_notifications/ios`)
   - fluttertoast (from `.symlinks/plugins/fluttertoast/ios`)
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
-  - open_file (from `.symlinks/plugins/open_file/ios`)
+  - open_file_safe (from `.symlinks/plugins/open_file_safe/ios`)
   - path_provider_ios (from `.symlinks/plugins/path_provider_ios/ios`)
   - pdf_viewer_flutter (from `.symlinks/plugins/pdf_viewer_flutter/ios`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
@@ -203,8 +203,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/fluttertoast/ios"
   image_picker_ios:
     :path: ".symlinks/plugins/image_picker_ios/ios"
-  open_file:
-    :path: ".symlinks/plugins/open_file/ios"
+  open_file_safe:
+    :path: ".symlinks/plugins/open_file_safe/ios"
   path_provider_ios:
     :path: ".symlinks/plugins/path_provider_ios/ios"
   pdf_viewer_flutter:
@@ -249,7 +249,7 @@ SPEC CHECKSUMS:
   GoogleUtilities: e0913149f6b0625b553d70dae12b49fc62914fd1
   image_picker_ios: b786a5dcf033a8336a657191401bfdf12017dabb
   nanopb: b552cce312b6c8484180ef47159bc0f65a1f0431
-  open_file: 02eb5cb6b21264bd3a696876f5afbfb7ca4f4b7d
+  open_file_safe: 84c01ac91378bd9166ab570d7f22f4fb3532141a
   path_provider_ios: 14f3d2fd28c4fdb42f44e0f751d12861c43cee02
   pdf_viewer_flutter: 76fc5850bdf1be763c43b5e29219893fb04c9cee
   permission_handler_apple: 44366e37eaf29454a1e7b1b7d736c2cceaeb17ce

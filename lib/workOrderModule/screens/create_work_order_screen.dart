@@ -469,7 +469,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
           .getAppConfig("Razorpay");
     }
 
-    push(context, NamedRoute.serviceRequestSummaryScreen,
+    push(context, NamedRoute.workOrderSummaryScreen,
         arguments: WorkOrderSummaryScreenArguments(
             service: widget.args.service,
             body: serviceBody,

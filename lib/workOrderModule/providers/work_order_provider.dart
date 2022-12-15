@@ -275,12 +275,17 @@ class WorkOrderProvider with ChangeNotifier {
 
   updateWorkOrderTransactionStatus(
       {required String workOrderId,
-      required String status,
+      String status = '',
+      String convertToExpressTransactionStatus = '',
       required String accessToken}) async {
     try {
       final url =
           '${webApi['domain']}${endPoint['updateWorkOrderTransactionStatus']}';
-      final body = {"workOrderId": workOrderId, "status": status};
+      final body = {
+        "workOrderId": workOrderId,
+        "status": status,
+        "convertToExpressTransactionStatus": convertToExpressTransactionStatus,
+      };
       final response = await RemoteServices.httpRequest(
           method: 'POST', url: url, body: body, accessToken: accessToken);
       if (response['success']) {}
@@ -350,5 +355,34 @@ class WorkOrderProvider with ChangeNotifier {
   insertServiceRequest(WorkOrder workOrder) {
     _workOrders.insert(0, workOrder);
     notifyListeners();
+  }
+
+  convertToExpress({
+    required String accessToken,
+    required Map body,
+  }) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['convertToExpress']}';
+
+      final response = await RemoteServices.httpRequest(
+        method: 'POST',
+        url: url,
+        body: body,
+        accessToken: accessToken,
+      );
+      //
+      if (response['success']) {
+        //
+        // final updatedRequest =
+        //     WorkOrder.jsonToServiceRequest(response['result']);
+        // response['result'] = updatedRequest;
+        //
+
+      }
+      notifyListeners();
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to convert to express'};
+    }
   }
 }
