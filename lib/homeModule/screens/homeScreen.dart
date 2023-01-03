@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:badges/badges.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:o2click/authModule/model/userModel.dart';
@@ -15,18 +12,13 @@ import 'package:o2click/homeModule/widgets/work_order_tile.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:o2click/workOrderModule/models/work_order_model.dart';
-import 'package:o2click/servicesModule/providers/service_provider.dart';
 import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
-import '../../chatModule/screens/chat_screen.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/custom_banner.dart';
-import '../../commonWidgets/custom_loader_screen.dart';
-import '../../commonWidgets/localNotificationService.dart';
 import '../../fontSizes.dart';
-import '../../main.dart';
 import '../../navigation/navigators.dart';
 import '../../notificationModule/providers/notificationProvider.dart';
 

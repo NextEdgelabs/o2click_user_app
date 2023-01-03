@@ -1,7 +1,7 @@
 // var webApi = {'domain': 'https://api.o2click.in'}; //PROD
 
-// var webApi = {'domain': 'http://192.168.0.4:7200'}; //DEV
-var webApi = {'domain': 'http://192.168.1.35:7200'}; // DEV Atharv HOME
+var webApi = {'domain': 'http://192.168.0.4:7200'}; //DEV
+// var webApi = {'domain': 'http://192.168.1.35:7200'}; // DEV Atharv HOME
 
 var endPoint = {
   //Authentication
@@ -14,6 +14,7 @@ var endPoint = {
   'updateProfile': '/api/user/updateProfile',
   'deleteFCMToken': '/api/user/deleteFCMToken',
   'manageAddress': '/api/user/manageAddress',
+  'getStateCity': '/api/appConfig/getStateCity',
 
   //Banners
   'fetchBanners': '/api/banner/fetchBanners',

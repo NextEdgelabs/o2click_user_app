@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -37,6 +38,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   final _formKey = GlobalKey<FormState>();
   List typesOfAddress = ['Home', 'Office', 'Other'];
   Map language = {};
+
+  Timer? _debounce;
 
   getLanguage(String type) {
     return type == 'Home'
@@ -89,19 +92,23 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     );
   }
 
-  customTextField(
-      {double? width,
-      required TextEditingController controller,
-      required String hintText,
-      TextInputType? textInputType,
-      TextCapitalization? textCapitalization,
-      required String? Function(String?)? validator}) {
+  customTextField({
+    double? width,
+    required TextEditingController controller,
+    required String hintText,
+    TextInputType? textInputType,
+    int? maxLength,
+    TextCapitalization? textCapitalization,
+    required String? Function(String?)? validator,
+    String? Function(String?)? onChanged,
+  }) {
     return Container(
       width: width,
       child: TextFormField(
         // inputFormatters: [
         //   FilteringTextInputFormatter.digitsOnly
         // ],
+        maxLength: maxLength,
         style: TextStyle(
             fontSize: tS * headline14,
             letterSpacing: .30,
@@ -150,7 +157,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         keyboardType:
             textInputType != null ? textInputType : TextInputType.text,
         maxLines: null,
-        onChanged: (value) {},
+        onChanged: onChanged,
         validator: validator,
       ),
     );
@@ -257,6 +264,33 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     });
   }
 
+  getCityState() {
+    try {
+      if (_debounce?.isActive ?? false) _debounce!.cancel();
+      _debounce = Timer(const Duration(milliseconds: 200), () async {
+        // setState(() {
+        //   loadCityState = true;
+        // });
+        final response = await Provider.of<AuthProvider>(context, listen: false)
+            .getCityStateData(pincodeController.text);
+        if (response != null) {
+          cityController.text = response['city'];
+          stateController.text = response['state'];
+        } else {
+          showSnackbar('Invalid Pincode', Colors.red);
+        }
+        // setState(() {
+        //   loadCityState = false;
+        // });
+      });
+    } catch (e) {
+      print(e);
+      // setState(() {
+      //   loadCityState = false;
+      // });
+    }
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -289,7 +323,43 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       children: [
                         SizedBox(height: dW * 0.06),
                         Padding(
-                          padding: EdgeInsets.only(bottom: dW * 0.015),
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.0),
+                          child: Text(language['pincode'] + '*',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline5!
+                                  .copyWith(
+                                      fontSize: tS * headline14,
+                                      color: Colors.black.withOpacity(0.7),
+                                      fontWeight: FontWeight.w400)),
+                        ),
+                        customTextField(
+                            controller: pincodeController,
+                            maxLength: 6,
+                            textInputType: TextInputType.number,
+                            hintText: language['pincodeHint'],
+                            validator: (val) {
+                              if (val!.isEmpty || val == '') {
+                                return language['pincodeEmptyValidation'];
+                              }
+                              if (val.length != 6) {
+                                return language['pincodeInvalidValidation'];
+                              }
+                            },
+                            onChanged: (val) {
+                              if (val!.length == 6) {
+                                getCityState();
+                                return;
+                              } else {
+                                cityController.text = '';
+                                stateController.text = '';
+                                return;
+                              }
+                            }),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              bottom: dW * 0.015, top: dW * 0.03),
                           child: Text(language['flatNo&etc'],
                               style: Theme.of(context)
                                   .textTheme
@@ -324,7 +394,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text(language['pincode'] + '*',
+                          child: Text(language['landmark'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline5!
@@ -334,17 +404,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                       fontWeight: FontWeight.w400)),
                         ),
                         customTextField(
-                            controller: pincodeController,
-                            textInputType: TextInputType.number,
-                            hintText: language['pincodeHint'],
-                            validator: (val) {
-                              if (val!.isEmpty || val == '') {
-                                return language['pincodeEmptyValidation'];
-                              }
-                              if (val.length != 6) {
-                                return language['pincodeInvalidValidation'];
-                              }
-                            }),
+                            controller: landMarkController,
+                            textCapitalization: TextCapitalization.sentences,
+                            hintText: '',
+                            validator: null),
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),
@@ -410,23 +473,6 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             ],
                           ),
                         ),
-                        Padding(
-                          padding: EdgeInsets.only(
-                              bottom: dW * 0.015, top: dW * 0.03),
-                          child: Text(language['landmark'],
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline5!
-                                  .copyWith(
-                                      fontSize: tS * headline14,
-                                      color: Colors.black.withOpacity(0.7),
-                                      fontWeight: FontWeight.w400)),
-                        ),
-                        customTextField(
-                            controller: landMarkController,
-                            textCapitalization: TextCapitalization.sentences,
-                            hintText: '',
-                            validator: null),
                         Padding(
                           padding: EdgeInsets.only(
                               bottom: dW * 0.015, top: dW * 0.03),

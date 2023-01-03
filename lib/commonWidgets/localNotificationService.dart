@@ -13,7 +13,7 @@ class LocalNotificationService {
   static void initialize(
       BuildContext context, Function handleNotificationData) {
     var androidInitialize =
-        new AndroidInitializationSettings('@mipmap/ic_launcher');
+        new AndroidInitializationSettings('@drawable/appicon');
     var iOSInitialize = new IOSInitializationSettings(
       requestSoundPermission: false,
       requestBadgePermission: false,
@@ -35,11 +35,11 @@ class LocalNotificationService {
 
       final NotificationDetails notificationDetails = NotificationDetails(
         android: AndroidNotificationDetails(
-          "com.o2click.app",
-          "com.o2click.app channel",
+          "com.o2click.app", "com.o2click.app channel",
           // "this is out channel",
           importance: Importance.max,
           priority: Priority.high,
+          color: Color(0xFFFA7C59),
         ),
         iOS: IOSNotificationDetails(
           presentAlert: true,

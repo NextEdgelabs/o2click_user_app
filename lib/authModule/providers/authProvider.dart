@@ -459,21 +459,24 @@ class AuthProvider with ChangeNotifier {
 
   getCityStateData(String pincode) async {
     try {
-      final response =
-          await http.get(Uri.parse('http://www.postalpincode.in/api/pincode/'));
-      final responseData = json.decode(response.body);
-      print(responseData);
-      print(responseData);
-      if (responseData['Status'] == "Success") {
-        return {
-          'city': responseData['PostOffice'][0]['District'],
-          'state': responseData['PostOffice'][0]['State'],
-        };
-      } else {
+      final url = '${webApi['domain']}${endPoint['getStateCity']}';
+      var str = json.encode({'pincode': pincode});
+      try {
+        final response = await http.post(Uri.parse(url),
+            body: str, headers: {"Content-Type": "application/json"});
+        final responseData = json.decode(response.body);
+        if (responseData['success'] &&
+            responseData['result'] != null &&
+            responseData['result']['city'] != '' &&
+            responseData['result']['state'] != '') {
+          return responseData['result'];
+        } else {
+          return null;
+        }
+      } catch (error) {
         return null;
       }
     } catch (e) {
-      print(e);
       return null;
     }
   }

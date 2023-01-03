@@ -4,6 +4,7 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/colors.dart';
@@ -33,6 +34,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final phoneController = new TextEditingController();
   final emailController = new TextEditingController();
   final addressController = new TextEditingController();
+
+  final nameFocus = new FocusNode();
+  final phoneFocus = new FocusNode();
+  final emailFocus = new FocusNode();
+
   String? selectedProfilePic;
 
   Map language = {};
@@ -50,14 +56,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       user.email != emailController.text ||
       selectedProfilePic != null;
 
-  customTextField(
-      {required TextEditingController controller,
+  Widget customTextField(
+      {TextEditingController? controller,
       bool readOnly = false,
+      String? initialValue,
       Function? onTap,
       required String hintText,
       TextInputType? textInputType,
+      FocusNode? focusNode,
       TextCapitalization? textCapitalization,
-      required String? Function(String?)? validator}) {
+      String? Function(String?)? validator}) {
     return Container(
       decoration: BoxDecoration(
           color: lightPrimaryColor, borderRadius: BorderRadius.circular(10)),
@@ -65,11 +73,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Expanded(
             child: TextFormField(
-              // inputFormatters: [
-              //   FilteringTextInputFormatter.digitsOnly
-              // ],
               onTap: () => onTap != null ? onTap() : null,
               readOnly: readOnly,
+              initialValue: initialValue,
               style: TextStyle(
                   fontSize: tS * headline14, fontWeight: FontWeight.w500),
               decoration: InputDecoration(
@@ -115,9 +121,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ? textCapitalization
                   : TextCapitalization.none,
               controller: controller,
+              focusNode: focusNode,
               keyboardType:
                   textInputType != null ? textInputType : TextInputType.text,
-
               maxLines: null,
               onChanged: (value) {
                 setState(() {});
@@ -125,11 +131,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               validator: validator,
             ),
           ),
-          GestureDetector(
-              child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 7),
-            child: SvgPicture.asset('assets/svgIcons/edit_icon.svg'),
-          ))
+          if (controller != null)
+            GestureDetector(
+                onTap: () => focusNode!.requestFocus(),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  child: SvgPicture.asset('assets/svgIcons/edit_icon.svg'),
+                ))
         ],
       ),
     );
@@ -263,7 +271,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               GestureDetector(
                 onTap: () => galleryOrCamBottomSheet(pickProfilePic,
                     width: dW, context: context),
-                child: Text(language['changeProfilePhoto'],
+                child: Text(
+                    selectedProfilePic != null || user.avatar != ''
+                        ? language['changeProfilePhoto']
+                        : language['uploadProfilePhoto'],
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Theme.of(context).primaryColor,
                           fontWeight: FontWeight.w500,
@@ -284,6 +295,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )),
                     customTextField(
                         controller: nameController,
+                        focusNode: nameFocus,
                         textCapitalization: TextCapitalization.words,
                         hintText: language['nameHint'],
                         validator: (val) {
@@ -307,6 +319,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )),
                     customTextField(
                         controller: phoneController,
+                        focusNode: phoneFocus,
                         textInputType: TextInputType.phone,
                         hintText: language['phoneNumberHint'],
                         readOnly: true,
@@ -333,6 +346,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )),
                     customTextField(
                         controller: emailController,
+                        focusNode: emailFocus,
                         textInputType: TextInputType.emailAddress,
                         hintText: language['emailHint'],
                         validator: (value) {
@@ -342,6 +356,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             return language['emailInvalidValidation'];
                           }
                         })
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: dW * 0.08),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(language['dob'],
+                        style: Theme.of(context).textTheme.headline2!.copyWith(
+                              color: Colors.grey.withOpacity(0.9),
+                              fontWeight: FontWeight.w500,
+                              fontSize: tS * 14,
+                            )),
+                    customTextField(
+                      readOnly: true,
+                      initialValue:
+                          DateFormat('dd / MM / yyyy').format(user.dob!),
+                      textInputType: TextInputType.none,
+                      hintText: language['dob'],
+                    )
                   ],
                 ),
               ),

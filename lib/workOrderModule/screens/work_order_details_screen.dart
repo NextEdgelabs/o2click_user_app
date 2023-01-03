@@ -921,10 +921,14 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         ),
       );
 
+  setWorkOrder({bool listen = true}) {}
+
   @override
   void initState() {
     super.initState();
     workOrder = widget.args.workOrder;
+
+    setWorkOrder(listen: false);
   }
 
   @override
