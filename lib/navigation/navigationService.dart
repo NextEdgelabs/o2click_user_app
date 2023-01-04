@@ -5,7 +5,7 @@ import 'package:o2click/accountModule/screens/faq_screen.dart';
 import 'package:o2click/accountModule/screens/help_screen.dart';
 import 'package:o2click/accountModule/screens/select_address_screen.dart';
 import 'package:o2click/accountModule/screens/select_language_screen.dart';
-import 'package:o2click/accountModule/screens/service_orders_screen.dart';
+import 'package:o2click/accountModule/screens/work_orders_screen.dart';
 import 'package:o2click/accountModule/screens/settings_screen.dart';
 import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/screens/add_address_screen.dart';
@@ -82,7 +82,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.editProfileScreen:
       return _getPageRoute(EditProfileScreen());
     case NamedRoute.serviceOrdersScreen:
-      return _getPageRoute(ServiceOrdersScreen());
+      return _getPageRoute(WorkOrdersScreen());
     case NamedRoute.walletScreen:
       return _getPageRoute(WalletScreen());
     case NamedRoute.selectAddressScreen:

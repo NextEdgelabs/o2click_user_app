@@ -35,3 +35,10 @@ Widget circularForButton(double width,
     ),
   );
 }
+
+Widget lazyLoader(double dW) {
+  return Padding(
+    padding: EdgeInsets.only(top: dW * 0.06, bottom: dW * 0.1),
+    child: Center(child: CircularLoader(android: dW * 0.07, iOS: 11.0)),
+  );
+}

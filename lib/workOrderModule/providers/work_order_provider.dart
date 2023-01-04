@@ -5,14 +5,17 @@ import '../../http_helper.dart';
 import '../models/work_order_model.dart';
 
 class WorkOrderProvider with ChangeNotifier {
-  List<WorkOrder> _workOrders = [];
+  List<WorkOrder> _homeScreenOrders = [];
   List<WorkOrder> _pendingWorkOrders = [];
   List<WorkOrder> _completedWorkOrders = [];
   List<WorkOrder> _cancelledWorkOrders = [];
-  List<WorkOrder> get workOrders => [..._workOrders];
+
+  List<WorkOrder> get homeScreenOrders => [..._homeScreenOrders];
   List<WorkOrder> get pendingWorkOrders => [..._pendingWorkOrders];
   List<WorkOrder> get completedWorkOrders => [..._completedWorkOrders];
   List<WorkOrder> get cancelledWorkOrders => [..._cancelledWorkOrders];
+
+  int _limit = 10;
 
   List normalCancellationCharges = [
     // {
@@ -99,11 +102,12 @@ class WorkOrderProvider with ChangeNotifier {
         final WorkOrder wo = WorkOrder.jsonToServiceRequest(response['result']);
         response['result'] = wo;
 
-        int i = _workOrders.indexWhere((element) => element.id == orderId);
+        int i =
+            _homeScreenOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
-          _workOrders[i] = wo;
+          _homeScreenOrders[i] = wo;
         } else {
-          _workOrders.add(wo);
+          _homeScreenOrders.add(wo);
         }
         i = _pendingWorkOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
@@ -170,7 +174,7 @@ class WorkOrderProvider with ChangeNotifier {
       if (response['success']) {
         final newServiceRequest =
             WorkOrder.jsonToServiceRequest(response['result']);
-        // _workOrders.insert(0, newServiceRequest);
+        // _homeScreenOrders.insert(0, newServiceRequest);
         response['result'] = newServiceRequest;
       }
       notifyListeners();
@@ -183,36 +187,57 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
-  fetchWorkOrdersByUserId(
-      {required Map serviceBody, required String accessToken}) async {
+  fetchWorkOrdersByUserId({
+    required String type,
+    required String accessToken,
+    bool refresh = false,
+  }) async {
     try {
-      final url = '${webApi['domain']}${endPoint['fetchWorkOrdersByUserId']}';
-      final body = serviceBody;
-      final response = await RemoteServices.httpRequest(
-          method: 'POST', url: url, body: body, accessToken: accessToken);
-      if (serviceBody['type'] == 'Pending') {
-        _pendingWorkOrders.clear();
-      } else if (serviceBody['type'] == 'Completed') {
-        _completedWorkOrders.clear();
-      } else if (serviceBody['type'] == 'Cancelled') {
-        _cancelledWorkOrders.clear();
-      } else {
-        _workOrders.clear();
+      int skip = 0;
+      if (refresh || type == '') {
+        skip = 0;
+      } else if (type == 'Pending') {
+        skip = _pendingWorkOrders.length;
+      } else if (type == 'Completed') {
+        skip = _completedWorkOrders.length;
+      } else if (type == 'Cancelled') {
+        skip = _cancelledWorkOrders.length;
       }
 
+      final url =
+          '${webApi['domain']}${endPoint['fetchWorkOrdersByUserId']}?type=$type&skip=$skip&limit=${_limit}';
+
+      final response = await RemoteServices.httpRequest(
+          method: 'GET', url: url, accessToken: accessToken);
+
       if (response['success']) {
+        List<WorkOrder> fetchedOrders = [];
+
         response['result'].forEach((request) {
-          final newServiceRequest = WorkOrder.jsonToServiceRequest(request);
-          if (serviceBody['type'] == 'Pending') {
-            _pendingWorkOrders.add(newServiceRequest);
-          } else if (serviceBody['type'] == 'Completed') {
-            _completedWorkOrders.add(newServiceRequest);
-          } else if (serviceBody['type'] == 'Cancelled') {
-            _cancelledWorkOrders.add(newServiceRequest);
-          } else {
-            _workOrders.add(newServiceRequest);
-          }
+          fetchedOrders.add(WorkOrder.jsonToServiceRequest(request));
         });
+
+        if (skip == 0) {
+          if (type == 'Pending') {
+            _pendingWorkOrders = fetchedOrders;
+          } else if (type == 'Completed') {
+            _completedWorkOrders = fetchedOrders;
+          } else if (type == 'Cancelled') {
+            _cancelledWorkOrders = fetchedOrders;
+          } else {
+            _homeScreenOrders = fetchedOrders;
+          }
+        } else {
+          if (type == 'Pending') {
+            _pendingWorkOrders.addAll(fetchedOrders);
+          } else if (type == 'Completed') {
+            _completedWorkOrders.addAll(fetchedOrders);
+          } else if (type == 'Cancelled') {
+            _cancelledWorkOrders.addAll(fetchedOrders);
+          } else {
+            _homeScreenOrders.addAll(fetchedOrders);
+          }
+        }
       }
       notifyListeners();
       return response;
@@ -252,10 +277,10 @@ class WorkOrderProvider with ChangeNotifier {
         final updatedRequest =
             WorkOrder.jsonToServiceRequest(response['result']);
         if (fromHomeScreen) {
-          int i = _workOrders
+          int i = _homeScreenOrders
               .indexWhere((req) => req.id == feedbackBody['workOrderId']);
           if (i != -1) {
-            _workOrders[i] = updatedRequest;
+            _homeScreenOrders[i] = updatedRequest;
           }
         } else {
           int i = _completedWorkOrders
@@ -305,7 +330,7 @@ class WorkOrderProvider with ChangeNotifier {
     } else if (status == 'Completed') {
       _completedWorkOrders.add(request);
     } else if (status == 'all') {
-      _workOrders.add(request);
+      _homeScreenOrders.add(request);
     }
   }
 
@@ -327,11 +352,12 @@ class WorkOrderProvider with ChangeNotifier {
         response['result'] = updatedRequest;
         //
         if (fromHomeScreen) {
-          int i = _workOrders
+          int i = _homeScreenOrders
               .indexWhere((req) => req.id == serviceBody['workOrderId']);
           if (i != -1) {
-            _workOrders[i] = updatedRequest;
-            addServiceByServiceStatus(serviceBody['status'], _workOrders[i]);
+            _homeScreenOrders[i] = updatedRequest;
+            addServiceByServiceStatus(
+                serviceBody['status'], _homeScreenOrders[i]);
           }
           //
         } else if (currentStatus == 'Pending') {
@@ -353,7 +379,7 @@ class WorkOrderProvider with ChangeNotifier {
   }
 
   insertServiceRequest(WorkOrder workOrder) {
-    _workOrders.insert(0, workOrder);
+    _homeScreenOrders.insert(0, workOrder);
     notifyListeners();
   }
 

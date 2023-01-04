@@ -1,29 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:o2click/accountModule/screens/services_by_service_status_screen.dart';
+import 'package:o2click/accountModule/screens/work_orders_list.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../fontSizes.dart';
 
-class ServiceOrdersScreen extends StatefulWidget {
-  ServiceOrdersScreen();
+class WorkOrdersScreen extends StatefulWidget {
+  WorkOrdersScreen();
 
   @override
-  State<ServiceOrdersScreen> createState() => _ServiceOrdersScreenState();
+  State<WorkOrdersScreen> createState() => _WorkOrdersScreenState();
 }
 
-class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
+class _WorkOrdersScreenState extends State<WorkOrdersScreen>
     with SingleTickerProviderStateMixin {
   late TabController tabBarController;
   Map language = {};
 
   @override
   void initState() {
+    super.initState();
+
     tabBarController = TabController(length: 3, vsync: this);
     tabBarController.addListener(() {
       setState(() {});
     });
-    super.initState();
   }
 
   @override
@@ -164,11 +165,14 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen>
             Expanded(
                 child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-                    child: TabBarView(controller: tabBarController, children: [
-                      ServicesByServiceStatusScreen(status: 'Pending'),
-                      ServicesByServiceStatusScreen(status: 'Completed'),
-                      ServicesByServiceStatusScreen(status: 'Cancelled'),
-                    ])))
+                    child: TabBarView(
+                      controller: tabBarController,
+                      children: [
+                        WorkOrdersList(status: 'Pending'),
+                        WorkOrdersList(status: 'Completed'),
+                        WorkOrdersList(status: 'Cancelled'),
+                      ],
+                    )))
           ]),
         ),
       ),

@@ -45,11 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
       isFetchingOrders = true;
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
-    final serviceBody = {"type": '', "userRole": "Customer"};
+    final String type = '';
     final response =
         await Provider.of<WorkOrderProvider>(context, listen: false)
-            .fetchWorkOrdersByUserId(
-                serviceBody: serviceBody, accessToken: user.accessToken);
+            .fetchWorkOrdersByUserId(type: type, accessToken: user.accessToken);
     if (response['success']) {
     } else {
       showSnackbar(response['message'], Colors.red);
@@ -176,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final language = Provider.of<AuthProvider>(context).selectedLanguage;
     UserModal user = Provider.of<AuthProvider>(context).user;
     banners = Provider.of<HomeProvider>(context).banners;
-    workOrders = Provider.of<WorkOrderProvider>(context).workOrders;
+    workOrders = Provider.of<WorkOrderProvider>(context).homeScreenOrders;
 
     return Scaffold(
       backgroundColor: Colors.white,
