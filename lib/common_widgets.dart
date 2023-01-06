@@ -1,6 +1,8 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:o2click/commonFunctions.dart';
+import 'package:image_cropper/image_cropper.dart';
 
 Widget getProfilePic(
     {required BuildContext context,
@@ -145,4 +147,33 @@ playPauseButton(
           : FittedBox(child: Icon(Icons.pause, color: iconColor)),
     ),
   );
+}
+
+Future<String?> cropImage(String imgPath) async {
+  CroppedFile? croppedFile = await ImageCropper.platform.cropImage(
+    sourcePath: imgPath,
+    aspectRatioPresets: Platform.isAndroid
+        ? [
+            CropAspectRatioPreset.square,
+            CropAspectRatioPreset.ratio3x2,
+            CropAspectRatioPreset.original,
+            CropAspectRatioPreset.ratio4x3,
+            CropAspectRatioPreset.ratio16x9
+          ]
+        : [
+            CropAspectRatioPreset.original,
+            CropAspectRatioPreset.square,
+            CropAspectRatioPreset.ratio3x2,
+            CropAspectRatioPreset.ratio4x3,
+            CropAspectRatioPreset.ratio5x3,
+            CropAspectRatioPreset.ratio5x4,
+            CropAspectRatioPreset.ratio7x5,
+            CropAspectRatioPreset.ratio16x9
+          ],
+  );
+  if (croppedFile != null) {
+    return croppedFile.path;
+  } else {
+    return null;
+  }
 }

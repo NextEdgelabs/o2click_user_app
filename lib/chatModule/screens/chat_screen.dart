@@ -385,14 +385,7 @@ class _ChatScreenState extends State<ChatScreen> {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowMultiple: true,
-      allowedExtensions: [
-        'pdf',
-        'png',
-        'jpg',
-        'jpeg',
-        'doc',
-        'docx',
-      ],
+      allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'doc', 'docx'],
     );
     if (result != null) {
       result.files.forEach((file) async {
@@ -400,14 +393,6 @@ class _ChatScreenState extends State<ChatScreen> {
           selectedFile = file;
         });
         var mediaPath = Uri.decodeComponent(selectedFile.path!);
-        // if (selectedFile.extension == 'pdf') {
-        //   try {
-        //     PdfDocument doc = await PdfDocument.openFile(mediaPath);
-        //   } catch (e) {
-        //     showSnackbar(
-        //         "Sorry, Cannot upload protected documents", Colors.red);
-        //   }
-        // }
         pickedDoc = {"docName": selectedFile.name, "fileUrl": mediaPath};
         createNewMessage();
         setState(() {});
@@ -448,6 +433,16 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
 
+    String docType = 'Document';
+
+    if (pickedDoc != null) {
+      final String extension =
+          pickedDoc!['fileUrl'].split('.').last.toLowerCase();
+      if (extension == 'png' || extension == 'jpg' || extension == 'jpeg') {
+        docType = 'Image';
+      }
+    }
+
     Map<String, String> messageBody = {
       "sender": user.id,
       "sentBy": 'Customer',
@@ -459,7 +454,7 @@ class _ChatScreenState extends State<ChatScreen> {
             : pickedVideo != null
                 ? "Video"
                 : pickedDoc != null
-                    ? "Document"
+                    ? docType
                     : recordedAudio != null
                         ? 'Audio'
                         : "Text",
@@ -544,8 +539,31 @@ class _ChatScreenState extends State<ChatScreen> {
             files: files,
             messageId: uniqueKey,
             accessToken: user.accessToken);
-    if (response['success']) {
-      Provider.of<WorkOrderProvider>(context, listen: false).addFilesToOrder();
+    if (response['success'] && response['workOrderId'] != null) {
+      final content = response['result']['content'];
+      Provider.of<WorkOrderProvider>(context, listen: false).addFileToOrder(
+        workOrderId: response['workOrderId'],
+        file: content['type'] == 'Document' ||
+                content['type'] == 'Image' ||
+                content['type'] == 'Video'
+            ? {
+                'name': content['type'] == 'Document'
+                    ? content['docName']
+                    : (content['url']).split('/').last,
+                'fileUrl': content['url'],
+                'date': DateTime.now().toUtc().toString(),
+              }
+            : null,
+        audio: content['type'] == 'Audio'
+            ? {
+                'name': content['type'] == 'Document'
+                    ? content['docName']
+                    : (content['url']).split('/').last,
+                'fileUrl': content['url'],
+                'date': DateTime.now().toUtc().toString(),
+              }
+            : null,
+      );
     } else {
       showSnackbar(response['message'], Colors.red);
     }
@@ -637,19 +655,19 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+
     fetchMessages();
     _scrollController = ScrollController()..addListener(_scrollListener);
-    Future.delayed(Duration(milliseconds: 0), () {
+    Future.delayed(Duration(milliseconds: 100), () {
       _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
     });
   }
 
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
+
     longPullTimer.cancel();
     RecordMp3.instance.stop();
     if (_timer != null) _timer!.cancel();

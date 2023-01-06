@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/commonFunctions.dart';
+import 'package:o2click/commonWidgets/bottom_aligned_widget.dart';
 import 'package:o2click/commonWidgets/dialog_Box.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/routes.dart';
@@ -821,6 +822,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
           Spacer(),
           if (trailingText != null)
             Container(
+              margin: EdgeInsets.only(right: dW * 0.01),
               alignment: Alignment.centerRight,
               constraints: BoxConstraints(maxWidth: dW * 0.3),
               child: FittedBox(
@@ -829,13 +831,12 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     style: Theme.of(context).textTheme.headline2!.copyWith(
                           color: Colors.black.withOpacity(0.6),
                           fontWeight: FontWeight.w400,
-                          fontSize: tS * 13,
+                          fontSize: tS * 12,
                         )),
               ),
             ),
           if (trailingIcon != null)
-            SvgPicture.asset(trailingIcon,
-                color: Colors.black, height: dW * 0.07),
+            SvgPicture.asset(trailingIcon, color: Colors.black, height: 18),
         ]),
       ),
     );
@@ -983,455 +984,548 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
         ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-          physics: BouncingScrollPhysics(),
+        body: Container(
+          height: dH,
+          width: dW,
           child: Column(
             children: [
-              SizedBox(height: dW * 0.06),
-              if (workOrder.isUrgent) ...[
-                Container(
-                    width: dW,
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(
-                        horizontal: dW * 0.03, vertical: dW * 0.02),
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: greenPrimary.withOpacity(0.1)),
-                    child: Text(language['expressService'],
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: greenPrimary,
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * headline16,
-                            ))),
-                SizedBox(height: dW * 0.06)
-              ],
-              Row(
-                children: [
-                  Text('${workOrder.service.name} ' + language['service'],
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black.withOpacity(0.9),
-                            fontWeight: FontWeight.w600,
-                            fontSize: tS * headline16,
-                          )),
-                  Spacer(),
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle, color: serviceStatusColor),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(left: dW * 0.02),
-                    child: Text(workOrder.serviceStatus,
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: serviceStatusColor,
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * headline12,
-                            )),
-                  )
-                ],
-              ),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.03),
-                child: Row(
-                  children: [
-                    Text(
-                        '${language['serviceId']} : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black.withOpacity(0.6),
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * 13,
-                            )),
-                  ],
-                ),
-              ),
-              Row(
-                children: [
-                  SvgPicture.asset('assets/svgIcons/calendar_icon.svg',
-                      color: Theme.of(context).primaryColor, height: dW * 0.05),
-                  Text(
-                      '  ${language['requestedDate']} - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
-                      style: Theme.of(context).textTheme.headline2!.copyWith(
-                            color: Colors.black.withOpacity(0.6),
-                            fontWeight: FontWeight.w400,
-                            fontSize: tS * 13,
-                          )),
-                ],
-              ),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
-                child: Row(
-                  children: [
-                    SvgPicture.asset('assets/svgIcons/clock_icon_thin.svg',
-                        color: Theme.of(context).primaryColor,
-                        height: dW * 0.045),
-                    Text(
-                        '  ${language['dueDate']} - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black.withOpacity(0.6),
-                              fontWeight: FontWeight.w400,
-                              fontSize: tS * 13,
-                            )),
-                  ],
-                ),
-              ),
-              // if (workOrder.serviceStatus == 'Pending' ||
-              //     workOrder.serviceStatus == 'Inprogress' ||
-              //     workOrder.serviceStatus == 'Stuck')
-              //   cancelServiceContainer(),
-
-              // Convert to EXPRESS
-              if (!workOrder.isUrgent &&
-                  workOrder.serviceStatus != 'Completed' &&
-                  workOrder.serviceStatus != 'Cancelled')
-                convertToExpressContainer(),
-              //
-              divider(),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
-                child: Row(
-                  children: [
-                    Text(language['paymentDetails'],
-                        style: Theme.of(context).textTheme.headline2!.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w500,
-                              fontSize: tS * 13,
-                            )),
-                  ],
-                ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    alignment: Alignment.centerLeft,
-                    // color: Colors.red,
-                    width: dW * 0.55,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text('${workOrder.service.name} Service',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * headline14,
-                                  )),
-                    ),
-                  ),
-                  Spacer(),
-                  Container(
-                    // color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    width: dW * 0.35,
-                    child: RichText(
-                        textAlign: TextAlign.right,
-                        text: TextSpan(
-                            text: checkToShowRefundValue
-                                ? '\u20b9 ${getRefundValue(workOrder.refundData!)}'
-                                : '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)}',
-                            style:
-                                Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: tS * 13,
-                                    ),
-                            children: [
-                              if (checkToShowRefundValue)
-                                TextSpan(
-                                    text:
-                                        ' (${workOrder.refundData!['refundPercent']}%)',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headline2!
-                                        .copyWith(
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: tS * 13,
-                                        )),
-                              TextSpan(
-                                  text: checkToShowRefundValue
-                                      ? ('  ' + language['refunded'])
-                                      : ('  ' + language['paid']),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: creditColor,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: tS * 13,
-                                      ))
-                            ])),
-                  )
-                ],
-              ),
-
-              // Convert to Express
-              if (workOrder.convertToExpressTransactionStatus != null)
-                Padding(
-                  padding: EdgeInsets.only(top: dW * 0.03),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
+                  physics: BouncingScrollPhysics(),
+                  child: Column(
                     children: [
-                      Container(
-                        alignment: Alignment.centerLeft,
-                        // color: Colors.red,
-                        width: dW * 0.55,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Convert to Express',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                      SizedBox(height: dW * 0.06),
+                      if (workOrder.isUrgent) ...[
+                        Container(
+                            width: dW,
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: dW * 0.03, vertical: dW * 0.02),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: greenPrimary.withOpacity(0.1)),
+                            child: Text(language['expressService'],
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: greenPrimary,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline16,
+                                    ))),
+                        SizedBox(height: dW * 0.06)
+                      ],
+                      Row(
+                        children: [
+                          Text(
+                              '${workOrder.service.name} ' +
+                                  language['service'],
                               style: Theme.of(context)
                                   .textTheme
                                   .headline2!
                                   .copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * headline14,
+                                    color: Colors.black.withOpacity(0.9),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: tS * headline16,
                                   )),
+                          Spacer(),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: serviceStatusColor),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(left: dW * 0.02),
+                            child: Text(workOrder.serviceStatus,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: serviceStatusColor,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                          )
+                        ],
+                      ),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.03),
+                        child: Row(
+                          children: [
+                            Text(
+                                '${language['serviceId']} : ${workOrder.service.id.substring(workOrder.service.id.length - 10)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black.withOpacity(0.6),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 13,
+                                    )),
+                          ],
                         ),
                       ),
-                      Spacer(),
-                      Container(
-                        // color: Colors.red,
-                        alignment: Alignment.centerRight,
-                        width: dW * 0.35,
-                        child: RichText(
-                            textAlign: TextAlign.right,
-                            text: TextSpan(
-                                text:
-                                    '\u20b9 ${workOrder.conversionTotalAmount!.toStringAsFixed(2)}',
+                      Row(
+                        children: [
+                          SvgPicture.asset('assets/svgIcons/calendar_icon.svg',
+                              color: Theme.of(context).primaryColor,
+                              height: dW * 0.05),
+                          Text(
+                              '  ${language['requestedDate']} - ${DateFormat.jm().format(workOrder.createdAt)}, ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(
+                                    color: Colors.black.withOpacity(0.6),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: tS * 13,
+                                  )),
+                        ],
+                      ),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                                'assets/svgIcons/clock_icon_thin.svg',
+                                color: Theme.of(context).primaryColor,
+                                height: dW * 0.045),
+                            Text(
+                                '  ${language['dueDate']} - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black.withOpacity(0.6),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * 13,
+                                    )),
+                          ],
+                        ),
+                      ),
+                      // if (workOrder.serviceStatus == 'Pending' ||
+                      //     workOrder.serviceStatus == 'Inprogress' ||
+                      //     workOrder.serviceStatus == 'Stuck')
+                      //   cancelServiceContainer(),
+
+                      // Convert to EXPRESS
+                      if (!workOrder.isUrgent &&
+                          workOrder.serviceStatus != 'Completed' &&
+                          workOrder.serviceStatus != 'Cancelled')
+                        convertToExpressContainer(),
+                      //
+                      divider(),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.03, bottom: dW * 0.03),
+                        child: Row(
+                          children: [
+                            Text(language['paymentDetails'],
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
                                     .copyWith(
                                       color: Colors.black,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w500,
                                       fontSize: tS * 13,
-                                    ),
-                                children: [
-                                  TextSpan(
-                                      text: workOrder
-                                                  .convertToExpressTransactionStatus ==
-                                              'Success'
-                                          ? ('  ' + language['paid'])
-                                          : workOrder
-                                              .convertToExpressTransactionStatus,
+                                    )),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            alignment: Alignment.centerLeft,
+                            // color: Colors.red,
+                            width: dW * 0.55,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('${workOrder.service.name} Service',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: tS * headline14,
+                                      )),
+                            ),
+                          ),
+                          Spacer(),
+                          Container(
+                            // color: Colors.red,
+                            alignment: Alignment.centerRight,
+                            width: dW * 0.35,
+                            child: RichText(
+                                textAlign: TextAlign.right,
+                                text: TextSpan(
+                                    text: checkToShowRefundValue
+                                        ? '\u20b9 ${getRefundValue(workOrder.refundData!)}'
+                                        : '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2!
+                                        .copyWith(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: tS * 13,
+                                        ),
+                                    children: [
+                                      if (checkToShowRefundValue)
+                                        TextSpan(
+                                            text:
+                                                ' (${workOrder.refundData!['refundPercent']}%)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headline2!
+                                                .copyWith(
+                                                  color: Colors.grey,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: tS * 13,
+                                                )),
+                                      TextSpan(
+                                          text: checkToShowRefundValue
+                                              ? ('  ' + language['refunded'])
+                                              : ('  ' + language['paid']),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headline2!
+                                              .copyWith(
+                                                color: creditColor,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: tS * 13,
+                                              ))
+                                    ])),
+                          )
+                        ],
+                      ),
+
+                      // Convert to Express
+                      if (workOrder.convertToExpressTransactionStatus != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: dW * 0.03),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                alignment: Alignment.centerLeft,
+                                // color: Colors.red,
+                                width: dW * 0.55,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Convert to Express',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2!
                                           .copyWith(
-                                            color: creditColor,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: tS * 13,
-                                          ))
-                                ])),
-                      )
-                    ],
-                  ),
-                ),
-              // SizedBox(height: dW * 0.01),
-              // Row(
-              //   children: [
-              //     Text('razorpay@icici',
-              //         style: Theme.of(context).textTheme.headline2!.copyWith(
-              //               color: Colors.black.withOpacity(0.8),
-              //               fontWeight: FontWeight.w400,
-              //               fontSize: tS * 13,
-              //             )),
-              //     Spacer(),
-              //     Text('ICICI00000625',
-              //         style: Theme.of(context).textTheme.headline2!.copyWith(
-              //               color: Colors.black.withOpacity(0.8),
-              //               fontWeight: FontWeight.w400,
-              //               fontSize: tS * 13,
-              //             )),
-              //   ],
-              // ),
-              if (workOrder.serviceStatus == 'Cancelled') refundContainer(),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.1, bottom: dW * 0.03),
-                child: Container(
-                  width: dW,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(language['queryDetails'],
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * 13,
-                                  )),
-                      SizedBox(height: dW * 0.02),
-                      Text(workOrder.query,
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black.withOpacity(0.7),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * 13,
-                                  )),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.03),
-                child: Container(
-                  width: dW,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(language['instructions'],
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * 13,
-                                  )),
-                      SizedBox(height: dW * 0.01),
-                      Text(workOrder.instructions,
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black.withOpacity(0.7),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * 13,
-                                  )),
-                    ],
-                  ),
-                ),
-              ),
-              if (workOrder.serviceStatus == "Completed") ...[
-                if (workOrder.finalResponse != null) finalResponseContainer(),
-                if (workOrder.feedback == null) feedbackContainer(),
-              ],
-              SizedBox(height: dW * 0.02),
-              if (workOrder.documents != null &&
-                  workOrder.documents!.isNotEmpty)
-                customTile(
-                    onTap: () => push(context, NamedRoute.viewDocumentsScreen,
-                        arguments: ViewDocumentsScreenArguments(
-                            documents: workOrder.documents!, type: 'document')),
-                    svgIcon: 'assets/svgIcons/document_icon_thin.svg',
-                    content: Container(
-                      constraints: BoxConstraints(maxWidth: dW * 0.35),
-                      alignment: Alignment.centerLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                            language['documents'] +
-                                ' x ${workOrder.documents!.length}',
-                            style:
-                                Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: tS * headline14,
-                                    )),
-                      ),
-                    ),
-                    trailingText: language['viewDocuments'],
-                    trailingIcon: 'assets/svgIcons/arrow_right.svg'),
-              if (workOrder.audioNotes != null &&
-                  workOrder.audioNotes!.isNotEmpty)
-                customTile(
-                    onTap: () => push(context, NamedRoute.viewDocumentsScreen,
-                        arguments: ViewDocumentsScreenArguments(
-                            documents: workOrder.audioNotes!, type: 'audio')),
-                    svgIcon: 'assets/svgIcons/audio_note_icon.svg',
-                    content: Container(
-                      constraints: BoxConstraints(maxWidth: dW * 0.35),
-                      alignment: Alignment.centerLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                            language['audioNotes'] +
-                                ' x ${workOrder.audioNotes!.length}',
-                            style:
-                                Theme.of(context).textTheme.headline2!.copyWith(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: tS * headline14,
-                                    )),
-                      ),
-                    ),
-                    trailingText: language['viewAudioNotes'] + ' ',
-                    trailingIcon: 'assets/svgIcons/arrow_right.svg'),
-              customTile(
-                  onTap: () => push(context, NamedRoute.invoiceScreen,
-                      arguments: widget.args.workOrder),
-                  svgIcon: 'assets/svgIcons/invoice_icon.svg',
-                  content: Container(
-                    constraints: BoxConstraints(maxWidth: dW * 0.35),
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(language['invoice'],
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline14,
-                                  )),
-                    ),
-                  ),
-                  trailingText: language['viewInvoice'] + ' ',
-                  trailingIcon: 'assets/svgIcons/arrow_right.svg'),
-              customTile(
-                  onTap: () => push(context, NamedRoute.chatScreen,
-                      arguments: workOrder.chatRoomId),
-                  svgIcon: 'assets/svgIcons/chat_support_icon.svg',
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(language['chatSupport'],
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: tS * headline16,
-                                  )),
-                      Text(language['chatSupportDescription'],
-                          style:
-                              Theme.of(context).textTheme.headline2!.copyWith(
-                                    color: Colors.black.withOpacity(0.5),
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: tS * headline12,
-                                  )),
-                    ],
-                  ),
-                  trailingIcon: 'assets/svgIcons/arrow_right.svg'),
-
-              // CANCEL SERVICE
-              if (workOrder.serviceStatus == 'Pending' ||
-                  workOrder.serviceStatus == 'Inprogress' ||
-                  workOrder.serviceStatus == 'Stuck')
-                Padding(
-                  padding: EdgeInsets.only(top: dW * 0.07),
-                  child: buildRaisedButton(
-                    dW,
-                    dW * 0.13,
-                    showCancellationDetails,
-                    isCancelling
-                        ? circularForButton(dW * 0.05)
-                        : Text(
-                            language['cancelService'],
-                            style:
-                                Theme.of(context).textTheme.headline2?.copyWith(
-                                      fontSize: tS * 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: .50,
-                                      color: Colors.white,
-                                    ),
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: tS * headline14,
+                                          )),
+                                ),
+                              ),
+                              Spacer(),
+                              Container(
+                                // color: Colors.red,
+                                alignment: Alignment.centerRight,
+                                width: dW * 0.35,
+                                child: RichText(
+                                    textAlign: TextAlign.right,
+                                    text: TextSpan(
+                                        text:
+                                            '\u20b9 ${workOrder.conversionTotalAmount!.toStringAsFixed(2)}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline2!
+                                            .copyWith(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: tS * 13,
+                                            ),
+                                        children: [
+                                          TextSpan(
+                                              text: workOrder
+                                                          .convertToExpressTransactionStatus ==
+                                                      'Success'
+                                                  ? ('  ' + language['paid'])
+                                                  : workOrder
+                                                      .convertToExpressTransactionStatus,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .headline2!
+                                                  .copyWith(
+                                                    color: creditColor,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: tS * 13,
+                                                  ))
+                                        ])),
+                              )
+                            ],
                           ),
-                    TargetPlatform.android,
-                    Theme.of(context).primaryColor,
-                    10,
+                        ),
+                      // SizedBox(height: dW * 0.01),
+                      // Row(
+                      //   children: [
+                      //     Text('razorpay@icici',
+                      //         style: Theme.of(context).textTheme.headline2!.copyWith(
+                      //               color: Colors.black.withOpacity(0.8),
+                      //               fontWeight: FontWeight.w400,
+                      //               fontSize: tS * 13,
+                      //             )),
+                      //     Spacer(),
+                      //     Text('ICICI00000625',
+                      //         style: Theme.of(context).textTheme.headline2!.copyWith(
+                      //               color: Colors.black.withOpacity(0.8),
+                      //               fontWeight: FontWeight.w400,
+                      //               fontSize: tS * 13,
+                      //             )),
+                      //   ],
+                      // ),
+                      if (workOrder.serviceStatus == 'Cancelled')
+                        refundContainer(),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.1, bottom: dW * 0.03),
+                        child: Container(
+                          width: dW,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(language['queryDetails'],
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: tS * 13,
+                                      )),
+                              SizedBox(height: dW * 0.02),
+                              Text(workOrder.query,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black.withOpacity(0.7),
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * 13,
+                                      )),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding:
+                            EdgeInsets.only(top: dW * 0.02, bottom: dW * 0.03),
+                        child: Container(
+                          width: dW,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(language['instructions'],
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: tS * 13,
+                                      )),
+                              SizedBox(height: dW * 0.01),
+                              Text(workOrder.instructions,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black.withOpacity(0.7),
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * 13,
+                                      )),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (workOrder.serviceStatus == "Completed") ...[
+                        if (workOrder.finalResponse != null)
+                          finalResponseContainer(),
+                        if (workOrder.feedback == null) feedbackContainer(),
+                      ],
+                      SizedBox(height: dW * 0.02),
+                      if (workOrder.documents != null &&
+                          workOrder.documents!.isNotEmpty)
+                        customTile(
+                            onTap: () => push(
+                                context, NamedRoute.viewDocumentsScreen,
+                                arguments: ViewDocumentsScreenArguments(
+                                    documents: workOrder.documents!,
+                                    type: 'document')),
+                            svgIcon: 'assets/svgIcons/document_icon_thin.svg',
+                            content: Container(
+                              constraints: BoxConstraints(maxWidth: dW * 0.35),
+                              alignment: Alignment.centerLeft,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                    language['documents'] +
+                                        ' x ${workOrder.documents!.length}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2!
+                                        .copyWith(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: tS * 14,
+                                        )),
+                              ),
+                            ),
+                            trailingText: language['viewDocuments'],
+                            trailingIcon: 'assets/svgIcons/arrow_right.svg'),
+                      if (workOrder.audioNotes != null &&
+                          workOrder.audioNotes!.isNotEmpty)
+                        customTile(
+                            onTap: () => push(
+                                context, NamedRoute.viewDocumentsScreen,
+                                arguments: ViewDocumentsScreenArguments(
+                                    documents: workOrder.audioNotes!,
+                                    type: 'audio')),
+                            svgIcon: 'assets/svgIcons/audio_note_icon.svg',
+                            content: Container(
+                              constraints: BoxConstraints(maxWidth: dW * 0.35),
+                              alignment: Alignment.centerLeft,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                    language['audioNotes'] +
+                                        ' x ${workOrder.audioNotes!.length}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2!
+                                        .copyWith(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: tS * 14,
+                                        )),
+                              ),
+                            ),
+                            trailingText: language['viewAudioNotes'] + ' ',
+                            trailingIcon: 'assets/svgIcons/arrow_right.svg'),
+                      customTile(
+                          onTap: () => push(context, NamedRoute.invoiceScreen,
+                              arguments: widget.args.workOrder),
+                          svgIcon: 'assets/svgIcons/invoice_icon.svg',
+                          content: Container(
+                            constraints: BoxConstraints(maxWidth: dW * 0.35),
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(language['invoice'],
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2!
+                                      .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: tS * headline14,
+                                      )),
+                            ),
+                          ),
+                          trailingText: language['viewInvoice'] + ' ',
+                          trailingIcon: 'assets/svgIcons/arrow_right.svg'),
+
+                      // CANCEL SERVICE
+                      if (workOrder.serviceStatus == 'Pending' ||
+                          workOrder.serviceStatus == 'Inprogress' ||
+                          workOrder.serviceStatus == 'Stuck')
+                        Padding(
+                          padding: EdgeInsets.only(top: dW * 0.07),
+                          child: buildRaisedButton(
+                            dW,
+                            dW * 0.13,
+                            showCancellationDetails,
+                            isCancelling
+                                ? circularForButton(dW * 0.05)
+                                : Text(
+                                    language['cancelService'],
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headline2
+                                        ?.copyWith(
+                                          fontSize: tS * 16,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: .50,
+                                          color: Colors.white,
+                                        ),
+                                  ),
+                            TargetPlatform.android,
+                            Theme.of(context).primaryColor,
+                            10,
+                          ),
+                        ),
+                      SizedBox(height: dW * 0.1)
+                    ],
                   ),
                 ),
-              SizedBox(height: dW * 0.1)
+              ),
+              GestureDetector(
+                onTap: () => push(context, NamedRoute.chatScreen,
+                    arguments: workOrder.chatRoomId),
+                child: BottomAlignedWidget(
+                  dW: dW,
+                  dH: dH,
+                  onPressed: () {},
+                  buttonText: '',
+                  child: Padding(
+                    padding: EdgeInsets.all(dW * 0.01),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(right: dW * 0.025),
+                          child: SvgPicture.asset(
+                              'assets/svgIcons/chat_support_icon.svg',
+                              color: Theme.of(context).primaryColor,
+                              height: dW * 0.06),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(language['chatSupport'],
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Theme.of(context).primaryColor,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: tS * headline16,
+                                    )),
+                            Text(language['chatSupportDescription'],
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Colors.black.withOpacity(0.5),
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: tS * headline12,
+                                    )),
+                          ],
+                        ),
+                        Spacer(),
+                        SvgPicture.asset('assets/svgIcons/arrow_right.svg',
+                            color: Colors.black, height: 22),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ));

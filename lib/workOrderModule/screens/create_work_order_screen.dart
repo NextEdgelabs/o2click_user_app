@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
@@ -11,7 +12,10 @@ import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
 import '../../colors.dart';
+import '../../commonFunctions.dart';
+import '../../commonWidgets/bottom_sheet_content.dart';
 import '../../commonWidgets/raised_button.dart';
+import '../../common_widgets.dart';
 import '../../fontSizes.dart';
 import '../../navigation/navigators.dart';
 import '../../navigation/routes.dart';
@@ -179,6 +183,118 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     });
   }
 
+  getImage(ImageSource source) async {
+    final img = await pickImage(source);
+    if (img != null) {
+      final response = await cropImage(img.path);
+      if (response != null) {
+        var mediaPath = Uri.decodeComponent(response);
+        print('');
+        selectedDocuments.add({
+          "name":
+              'image${selectedDocuments.length + 1}.${mediaPath.split('.').last}',
+          "fileUrl": mediaPath
+        });
+
+        setState(() {});
+      }
+    }
+  }
+
+  showOptionsBottomSheet() async {
+    hideKeyBoard(context);
+    showModalBottomSheet(
+        context: context,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+          ),
+        ),
+        builder: (context) {
+          return Padding(
+            padding: EdgeInsets.only(left: dW * 0.08),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 20, top: 20),
+                      child: Text(
+                        "Add Documents",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Color.fromRGBO(41, 49, 49, 1),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 25),
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 0),
+                        child: BottomSheetContent(
+                          svgColor: Color.fromRGBO(175, 17, 150, 1),
+                          // svgImage: "assets/svg_images/delete.svg",
+
+                          icon: Icon(Icons.file_copy,
+                              color: Theme.of(context).primaryColor),
+                          title: "Files",
+                          title2: "",
+                          func: () {
+                            pickDocument();
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(left: dW * 0.06),
+                        child: BottomSheetContent(
+                          svgColor: Color.fromRGBO(175, 17, 150, 1),
+                          // svgImage: "assets/svg_images/delete.svg",
+
+                          icon: Icon(Icons.image,
+                              color: Theme.of(context).primaryColor),
+                          title: "Gallery",
+                          title2: "",
+                          func: () {
+                            getImage(ImageSource.gallery);
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(left: dW * 0.06),
+                        child: BottomSheetContent(
+                          svgColor: Color.fromRGBO(1, 82, 186, 1),
+                          // svgImage: "assets/svg_images/delete.svg",
+                          icon: Icon(Icons.camera_alt,
+                              color: Theme.of(context).primaryColor),
+                          title: "Camera",
+                          title2: "",
+                          func: () {
+                            getImage(ImageSource.camera);
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        });
+    // pickDocument()
+  }
+
   customAddDocumentButton(
       {required String type,
       required String svgIcon,
@@ -189,7 +305,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
       onTap: () {
         if (type == 'document') {
           if (selectedFiles.isEmpty) {
-            pickDocument();
+            showOptionsBottomSheet();
           } else {
             setState(() {
               expandDocs = !expandDocs;
@@ -298,7 +414,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                             )),
                     trailing:
                         SvgPicture.asset('assets/svgIcons/add_doc_icon.svg'),
-                    onTap: () => pickDocument(),
+                    onTap: () => showOptionsBottomSheet(),
                   )
                 ],
               ),
@@ -433,10 +549,28 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
         });
         var mediaPath = Uri.decodeComponent(selectedFile.path!);
 
-        selectedDocuments
-            .add({"name": selectedFile.name, "fileUrl": mediaPath});
+        final String extension = mediaPath.split('.').last.toLowerCase();
+        if (extension == 'png' || extension == 'jpg' || extension == 'jpeg') {
+          final response = await cropImage(mediaPath);
 
-        setState(() {});
+          if (response != null) {
+            var croppedMediaPath = Uri.decodeComponent(response);
+            print('');
+            selectedDocuments.add({
+              "name":
+                  'image${selectedDocuments.length + 1}.${croppedMediaPath.split('.').last}',
+              "fileUrl": croppedMediaPath
+            });
+
+            setState(() {});
+          }
+          //
+        } else {
+          selectedDocuments
+              .add({"name": selectedFile.name, "fileUrl": mediaPath});
+
+          setState(() {});
+        }
       });
     } else {
       // User canceled the picker

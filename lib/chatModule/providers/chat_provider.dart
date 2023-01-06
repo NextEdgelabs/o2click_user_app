@@ -26,6 +26,7 @@ class ChatProvider with ChangeNotifier {
           body: body,
           files: files,
           accessToken: accessToken);
+
       if (response['success']) {
         final newMessage = Message.jsonToMessage(response['result']);
         int i = _messages.indexWhere((msg) => msg.id == messageId);

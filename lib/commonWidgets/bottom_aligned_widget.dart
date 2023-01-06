@@ -8,6 +8,7 @@ import 'custom_button.dart';
 class BottomAlignedWidget extends StatelessWidget {
   final double dW;
   final double dH;
+  final Widget? child;
   final Function onPressed;
   final bool isLoading;
   final String buttonText;
@@ -17,6 +18,7 @@ class BottomAlignedWidget extends StatelessWidget {
   BottomAlignedWidget({
     required this.dW,
     required this.dH,
+    this.child,
     required this.onPressed,
     required this.buttonText,
     this.keyBoardHeight = 0,
@@ -52,13 +54,14 @@ class BottomAlignedWidget extends StatelessWidget {
         left: dW * 0.04,
         right: dW * 0.04,
       ),
-      child: CustomButton(
-        width: dW * 0.9,
-        height: dW * 0.13,
-        onPressed: onPressed,
-        isLoading: isLoading,
-        buttonText: buttonText,
-      ),
+      child: child ??
+          CustomButton(
+            width: dW * 0.9,
+            height: dW * 0.13,
+            onPressed: onPressed,
+            isLoading: isLoading,
+            buttonText: buttonText,
+          ),
     );
   }
 }

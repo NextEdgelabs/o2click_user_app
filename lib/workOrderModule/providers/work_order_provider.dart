@@ -59,7 +59,28 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
-  addFilesToOrder({chatRoomId, files, audios}) {}
+  checkListAndAddFileToOrder(
+      List<WorkOrder> list, String workOrderId, file, audio) {
+    int i = list.indexWhere((element) => element.id == workOrderId);
+
+    if (i != -1) {
+      if (file != null) {
+        list[i].documents!.add(file);
+      }
+      if (audio != null) {
+        list[i].audioNotes!.add(audio);
+      }
+    }
+  }
+
+  addFileToOrder({required workOrderId, file, audio}) {
+    checkListAndAddFileToOrder(_homeScreenOrders, workOrderId, file, audio);
+    checkListAndAddFileToOrder(_pendingWorkOrders, workOrderId, file, audio);
+    checkListAndAddFileToOrder(_completedWorkOrders, workOrderId, file, audio);
+    checkListAndAddFileToOrder(_cancelledWorkOrders, workOrderId, file, audio);
+
+    notifyListeners();
+  }
 
   fetchSingleWorkOrderById(
       {required String accessToken, required String orderId}) async {

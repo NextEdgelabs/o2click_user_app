@@ -9,7 +9,6 @@ import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/authModule/providers/authProvider.dart';
 import 'package:o2click/colors.dart';
 import 'package:o2click/commonWidgets/bottom_aligned_widget.dart';
-import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/commonWidgets/gallery_or_cam_bottom_sheet.dart';
 import 'package:o2click/common_widgets.dart';
 import 'package:o2click/navigation/arguments.dart';
@@ -160,9 +159,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   pickProfilePic(ImageSource source) async {
     final img = await pickImage(source);
     if (img != null) {
-      setState(() {
-        selectedProfilePic = img.path;
-      });
+      final response = await cropImage(img.path);
+      if (response != null) {
+        setState(() {
+          selectedProfilePic = response;
+        });
+      }
     }
   }
 

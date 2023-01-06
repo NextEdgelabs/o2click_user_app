@@ -20,6 +20,7 @@ class BottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dW = MediaQuery.of(context).size.width;
     return Column(
       children: [
         GestureDetector(
@@ -27,20 +28,12 @@ class BottomSheetContent extends StatelessWidget {
           child: CircleAvatar(
             backgroundColor: Color.fromRGBO(233, 233, 233, 1),
             radius: 30,
-            child: Container(height: 30, width: 30, child: icon
-
-// SvgPicture.asset(
-
-// svgImage,
-
-// color: svgColor,
-
-// ),
-                ),
+            child: Container(height: 30, width: 30, child: icon),
           ),
         ),
         Column(
           children: [
+            SizedBox(height: dW * 0.02),
             Text(
               title,
               style: TextStyle(
