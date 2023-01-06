@@ -73,7 +73,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.viewDocumentsScreen:
       return _getPageRoute(ViewDocumentsScreen(
           args: settings.arguments as ViewDocumentsScreenArguments));
-    case NamedRoute.serivceRequestDetailsScreen:
+    case NamedRoute.workOrderDetailsScreen:
       return _getPageRoute(WorkOrderDetailsScreen(
           args: settings.arguments as WorkOrderDetailsScreenArguments));
     case NamedRoute.convertToExpressScreen:
@@ -137,6 +137,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case NamedRoute.loadingScreen:
       return _getPageRoute(
           LoadingScreen(args: settings.arguments as LoadingScreenArguments));
+    // case NamedRoute.editMobileNumberScreen:
+    //   return _getPageRoute(EditMobileNumberScreen());
     default:
       return _getPageRoute(HomeScreen());
   }

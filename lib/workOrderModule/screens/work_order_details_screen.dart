@@ -69,13 +69,20 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
             .updateWorkOrderStatus(
                 currentStatus: workOrder.serviceStatus,
                 serviceBody: serviceBody,
-                fromHomeScreen: widget.args.fromHomeScreen,
+                fromHomeScreen: widget.args.from == 'home',
                 accessToken: user.accessToken);
 
     if (response['success']) {
       workOrder = response['result'];
       workOrder.serviceStatus = status;
     } else {
+      if (response['completed'] != null) {
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .fetchSingleWorkOrderById(
+          accessToken: user.accessToken,
+          orderId: workOrder.id,
+        );
+      }
       showSnackbar(response['message'], Colors.red);
     }
     isCancelling = false;
@@ -101,7 +108,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         await Provider.of<WorkOrderProvider>(context, listen: false)
             .submitFeedback(
                 feedbackBody: feedbackBody,
-                fromHomeScreen: widget.args.fromHomeScreen,
+                fromHomeScreen: widget.args.from == 'home',
                 accessToken: user.accessToken);
     if (response['success']) {
       workOrder = response['result'];
@@ -921,14 +928,37 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
         ),
       );
 
-  setWorkOrder({bool listen = true}) {}
+  setWorkOrder([bool listen = true]) {
+    int i = -1;
+    List<WorkOrder> orders = [];
+
+    if (widget.args.from == 'Home') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .homeScreenOrders;
+    } else if (widget.args.from == 'Pending') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .pendingWorkOrders;
+    } else if (widget.args.from == 'Completed') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .completedWorkOrders;
+    } else if (widget.args.from == 'Cancelled') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .cancelledWorkOrders;
+    }
+
+    i = orders.indexWhere((element) => element.id == workOrder.id);
+
+    if (i != -1) {
+      workOrder = orders[i];
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     workOrder = widget.args.workOrder;
 
-    setWorkOrder(listen: false);
+    setWorkOrder(false);
   }
 
   @override
@@ -938,10 +968,12 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     tS = MediaQuery.of(context).textScaleFactor;
     language = Provider.of<AuthProvider>(context).selectedLanguage;
 
+    setWorkOrder();
+
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          elevation: 0.2,
+          elevation: 0.5,
           title: Text(language['serviceStatus'],
               style: Theme.of(context).textTheme.headline2!.copyWith(
                     color: Colors.black,

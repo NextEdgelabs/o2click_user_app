@@ -269,6 +269,14 @@ class _ConvertToExpressScreenState extends State<ConvertToExpressScreen> {
     } else {
       Provider.of<AuthProvider>(context, listen: false)
           .isUserExists(phone: user.phone);
+
+      if (response['completed'] != null) {
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .fetchSingleWorkOrderById(
+          accessToken: user.accessToken,
+          orderId: workOrder.id,
+        );
+      }
       showSnackbar(response['message'] ?? 'Failed to convert', Colors.red);
     }
 

@@ -88,16 +88,16 @@ class _NotificationTileState extends State<NotificationTile> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  getProfilePic(
-                      context: context,
-                      name: widget.notification.senderName!,
-                      avatar: widget.notification.avatar,
-                      fontSize: tS * headline16,
-                      radius: dW * 0.1,
-                      tS: tS),
+                  // getProfilePic(
+                  //     context: context,
+                  //     name: widget.notification.senderName!,
+                  //     avatar: widget.notification.avatar,
+                  //     fontSize: tS * headline16,
+                  //     radius: dW * 0.1,
+                  //     tS: tS),
                   Container(
                     width: dW * 0.7,
-                    padding: EdgeInsets.only(left: dW * 0.04),
+                    padding: EdgeInsets.only(left: dW * 0.01),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -140,10 +140,10 @@ class _NotificationTileState extends State<NotificationTile> {
             ),
             if (!widget.notification.isViewed)
               Padding(
-                padding: EdgeInsets.only(bottom: dW * 0.04, left: dW * 0.04),
+                padding: EdgeInsets.only(bottom: dW * 0.06, left: dW * 0.04),
                 child: Container(
-                  height: 10,
-                  width: 10,
+                  height: 8,
+                  width: 8,
                   decoration: BoxDecoration(
                       color: Theme.of(context).primaryColor,
                       shape: BoxShape.circle),

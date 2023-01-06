@@ -1,20 +1,15 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:localstorage/localstorage.dart';
-import 'package:o2click/colors.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/navigation/navigators.dart';
 import 'package:o2click/navigation/routes.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
-import '../../authModule/screens/verify_otp_screen.dart';
 import '../../commonFunctions.dart';
 import '../../commonWidgets/circular_loader.dart';
-import '../../commonWidgets/policy_text.dart';
 import '../../commonWidgets/raised_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -33,7 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   TextEditingController mobileNo = new TextEditingController();
   FocusNode mobileFocus = FocusNode();
-  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   Future<bool> _willPopCallback() async {
     return true;
     // SystemChannels.platform.invokeMethod('SystemNavigator.pop');
@@ -46,12 +40,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   getOTP() async {
-    // await Provider.of<AuthProvider>(context,listen: false).isUserExists("7021197820");
-
-    //  return;
-
     if (mobileNo.text.length == 0 ||
-        (mobileNo.text.length > 10 || mobileNo.text.length < 10)) {
+        (mobileNo.text.length > 10 || mobileNo.text.length < 10) ||
+        (widget.args.changeNumber &&
+            Provider.of<AuthProvider>(context, listen: false).user.phone ==
+                mobileNo.text.trim())) {
       setState(() {
         valid = false;
       });
@@ -75,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
           push(context, NamedRoute.verifyOtpScreen,
               arguments: VerifyOtpScreenArguments(
                 mobileNo: mobileNo.text,
+                changeNumber: widget.args.changeNumber,
                 referralCode: widget.args.referralCode,
                 referredByUserId: widget.args.referredByUserId,
               )).then((value) {});
@@ -106,6 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final width = MediaQuery.of(context).size.width;
     final textScaleFactor = MediaQuery.of(context).textScaleFactor;
     final language = Provider.of<AuthProvider>(context).selectedLanguage;
+
+    language["newNumberValidation"] = 'New number cannot be current number';
+    language["enterNerNumber"] = 'Enter your new mobile number to proceed';
+
     return WillPopScope(
       onWillPop: _willPopCallback,
       child: Scaffold(
@@ -118,25 +116,23 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(height: width * 0.05),
-                if (widget.args.pop) BackButton(),
-                // GestureDetector(
-                //   onTap: () {
-                //     Navigator.of(context).pop();
-                //   },
-                //   child: Row(
-                //     children: [
-                //       Icon(Icons.arrow_back),
-                //       SizedBox(width: width * 0.02),
-                //       Text(
-                //         'Back',
-                //         style: TextStyle(
-                //           fontSize: 16,
-                //           color: Color(0xff363853),
-                //         ),
-                //       )
-                //     ],
-                //   ),
-                // ),
+                if (widget.args.pop || widget.args.changeNumber)
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Row(
+                      children: [
+                        Icon(Icons.arrow_back),
+                        SizedBox(width: width * 0.02),
+                        Text(
+                          'Back',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Color(0xff363853),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: EdgeInsets.only(
                     top: height * 0.12,
@@ -157,10 +153,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 SizedBox(height: width * 0.014),
                 Text(
-                  language['enterMobileNumberToProceed'],
+                  widget.args.changeNumber
+                      ? language["enterNerNumber"]
+                      : language['enterMobileNumberToProceed'],
                   style: TextStyle(
                     color: Color(0XFF77838F),
-                    fontSize: textScaleFactor * 12,
+                    fontSize: textScaleFactor * 12.5,
                     fontWeight: FontWeight.w400,
                     letterSpacing: .48,
                   ),
@@ -237,14 +235,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? SizedBox.shrink()
                     : Container(
                         alignment: Alignment.centerLeft,
+                        padding: EdgeInsets.only(left: width * 0.12),
                         margin: EdgeInsets.symmetric(vertical: width * 0.015),
                         child: Text(
                           mobileNo.text.length == 0
                               ? language['emptyPhoneNumber']
-                              : language['invalidPhoneNumber'],
+                              : (mobileNo.text.length > 10 ||
+                                      mobileNo.text.length < 10)
+                                  ? language['invalidPhoneNumber']
+                                  : language['newNumberValidation'],
+                          maxLines: 2,
                           style: TextStyle(
                             color: Colors.red[700],
-                            fontSize: textScaleFactor * 11.5,
+                            fontSize: textScaleFactor * 12.5,
+                            letterSpacing: .3,
                           ),
                         ),
                       ),
@@ -254,11 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 buildRaisedButton(
                   width,
                   width * 0.12,
-                  isLoading
-                      ? () {}
-                      : () {
-                          getOTP();
-                        },
+                  isLoading ? () {} : () => getOTP(),
                   isLoading
                       ? circularForButton(width * 0.05)
                       : Text(

@@ -8,7 +8,6 @@ import '../authModule/model/userModel.dart';
 import '../main.dart';
 import '../navigation/arguments.dart';
 import '../navigation/navigators.dart';
-import '../workOrderModule/screens/work_order_details_screen.dart';
 import 'circular_loader.dart';
 
 class LoadingScreen extends StatefulWidget {
@@ -34,9 +33,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
                 orderId: widget.args.featureId, accessToken: user.accessToken);
 
     if (response['success']) {
-      pushReplacement(context, NamedRoute.serivceRequestDetailsScreen,
-          arguments:
-              WorkOrderDetailsScreenArguments(workOrder: response['result']));
+      pushReplacement(context, NamedRoute.workOrderDetailsScreen,
+          arguments: WorkOrderDetailsScreenArguments(
+            workOrder: response['result'],
+            from: 'Home',
+          ));
     } else {
       showSnackbar('Order not found', Colors.red);
       pop(context);

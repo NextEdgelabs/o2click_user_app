@@ -17,46 +17,19 @@ class WorkOrderProvider with ChangeNotifier {
 
   int _limit = 10;
 
-  List normalCancellationCharges = [
-    // {
-    //   "position": 1,
-    //   "title": "If cancelled within 2 hrs",
-    //   "startHour": 0,
-    //   "endHour": 2,
-    //   "refundPercent": 100
-    // },
-    // {
-    //   "position": 2,
-    //   "title": "If cancelled after 2 hrs",
-    //   "startHour": 2,
-    //   "endHour": 24,
-    //   "refundPercent": 50
-    // },
-    // {
-    //   "position": 3,
-    //   "title": "If cancelled after 24 hrs",
-    //   "startHour": 24,
-    //   "endHour": 100,
-    //   "refundPercent": 0
-    // }
-  ];
+  List normalCancellationCharges = [];
 
-  List expressCancellationCharges = [
-    // {
-    //   "position": 1,
-    //   "title": "If cancelled within 1 hr",
-    //   "startHour": 0,
-    //   "endHour": 1,
-    //   "refundPercent": 100
-    // },
-    // {
-    //   "position": 2,
-    //   "title": "If cancelled after 1 hr",
-    //   "startHour": 1,
-    //   "endHour": 100,
-    //   "refundPercent": 0
-    // }
-  ];
+  List expressCancellationCharges = [];
+
+  clearOrders(String status) {
+    if (status == 'Pending') {
+      _pendingWorkOrders.clear();
+    } else if (status == 'Completed') {
+      _completedWorkOrders.clear();
+    } else {
+      _cancelledWorkOrders.clear();
+    }
+  }
 
   getCancellationEligibility({
     required String accessToken,
@@ -102,6 +75,7 @@ class WorkOrderProvider with ChangeNotifier {
         final WorkOrder wo = WorkOrder.jsonToServiceRequest(response['result']);
         response['result'] = wo;
 
+// Home Screen Orders
         int i =
             _homeScreenOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
@@ -109,26 +83,43 @@ class WorkOrderProvider with ChangeNotifier {
         } else {
           _homeScreenOrders.add(wo);
         }
+// Pending Orders
         i = _pendingWorkOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
-          _pendingWorkOrders[i] = wo;
+          if (wo.serviceStatus != 'Completed' &&
+              wo.serviceStatus != 'Cancelled') {
+            _pendingWorkOrders[i] = wo;
+          } else {
+            _pendingWorkOrders.removeAt(i);
+          }
         } else if (wo.serviceStatus != 'Completed' &&
             wo.serviceStatus != 'Cancelled') {
           _pendingWorkOrders.add(wo);
         }
+// Cancelled Orders
         i = _cancelledWorkOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
-          _cancelledWorkOrders[i] = wo;
+          if (wo.serviceStatus == 'Cancelled') {
+            _cancelledWorkOrders[i] = wo;
+          } else {
+            _cancelledWorkOrders.removeAt(i);
+          }
         } else if (wo.serviceStatus == 'Cancelled') {
           _cancelledWorkOrders.add(wo);
         }
+// Completed Orders
         i = _completedWorkOrders.indexWhere((element) => element.id == orderId);
         if (i != -1) {
-          _completedWorkOrders[i] = wo;
+          if (wo.serviceStatus == 'Completed') {
+            _completedWorkOrders[i] = wo;
+          } else {
+            _completedWorkOrders.removeAt(i);
+          }
         } else if (wo.serviceStatus == 'Completed') {
           _completedWorkOrders.add(wo);
         }
       }
+      notifyListeners();
 
       return response;
     } catch (e) {
@@ -246,8 +237,10 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
-  fetchChatRoomById(
-      {required String chatRoomId, required String accessToken}) async {
+  fetchChatRoomById({
+    required String chatRoomId,
+    required String accessToken,
+  }) async {
     try {
       final url = '${webApi['domain']}${endPoint['fetchChatRoomById']}';
       final body = {"chatRoomId": chatRoomId};
@@ -298,11 +291,12 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
-  updateWorkOrderTransactionStatus(
-      {required String workOrderId,
-      String status = '',
-      String convertToExpressTransactionStatus = '',
-      required String accessToken}) async {
+  updateWorkOrderTransactionStatus({
+    required String workOrderId,
+    String status = '',
+    String convertToExpressTransactionStatus = '',
+    required String accessToken,
+  }) async {
     try {
       final url =
           '${webApi['domain']}${endPoint['updateWorkOrderTransactionStatus']}';

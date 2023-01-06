@@ -79,7 +79,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     return isUsernameAlreadyExist;
   }
 
-  _verifyOTP() async {
+  checkUserAndLogin() async {
     try {
       await _checkForUserName(widget.args.mobileNo!);
       if (isUsernameAlreadyExist) {
@@ -116,6 +116,25 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     );
   }
 
+  changeNumberAndSave() async {
+    final response = await Provider.of<AuthProvider>(context, listen: false)
+        .changeNumberAndSave(body: {'phone': widget.args.mobileNo!});
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (response['success']) {
+      showSnackbar(
+          response['message'] ?? 'Number updated successfully', Colors.green);
+      pop(context);
+      dataPop(context, widget.args.mobileNo);
+    } else {
+      showSnackbar(
+          response['message'] ?? 'Failed to update number', Colors.red);
+    }
+  }
+
   Future<void> save() async {
     if (_otpController.text.isEmpty) {
       setState(() {
@@ -141,7 +160,11 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       final data = await Provider.of<AuthProvider>(context, listen: false)
           .verifyOTPofUser(widget.args.mobileNo.toString(), otp);
       if (data == 'success') {
-        await _verifyOTP();
+        if (widget.args.changeNumber) {
+          await changeNumberAndSave();
+        } else {
+          await checkUserAndLogin();
+        }
       } else {
         showSnackbar('Incorrect OTP', Colors.red);
 

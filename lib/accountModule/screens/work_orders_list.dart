@@ -27,6 +27,7 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
   List<WorkOrder> workOrders = [];
   bool isFetching = false;
   bool isLazyLoading = false;
+  Map language = {};
   final ScrollController _scrollController = ScrollController();
 
   fetchWorkOrdersByUserId(String type, {bool refresh = false}) async {
@@ -38,10 +39,8 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
     final response =
         await Provider.of<WorkOrderProvider>(context, listen: false)
             .fetchWorkOrdersByUserId(
-      type: type,
-      accessToken: user.accessToken,
-      refresh: refresh,
-    );
+                type: type, accessToken: user.accessToken, refresh: refresh);
+
     if (response['success']) {
     } else {
       showSnackbar(response['message'], Colors.red);
@@ -74,6 +73,8 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
   void initState() {
     super.initState();
 
+    Provider.of<WorkOrderProvider>(context, listen: false)
+        .clearOrders(widget.status);
     fetchWorkOrdersByUserId(widget.status);
   }
 
@@ -82,6 +83,7 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
     final dH = MediaQuery.of(context).size.height;
     final dW = MediaQuery.of(context).size.width;
     final tS = MediaQuery.of(context).textScaleFactor;
+    language = Provider.of<AuthProvider>(context).selectedLanguage;
     workOrders = widget.status == 'Pending'
         ? Provider.of<WorkOrderProvider>(context).pendingWorkOrders
         : widget.status == 'Completed'
@@ -110,9 +112,9 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
                                         ? 'assets/images/empty_completed_orders.png'
                                         : 'assets/images/empty_pending_orders.png',
                                     text: widget.status == 'Pending'
-                                        ? 'You didn\'t have any pending service, book a service and avail discount and offers.'
+                                        ? 'You don\'t have any pending service, book a service and avail discount and offers.'
                                         : widget.status == 'Completed'
-                                            ? 'You didn\'t have any completed service, book a service and avail discount and offers.'
+                                            ? 'You don\'t have any completed service, book a service and avail discount and offers.'
                                             : 'Great! you haven\'t cancelled any service, book a service and avail discount and offers.'),
                               )),
                             ],
@@ -124,7 +126,7 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
                                 push(context, NamedRoute.servicesScreen),
                             child: Container(
                               width: dW,
-                              height: dW * 0.12,
+                              height: dW * 0.14,
                               margin: EdgeInsets.only(
                                   top: dW * 0.05, bottom: dW * 0.08),
                               padding: EdgeInsets.symmetric(
@@ -136,7 +138,7 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Book Services',
+                                  Text(language['bookServices'],
                                       style: Theme.of(context)
                                           .textTheme
                                           .headline2!
@@ -176,7 +178,8 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
                                 itemCount: workOrders.length,
                                 itemBuilder: ((context, i) => WorkOrderTile(
                                     args: WorkOrderTileArguments(
-                                        workOrder: workOrders[i])))),
+                                        workOrder: workOrders[i],
+                                        from: widget.status)))),
                             if (isLazyLoading) lazyLoader(dW),
                             SizedBox(height: dW * 0.2),
                           ],

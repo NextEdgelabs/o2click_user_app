@@ -1,3 +1,4 @@
+import 'package:o2click/authModule/model/userModel.dart';
 import 'package:o2click/navigation/arguments.dart';
 import 'package:o2click/transactionModule/screens/walletScreen.dart';
 import 'package:o2click/workOrderModule/screens/work_order_details_screen.dart';
@@ -8,6 +9,7 @@ import '../accountModule/screens/more_screen.dart';
 import '../chatModule/screens/chat_screen.dart';
 import '../navigation/navigators.dart';
 import '../navigation/routes.dart';
+import '../workOrderModule/providers/work_order_provider.dart';
 import 'dialog_Box.dart';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -37,10 +39,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
   final LocalStorage storage = new LocalStorage('O2CLICK');
 
   int _currentIndex = 0;
-
   bool isLoading = true;
-
   Map language = {};
+  late UserModal user;
 
   String? notificationId;
   final unselectedColor = Color(0xFF969698);
@@ -54,6 +55,8 @@ class _BottomNavBarState extends State<BottomNavBar> {
   @override
   void initState() {
     super.initState();
+
+    user = Provider.of<AuthProvider>(context, listen: false).user;
     _currentIndex = widget.index != null ? widget.index : 0;
     getTaxData();
 
@@ -76,9 +79,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
       }
     });
 
-    FirebaseMessaging.onMessage.listen((message) {
+    FirebaseMessaging.onMessage.listen((message) async {
       if (message.notification != null) {
         message.data['notificationId'] = message.messageId;
+
+        await Provider.of<WorkOrderProvider>(context, listen: false)
+            .fetchSingleWorkOrderById(
+                orderId: message.data['featureId'],
+                accessToken: user.accessToken);
+
         LocalNotificationService.display(message);
       }
     });
@@ -237,6 +246,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
     final deviceWidth = MediaQuery.of(context).size.width;
     final deviceHeight = MediaQuery.of(context).size.height;
     language = Provider.of<AuthProvider>(context).selectedLanguage;
+    user = Provider.of<AuthProvider>(context).user;
 
     return WillPopScope(
       onWillPop: _willPopCallback,

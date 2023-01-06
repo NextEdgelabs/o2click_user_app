@@ -18,12 +18,14 @@ class VerifyOtpScreenArguments {
   final String? referredByUserId;
   final Map<String, dynamic>? otherSignInData;
   final bool hideOptions;
+  final bool changeNumber;
   VerifyOtpScreenArguments({
     this.mobileNo,
     this.referralCode,
     this.referredByUserId,
     this.otherSignInData,
     this.hideOptions = false,
+    this.changeNumber = false,
   });
 }
 
@@ -31,10 +33,12 @@ class LoginScreenArguments {
   final String? referralCode;
   final bool pop;
   final String? referredByUserId;
+  final bool changeNumber;
   LoginScreenArguments({
     this.referralCode,
     this.referredByUserId,
     this.pop = false,
+    this.changeNumber = false,
   });
 }
 
@@ -47,9 +51,8 @@ class CreateWorkOrderScreenArguments {
 
 class WorkOrderTileArguments {
   final WorkOrder workOrder;
-  final bool fromHomeScreen;
-  WorkOrderTileArguments(
-      {required this.workOrder, this.fromHomeScreen = false});
+  final String from;
+  WorkOrderTileArguments({required this.workOrder, required this.from});
 }
 
 class WorkOrderSummaryScreenArguments {
@@ -91,9 +94,9 @@ class ViewDocumentsScreenArguments {
 
 class WorkOrderDetailsScreenArguments {
   final WorkOrder workOrder;
-  final bool fromHomeScreen;
+  final String from;
   WorkOrderDetailsScreenArguments(
-      {required this.workOrder, this.fromHomeScreen = false});
+      {required this.workOrder, required this.from});
 }
 
 class LoadingScreenArguments {

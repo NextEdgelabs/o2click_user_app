@@ -14,7 +14,7 @@ var endPoint = {
   'updateProfile': '/api/user/updateProfile',
   'deleteFCMToken': '/api/user/deleteFCMToken',
   'manageAddress': '/api/user/manageAddress',
-  'getStateCity': '/api/appConfig/getStateCity',
+  'changeNumberAndSave': '/api/user/changeNumberAndSave',
 
   //Banners
   'fetchBanners': '/api/banner/fetchBanners',
@@ -22,6 +22,7 @@ var endPoint = {
   //AppConfigs
   'fetchAppConfigByCommonType': '/api/appConfig/fetchAppConfigByCommonType',
   'fetchAppConfig': '/api/appConfig/fetchAppConfig',
+  'getStateCity': '/api/appConfig/getStateCity',
 
   // AppGeneralInfo
   'fetchPolicy': '/api/appGeneralInfo/fetchPolicy',

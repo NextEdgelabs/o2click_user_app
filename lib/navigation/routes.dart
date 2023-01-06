@@ -10,6 +10,7 @@ class NamedRoute {
   static const String personalInfoScreen = "/personalInfoScreen";
   static const String homeScreen = "/homeScreen";
   static const String bottomNavBarScreen = "/bottomNavBarScreen";
+  static const String editMobileNumberScreen = "/editMobileNumberScreen";
 
   // Service Module
   static const String servicesScreen = "/servicesScreen";
@@ -22,8 +23,7 @@ class NamedRoute {
   static const String recordAudioNoteScreen = "/recordAudioNoteScreen";
   static const String viewDocumentsScreen = "/viewDocumentsScreen";
   static const String invoiceScreen = "/invoiceScreen";
-  static const String serivceRequestDetailsScreen =
-      "/serivceRequestDetailsScreen";
+  static const String workOrderDetailsScreen = "/workOrderDetailsScreen";
   static const String convertToExpressScreen = "/convertToExpressScreen";
 
   // Account Module

@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isFetchingOrders = false;
   bool isFetchingBanners = false;
   List<PromotionalBanner> banners = [];
-  List<WorkOrder> workOrders = [];
+  // List<WorkOrder> workOrders = [];
 
   fetchWorkOrdersByUserId() async {
     setState(() {
@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final language = Provider.of<AuthProvider>(context).selectedLanguage;
     UserModal user = Provider.of<AuthProvider>(context).user;
     banners = Provider.of<HomeProvider>(context).banners;
-    workOrders = Provider.of<WorkOrderProvider>(context).homeScreenOrders;
+    // workOrders = Provider.of<WorkOrderProvider>(context).homeScreenOrders;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -335,7 +335,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fontWeight: FontWeight.w500,
                                       fontSize: tS * headline18,
                                     )),
-                            if (workOrders.isEmpty || isFetchingOrders)
+                            if (Provider.of<WorkOrderProvider>(context)
+                                    .homeScreenOrders
+                                    .isEmpty ||
+                                isFetchingOrders)
                               Padding(
                                 padding: EdgeInsets.only(
                                     top: dW * (isFetchingOrders ? 0.3 : 0.1)),
@@ -353,12 +356,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     'noBookedService']),
                                           )),
                               ),
-                            if (workOrders.isNotEmpty && !isFetchingOrders) ...[
-                              ...workOrders
+                            if (Provider.of<WorkOrderProvider>(context)
+                                    .homeScreenOrders
+                                    .isNotEmpty &&
+                                !isFetchingOrders) ...[
+                              ...Provider.of<WorkOrderProvider>(context)
+                                  .homeScreenOrders
                                   .map((workOrder) => WorkOrderTile(
                                       args: WorkOrderTileArguments(
-                                          workOrder: workOrder,
-                                          fromHomeScreen: true)))
+                                          workOrder: workOrder, from: 'Home')))
                                   .toList(),
                               SizedBox(height: dW * 0.06)
                             ]

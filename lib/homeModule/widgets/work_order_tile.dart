@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../../authModule/providers/authProvider.dart';
 import '../../commonFunctions.dart';
 import '../../fontSizes.dart';
+import '../../workOrderModule/providers/work_order_provider.dart';
 
 class WorkOrderTile extends StatefulWidget {
   WorkOrderTile({required this.args});
@@ -51,10 +52,37 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
     );
   }
 
+  setWorkOrder([bool listen = true]) {
+    int i = -1;
+    List<WorkOrder> orders = [];
+
+    if (widget.args.from == 'Home') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .homeScreenOrders;
+    } else if (widget.args.from == 'Pending') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .pendingWorkOrders;
+    } else if (widget.args.from == 'Completed') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .completedWorkOrders;
+    } else if (widget.args.from == 'Cancelled') {
+      orders = Provider.of<WorkOrderProvider>(context, listen: listen)
+          .cancelledWorkOrders;
+    }
+
+    i = orders.indexWhere((element) => element.id == workOrder.id);
+
+    if (i != -1) {
+      workOrder = orders[i];
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     workOrder = widget.args.workOrder;
+
+    setWorkOrder(false);
   }
 
   @override
@@ -64,11 +92,12 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
     tS = MediaQuery.of(context).textScaleFactor;
     language = Provider.of<AuthProvider>(context).selectedLanguage;
 
+    setWorkOrder();
+
     return GestureDetector(
-        onTap: () => push(context, NamedRoute.serivceRequestDetailsScreen,
+        onTap: () => push(context, NamedRoute.workOrderDetailsScreen,
             arguments: WorkOrderDetailsScreenArguments(
-                workOrder: workOrder,
-                fromHomeScreen: widget.args.fromHomeScreen)),
+                workOrder: workOrder, from: widget.args.from)),
         child: Container(
           width: dW,
           margin: EdgeInsets.only(top: dW * 0.04),

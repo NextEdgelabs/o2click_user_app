@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:localstorage/localstorage.dart';
 import '../../api.dart';
+import '../../http_helper.dart';
 
 class AuthProvider with ChangeNotifier {
   final LocalStorage storage = LocalStorage('O2CLICK');
@@ -546,5 +547,27 @@ class AuthProvider with ChangeNotifier {
           {"language": language},
         ));
     notifyListeners();
+  }
+
+  changeNumberAndSave({required Map body}) async {
+    try {
+      final url = '${webApi['domain']}${endPoint['changeNumberAndSave']}';
+
+      final response = await RemoteServices.httpRequest(
+        method: 'PUT',
+        url: url,
+        body: body,
+        accessToken: user.accessToken,
+      );
+
+      if (response['success']) {
+        user.phone = response['result']['phone'];
+        notifyListeners();
+      }
+
+      return response;
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to change number'};
+    }
   }
 }
