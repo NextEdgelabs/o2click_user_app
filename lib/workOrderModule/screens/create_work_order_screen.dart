@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:o2click/commonWidgets/circular_loader.dart';
 import 'package:o2click/navigation/arguments.dart';
+import 'package:o2click/workOrderModule/providers/work_order_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../authModule/providers/authProvider.dart';
@@ -43,6 +44,8 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
   TextEditingController instructionsController = new TextEditingController();
   TextEditingController dueDateController = new TextEditingController();
   Map language = {};
+
+  late WorkOrderProvider workOrderProvider;
 
   deliveryTypeTile(
       {required String title,
@@ -179,6 +182,11 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
           "fileUrl": value
         });
         setState(() {});
+        workOrderProvider.saveWorkOrderData(
+          'audioNotes',
+          audioNotes: selectedAudioNotes,
+          service: widget.args.service.id,
+        );
       }
     });
   }
@@ -195,6 +203,12 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
               'image${selectedDocuments.length + 1}.${mediaPath.split('.').last}',
           "fileUrl": mediaPath
         });
+
+        workOrderProvider.saveWorkOrderData(
+          'documents',
+          documents: selectedDocuments,
+          service: widget.args.service.id,
+        );
 
         setState(() {});
       }
@@ -464,12 +478,14 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     );
   }
 
-  customTextField(
-      {required TextEditingController controller,
-      required String hintText,
-      TextInputType? textInputType,
-      TextCapitalization? textCapitalization,
-      required String? Function(String?)? validator}) {
+  customTextField({
+    required TextEditingController controller,
+    required String hintText,
+    TextInputType? textInputType,
+    TextCapitalization? textCapitalization,
+    required String? Function(String?)? validator,
+    String? Function(String?)? onChanged,
+  }) {
     return TextFormField(
       // inputFormatters: [
       //   FilteringTextInputFormatter.digitsOnly
@@ -523,7 +539,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
           textInputType != null ? textInputType : TextInputType.multiline,
       maxLines: null,
       textInputAction: TextInputAction.newline,
-      onChanged: (value) {},
+      onChanged: onChanged,
       validator: validator,
     );
   }
@@ -563,6 +579,12 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
             });
 
             setState(() {});
+
+            workOrderProvider.saveWorkOrderData(
+              'documents',
+              documents: selectedDocuments,
+              service: widget.args.service.id,
+            );
           }
           //
         } else {
@@ -570,6 +592,12 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
               .add({"name": selectedFile.name, "fileUrl": mediaPath});
 
           setState(() {});
+
+          workOrderProvider.saveWorkOrderData(
+            'documents',
+            documents: selectedDocuments,
+            service: widget.args.service.id,
+          );
         }
       });
     } else {
@@ -609,9 +637,28 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
             body: serviceBody,
             isExpressDelivery: selectedDeliveryType == 'express',
             files: files));
-    setState(() {
-      isSendingRequest = false;
-    });
+
+    if (mounted)
+      setState(() {
+        isSendingRequest = false;
+      });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    workOrderProvider = Provider.of<WorkOrderProvider>(context, listen: false);
+    if (workOrderProvider.savedWorkOrder.isNotEmpty &&
+        workOrderProvider.savedWorkOrder['service'] == widget.args.service.id) {
+      queryController.text = workOrderProvider.savedWorkOrder['query'] ?? '';
+      instructionsController.text =
+          workOrderProvider.savedWorkOrder['instructions'] ?? '';
+      selectedDocuments = workOrderProvider.savedWorkOrder['documents'] ?? [];
+      selectedAudioNotes = workOrderProvider.savedWorkOrder['audioNotes'] ?? [];
+    }
+
+    setState(() {});
   }
 
   @override
@@ -749,6 +796,15 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                                 if (value!.isEmpty) {
                                   return language['queryValidation'];
                                 }
+                              },
+                              onChanged: (String? val) {
+                                workOrderProvider.saveWorkOrderData(
+                                  'query',
+                                  value: val,
+                                  service: widget.args.service.id,
+                                );
+
+                                return null;
                               })),
                       SizedBox(height: dW * 0.08),
                       Container(
@@ -770,7 +826,16 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                               controller: instructionsController,
                               textCapitalization: TextCapitalization.sentences,
                               hintText: language['addInstructionsHint'],
-                              validator: null)),
+                              validator: null,
+                              onChanged: (String? val) {
+                                workOrderProvider.saveWorkOrderData(
+                                  'instructions',
+                                  value: val,
+                                  service: widget.args.service.id,
+                                );
+
+                                return null;
+                              })),
                       // SizedBox(height: dW * 0.08),
                       // Container(
                       //   margin: EdgeInsets.only(bottom: dW * 0.01),

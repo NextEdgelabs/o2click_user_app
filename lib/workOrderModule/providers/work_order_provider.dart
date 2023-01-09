@@ -18,8 +18,33 @@ class WorkOrderProvider with ChangeNotifier {
   int _limit = 10;
 
   List normalCancellationCharges = [];
-
   List expressCancellationCharges = [];
+
+  Map<String, dynamic> savedWorkOrder = {};
+
+  saveWorkOrderData(String key,
+      {String? value,
+      List? documents,
+      List? audioNotes,
+      required String service}) {
+    //
+    if (savedWorkOrder['service'] != null &&
+        savedWorkOrder['service'] != service) {
+      savedWorkOrder = {};
+    }
+
+    savedWorkOrder['service'] = service;
+
+    if (value != null && value.isNotEmpty) {
+      savedWorkOrder[key] = value;
+    }
+    if (documents != null && documents.isNotEmpty) {
+      savedWorkOrder[key] = documents;
+    }
+    if (audioNotes != null && audioNotes.isNotEmpty) {
+      savedWorkOrder[key] = audioNotes;
+    }
+  }
 
   clearOrders(String status) {
     if (status == 'Pending') {

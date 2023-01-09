@@ -1,7 +1,7 @@
-var webApi = {'domain': 'https://api.o2click.in'}; //PROD
+// var webApi = {'domain': 'https://api.o2click.in'}; //PROD
 
 // var webApi = {'domain': 'http://192.168.29.188:7200'}; //DEV
-// var webApi = {'domain': 'http://192.168.1.35:7200'}; // DEV Atharv HOME
+var webApi = {'domain': 'http://192.168.1.36:7200'}; // DEV Atharv HOME
 
 var endPoint = {
   //Authentication

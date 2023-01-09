@@ -101,9 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final textScaleFactor = MediaQuery.of(context).textScaleFactor;
     final language = Provider.of<AuthProvider>(context).selectedLanguage;
 
-    language["newNumberValidation"] = 'New number cannot be current number';
-    language["enterNerNumber"] = 'Enter your new mobile number to proceed';
-
     return WillPopScope(
       onWillPop: _willPopCallback,
       child: Scaffold(
