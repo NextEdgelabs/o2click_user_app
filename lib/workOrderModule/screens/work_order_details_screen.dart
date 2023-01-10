@@ -76,6 +76,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     if (response['success']) {
       workOrder = response['result'];
       workOrder.serviceStatus = status;
+      widget.args.from == status;
     } else {
       if (response['completed'] != null) {
         await Provider.of<WorkOrderProvider>(context, listen: false)

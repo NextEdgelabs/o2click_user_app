@@ -107,6 +107,55 @@ class WorkOrderProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  updateOrderInHomeScreenList(WorkOrder wo) {
+    int i = _homeScreenOrders.indexWhere((element) => element.id == wo.id);
+    if (i != -1) {
+      _homeScreenOrders[i] = wo;
+    } else {
+      _homeScreenOrders.add(wo);
+    }
+  }
+
+  updateOrderInPendingList(WorkOrder wo) {
+    int i = _pendingWorkOrders.indexWhere((element) => element.id == wo.id);
+    if (i != -1) {
+      if (wo.serviceStatus != 'Completed' && wo.serviceStatus != 'Cancelled') {
+        _pendingWorkOrders[i] = wo;
+      } else {
+        _pendingWorkOrders.removeAt(i);
+      }
+    } else if (wo.serviceStatus != 'Completed' &&
+        wo.serviceStatus != 'Cancelled') {
+      _pendingWorkOrders.add(wo);
+    }
+  }
+
+  updateOrderInCancelledList(WorkOrder wo) {
+    int i = _cancelledWorkOrders.indexWhere((element) => element.id == wo.id);
+    if (i != -1) {
+      if (wo.serviceStatus == 'Cancelled') {
+        _cancelledWorkOrders[i] = wo;
+      } else {
+        _cancelledWorkOrders.removeAt(i);
+      }
+    } else if (wo.serviceStatus == 'Cancelled') {
+      _cancelledWorkOrders.add(wo);
+    }
+  }
+
+  updateOrderInCompletedList(WorkOrder wo) {
+    int i = _completedWorkOrders.indexWhere((element) => element.id == wo.id);
+    if (i != -1) {
+      if (wo.serviceStatus == 'Completed') {
+        _completedWorkOrders[i] = wo;
+      } else {
+        _completedWorkOrders.removeAt(i);
+      }
+    } else if (wo.serviceStatus == 'Completed') {
+      _completedWorkOrders.add(wo);
+    }
+  }
+
   fetchSingleWorkOrderById(
       {required String accessToken, required String orderId}) async {
     try {
@@ -121,50 +170,16 @@ class WorkOrderProvider with ChangeNotifier {
         final WorkOrder wo = WorkOrder.jsonToServiceRequest(response['result']);
         response['result'] = wo;
 
-// Home Screen Orders
-        int i =
-            _homeScreenOrders.indexWhere((element) => element.id == orderId);
-        if (i != -1) {
-          _homeScreenOrders[i] = wo;
-        } else {
-          _homeScreenOrders.add(wo);
-        }
-// Pending Orders
-        i = _pendingWorkOrders.indexWhere((element) => element.id == orderId);
-        if (i != -1) {
-          if (wo.serviceStatus != 'Completed' &&
-              wo.serviceStatus != 'Cancelled') {
-            _pendingWorkOrders[i] = wo;
-          } else {
-            _pendingWorkOrders.removeAt(i);
-          }
-        } else if (wo.serviceStatus != 'Completed' &&
-            wo.serviceStatus != 'Cancelled') {
-          _pendingWorkOrders.add(wo);
-        }
-// Cancelled Orders
-        i = _cancelledWorkOrders.indexWhere((element) => element.id == orderId);
-        if (i != -1) {
-          if (wo.serviceStatus == 'Cancelled') {
-            _cancelledWorkOrders[i] = wo;
-          } else {
-            _cancelledWorkOrders.removeAt(i);
-          }
-        } else if (wo.serviceStatus == 'Cancelled') {
-          _cancelledWorkOrders.add(wo);
-        }
-// Completed Orders
-        i = _completedWorkOrders.indexWhere((element) => element.id == orderId);
-        if (i != -1) {
-          if (wo.serviceStatus == 'Completed') {
-            _completedWorkOrders[i] = wo;
-          } else {
-            _completedWorkOrders.removeAt(i);
-          }
-        } else if (wo.serviceStatus == 'Completed') {
-          _completedWorkOrders.add(wo);
-        }
+        // Home Screen Orders
+        updateOrderInHomeScreenList(wo);
+        // Pending Orders
+        updateOrderInPendingList(wo);
+        // Cancelled Orders
+        updateOrderInCancelledList(wo);
+        // Completed Orders
+        updateOrderInCompletedList(wo);
       }
+
       notifyListeners();
 
       return response;
@@ -390,26 +405,36 @@ class WorkOrderProvider with ChangeNotifier {
         final updatedRequest =
             WorkOrder.jsonToServiceRequest(response['result']);
         response['result'] = updatedRequest;
+
+        // Home Screen Orders
+        updateOrderInHomeScreenList(updatedRequest);
+        // Pending Orders
+        updateOrderInPendingList(updatedRequest);
+        // Cancelled Orders
+        updateOrderInCancelledList(updatedRequest);
+        // Completed Orders
+        updateOrderInCompletedList(updatedRequest);
         //
-        if (fromHomeScreen) {
-          int i = _homeScreenOrders
-              .indexWhere((req) => req.id == serviceBody['workOrderId']);
-          if (i != -1) {
-            _homeScreenOrders[i] = updatedRequest;
-            addServiceByServiceStatus(
-                serviceBody['status'], _homeScreenOrders[i]);
-          }
-          //
-        } else if (currentStatus == 'Pending') {
-          int i = _pendingWorkOrders
-              .indexWhere((req) => req.id == serviceBody['workOrderId']);
-          if (i != -1) {
-            _pendingWorkOrders[i] = updatedRequest;
-            addServiceByServiceStatus(
-                serviceBody['status'], _pendingWorkOrders[i]);
-            _pendingWorkOrders.removeAt(i);
-          }
-        }
+        // if (fromHomeScreen) {
+        //   int i = _homeScreenOrders
+        //       .indexWhere((req) => req.id == serviceBody['workOrderId']);
+        //   if (i != -1) {
+        //     _homeScreenOrders[i] = updatedRequest;
+        //     addServiceByServiceStatus(
+        //         serviceBody['status'], _homeScreenOrders[i]);
+        //   }
+        //   //
+        // } else if (currentStatus == 'Pending') {
+        //   int i = _pendingWorkOrders
+        //       .indexWhere((req) => req.id == serviceBody['workOrderId']);
+        //   if (i != -1) {
+        //     _pendingWorkOrders[i] = updatedRequest;
+        //     addServiceByServiceStatus(
+        //         serviceBody['status'], _pendingWorkOrders[i]);
+        //     _pendingWorkOrders.removeAt(i);
+        //   }
+        // }
+
       }
       notifyListeners();
       return response;
