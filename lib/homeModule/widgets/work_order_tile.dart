@@ -331,8 +331,8 @@ class _WorkOrderTileState extends State<WorkOrderTile> {
                                     padding: EdgeInsets.only(
                                         left: dW * 0.02, top: dW * 0.005),
                                     child: Text(
-                                        language['dueDate'] +
-                                            " - ${DateFormat('dd MMM yyyy').format(workOrder.dueDate)}",
+                                        language['bookingDate'] +
+                                            " - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}",
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2!

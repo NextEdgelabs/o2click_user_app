@@ -83,10 +83,12 @@ class _BottomNavBarState extends State<BottomNavBar> {
       if (message.notification != null) {
         message.data['notificationId'] = message.messageId;
 
-        await Provider.of<WorkOrderProvider>(context, listen: false)
-            .fetchSingleWorkOrderById(
-                orderId: message.data['featureId'],
-                accessToken: user.accessToken);
+        if (message.data['type'] == 'Order') {
+          await Provider.of<WorkOrderProvider>(context, listen: false)
+              .fetchSingleWorkOrderById(
+                  orderId: message.data['featureId'],
+                  accessToken: user.accessToken);
+        }
 
         LocalNotificationService.display(message);
       }

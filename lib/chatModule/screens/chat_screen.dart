@@ -539,31 +539,33 @@ class _ChatScreenState extends State<ChatScreen> {
             files: files,
             messageId: uniqueKey,
             accessToken: user.accessToken);
-    if (response['success'] && response['workOrderId'] != null) {
-      final content = response['result']['content'];
-      Provider.of<WorkOrderProvider>(context, listen: false).addFileToOrder(
-        workOrderId: response['workOrderId'],
-        file: content['type'] == 'Document' ||
-                content['type'] == 'Image' ||
-                content['type'] == 'Video'
-            ? {
-                'name': content['type'] == 'Document'
-                    ? content['docName']
-                    : (content['url']).split('/').last,
-                'fileUrl': content['url'],
-                'date': DateTime.now().toUtc().toString(),
-              }
-            : null,
-        audio: content['type'] == 'Audio'
-            ? {
-                'name': content['type'] == 'Document'
-                    ? content['docName']
-                    : (content['url']).split('/').last,
-                'fileUrl': content['url'],
-                'date': DateTime.now().toUtc().toString(),
-              }
-            : null,
-      );
+    if (response['success']) {
+      if (message.content.type != 'text' && response['workOrderId'] != null) {
+        final content = response['result']['content'];
+        Provider.of<WorkOrderProvider>(context, listen: false).addFileToOrder(
+          workOrderId: response['workOrderId'],
+          file: content['type'] == 'Document' ||
+                  content['type'] == 'Image' ||
+                  content['type'] == 'Video'
+              ? {
+                  'name': content['type'] == 'Document'
+                      ? content['docName']
+                      : (content['url']).split('/').last,
+                  'fileUrl': content['url'],
+                  'date': DateTime.now().toUtc().toString(),
+                }
+              : null,
+          audio: content['type'] == 'Audio'
+              ? {
+                  'name': content['type'] == 'Document'
+                      ? content['docName']
+                      : (content['url']).split('/').last,
+                  'fileUrl': content['url'],
+                  'date': DateTime.now().toUtc().toString(),
+                }
+              : null,
+        );
+      }
     } else {
       showSnackbar(response['message'], Colors.red);
     }

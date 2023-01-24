@@ -33,17 +33,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
   bool isLoading = false;
   String? pdfPath;
 
+  num expressExtra = 0;
+  num gstAmount = 0;
+
   generatePdf({
-    required String serviceId,
-    required String serviceName,
-    required String serviceDescription,
-    required DateTime servicePlacedDate,
-    required DateTime serviceDueDate,
     required String companyAddress,
-    required String customerName,
-    required String customerAddress,
-    required num serviceAmount,
-    required num taxAmount,
+    required WorkOrder order,
   }) async {
     String invoiceHtmlCode = """<!DOCTYPE html>
 <html lang="en">
@@ -149,15 +144,15 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
                     <div class="center">
                         <img height="120" width="120" style="margin-right: 10px; "
-                            src="https://img.freepik.com/free-vector/logo-template-background_1390-55.jpg" alt=""
+                            src="https://admin.o2click.in/assets/logo/logo.png" alt=""
                             srcset="">
 
                     </div>
                     <p class="center" ,
-                        style="margin-top: 2px; margin-bottom: 6px; font-weight: 500; font-size: 20px;">
+                        style="margin-top: 5px; margin-bottom: 6px; font-weight: 500; font-size: 25px;">
                         Invoice
                     </p>
-                    <hr color="#D3D3D3" size="1.0rem" style="margin-top: 25px; margin-bottom: 18px">
+                    <hr color="#D3D3D3" size="1.0rem" style="margin-top: 60px; margin-bottom: 18px">
 
                     <div class="row spaceBetween">
                         <p class="normal-text top-margin">
@@ -176,18 +171,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         </p>
                         <div style="width: 65%;  text-align: left;">
                             <h3 class="top-margin" style="font-size: 17px">
-                               $serviceId
+                               ${order.id}
                             </h3>
                         </div>
                     </div>
 
-                <div class="row">
-                    <div>
-                        <h4 style="margin-top: 0px; margin-bottom: 15px; font-size: 17px">
-                            Service Summary
-                        </h4>
-                    </div>
-                </div>
+              
 
                 <div class="row spaceBetween">
                     <p class="normal-text top-margin">
@@ -195,22 +184,13 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     </p>
                     <div style="width: 65%;  text-align: left;">
                         <h3 class="top-margin" style="font-size: 17px">
-                            $serviceName Service
+                            ${order.service.name} Service
                         </h3>
                     </div>
 
                 </div>
 
-                <div class="row spaceBetween">
-                    <p class="normal-text top-margin">
-                        Service Description:
-                    </p>
-                    <div style="width: 65%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 17px">
-                            $serviceDescription
-                        </h3>
-                    </div>
-                </div>
+               
 
                 <div class="row spaceBetween">
                     <p class="normal-text top-margin">
@@ -218,21 +198,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     </p>
                     <div style="width: 65%;  text-align: left;">
                         <h3 class="top-margin" style="font-size: 17px">
-                            ${DateFormat('dd MMM, yyyy').format(servicePlacedDate)}
+                            ${DateFormat('dd MMM, yyyy').format(order.createdAt)}
                         </h3>
                     </div>
                 </div>
 
-                <div class="row spaceBetween">
-                    <p class="normal-text top-margin">
-                        Service Due Date:
-                    </p>
-                    <div style="width: 65%;  text-align: left;">
-                        <h3 class="top-margin" style="font-size: 17px">
-                             ${DateFormat('dd MMM, yyyy').format(serviceDueDate)}
-                        </h3>
-                    </div>
-                </div>
+               
 
                 <div class="row spaceBetween">
                     <p class="normal-text top-margin">
@@ -251,7 +222,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     </p>
                     <div style="width: 65%;  text-align: left;">
                         <h3 class="top-margin" style="font-size: 17px">
-                            $customerName
+                            ${Provider.of<AuthProvider>(context, listen: false).user.fullName}
                         </h3>
                     </div>
                 </div>
@@ -263,7 +234,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
                     <div style="width: 65%;  text-align: left;">
                         <h3 class="top-margin" style="font-size: 17px">
-                            $customerAddress
+                            ${getFullAddress(Provider.of<AuthProvider>(context, listen: false).user.addresses[0])}
                         </h3>
                     </div>
                 </div>
@@ -285,15 +256,32 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     <div class="row spaceBetween">
                         <p 
                             style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 10px;">
-                            $serviceName Service:
+                            Service Charges:
                         </p>
 
                         <p 
                             style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 10px;">
-                            &#8377; ${serviceAmount.toStringAsFixed(2)}
+                            <span style="margin-right: 8px;">&#8377;</span>  ${order.price['normal'].toStringAsFixed(2)}
                         </p>
-                    </div>
-                    <hr color="#D3D3D3" size="1rem" style="margin-top: 8px;">
+                    </div>""";
+
+    if (order.isUrgent && order.conversionTotalAmount == null) {
+      invoiceHtmlCode = invoiceHtmlCode +
+          """ <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 10px;">
+                            Express Charges:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 10px;">
+                            <span style="margin-right: 8px;">&#8377;</span>  ${(expressExtra).toStringAsFixed(2)}
+                        </p>
+                    </div>""";
+    }
+
+    invoiceHtmlCode = invoiceHtmlCode +
+        """<hr color="#D3D3D3" size="1rem" style="margin-top: 8px;">
                     <div class="row spaceBetween">
                         <p 
                             style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 5px;">
@@ -302,44 +290,55 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
                         <p 
                             style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 5px;">
-                            &#8377; ${serviceAmount.toStringAsFixed(2)}
+                            <span style="margin-right: 8px;">&#8377;</span> ${(expressExtra + order.price['normal']).toStringAsFixed(2)}
                         </p>
                     </div>
                     <div class="row spaceBetween">
                         <p 
-                            style="font-size: 19px; font-weight: 600; margin-left: 10px;margin-top: 12px;">
-                            Taxes:
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
+                            SGST:
                         </p>
 
                         <p 
-                            style="font-size: 19px; font-weight: 600;margin-right: 10px;margin-top: 12px;">
-                            &#8377; ${taxAmount.toStringAsFixed(2)}
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style="margin-right: 8px;">&#8377;</span> ${gstAmount.toStringAsFixed(2)}
+                        </p>
+                    </div>
+                    <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
+                            CGST:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style="margin-right: 8px;">&#8377;</span> ${gstAmount.toStringAsFixed(2)}
                         </p>
                     </div>
                     <div class="row spaceBetween">
                         <p  
-                            style="font-size: 19px; font-weight: 600; margin-left: 10px;margin-top: 12px;">
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
                             Total Charges:
                         </p>
 
                         <p 
-                            style="font-size: 19px; font-weight: 600;margin-right: 10px;margin-top: 12px; ">
-                            &#8377; ${(serviceAmount + taxAmount).toStringAsFixed(2)}
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style= "margin-right: 8px;">&#8377; </span> ${order.totalAmount.toStringAsFixed(2)}
                         </p>
                     </div>
                     <hr color="#D3D3D3" size="1.0rem" style="margin-top: 8px; margin-bottom: 13px;">
                     <div class="row spaceBetween" style="background-color: #EEEEEE;">
                         <div>
                             <p
-                                style="margin-top:10px;margin-bottom:10px; margin-left: 15px; color: #FA7C59; font-weight: 600; font-size: 19px;">
+                                style= "margin-top:10px; margin-bottom:10px; margin-left: 15px; color: #FA7C59; font-weight: 600; font-size: 21px;">
                                 Total Value:
                             </p>
                         </div>
                         <div>
 
                             <p
-                                style="margin-top:10px;margin-bottom:10px;margin-right: 15px; color: #FA7C59; font-weight: 600; font-size: 19px;">
-                                &#8377; ${(serviceAmount + taxAmount).toStringAsFixed(2)}
+                                style= "margin-top:10px;margin-bottom:10px;margin-right: 15px; color: #FA7C59; font-weight: 600; font-size: 21px;">
+                                <span style= "margin-right: 8px; color: #FA7C59;">&#8377; </span> ${order.totalAmount.toStringAsFixed(2)}
                             </p>
                         </div>
                     </div>
@@ -348,15 +347,101 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 <div style="margin-top: 12px;">
                     <div class="row">
                         <p style="font-weight: 700; font-size: 17px;">
-                            Amount ( in words ) : ${ConvertNumberToText().convert('en-in', (serviceAmount + taxAmount).round())} Rupees Only</p>
+                            Amount ( in words ) : ${ConvertNumberToText().convert('en-in', (order.totalAmount).round())} Rupees Only</p>
                     </div>
+
+                    """;
+
+    if (order.conversionTotalAmount != null) {
+      invoiceHtmlCode = invoiceHtmlCode +
+          """
+                        <p 
+                            style="color: #10B981; font-size: 25px; font-weight: 600; margin-left: 5px; margin-top: 40px;">
+                            Conversion to Express
+                        </p>
+                    <hr color="#D3D3D3" size="1rem" style="margin-top: 10px;">
+                    <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 5px;">
+                            Express Charges:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 5px;">
+                            <span style="margin-right: 8px;">&#8377;</span> ${(order.price['express'] - order.price['normal']).toStringAsFixed(2)}
+                        </p>
+                    </div>
+                    <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
+                            SGST:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style="margin-right: 8px;">&#8377;</span> ${(order.conversionTotalAmount! - (order.price['express'] - order.price['normal'])).toStringAsFixed(2)}
+                        </p>
+                    </div>
+                    <div class="row spaceBetween">
+                        <p 
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
+                            CGST:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style="margin-right: 8px;">&#8377;</span> ${(order.conversionTotalAmount! - (order.price['express'] - order.price['normal'])).toStringAsFixed(2)}
+                        </p>
+                    </div>
+                    <div class="row spaceBetween">
+                        <p  
+                            style="font-size: 19px; font-weight: 600; margin-left: 10px; margin-top: 12px;">
+                            Total Charges:
+                        </p>
+
+                        <p 
+                            style="font-size: 19px; font-weight: 600;margin-right: 10px; margin-top: 12px;">
+                            <span style= "margin-right: 8px;">&#8377; </span> ${order.conversionTotalAmount!.toStringAsFixed(2)}
+                        </p>
+                    </div>
+                    <hr color="#D3D3D3" size="1.0rem" style="margin-top: 8px; margin-bottom: 13px;">
+                    <div class="row spaceBetween" style="background-color: #EEEEEE;">
+                        <div>
+                            <p
+                                style= "margin-top:10px; margin-bottom:10px; margin-left: 15px; color: #FA7C59; font-weight: 600; font-size: 21px;">
+                                Total Value:
+                            </p>
+                        </div>
+                        <div>
+
+                            <p
+                                style= "margin-top:10px;margin-bottom:10px;margin-right: 15px; color: #FA7C59; font-weight: 600; font-size: 21px;">
+                                <span style= "margin-right: 8px; color: #FA7C59;">&#8377; </span> ${order.conversionTotalAmount!.toStringAsFixed(2)}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 12px;">
                     <div class="row">
-                        <p style="font-weight: 400; font-size: 15px; margin-top: 8px;">
-                            Amount INR ${(serviceAmount + taxAmount).toStringAsFixed(2)} settled through digital mode/payment received upon service completion
-                            against
-                            Service
-                            ID: $serviceId</p>
+                        <p style="font-weight: 700; font-size: 17px;">
+                            Amount ( in words ) : ${ConvertNumberToText().convert('en-in', (order.conversionTotalAmount!).round())} Rupees Only</p>
                     </div>
+
+                    """;
+    }
+
+    if (order.conversionTotalAmount == null) {
+      invoiceHtmlCode = invoiceHtmlCode +
+          """<div class="row">
+                        <p style="font-weight: 400; font-size: 15px; margin-top: 8px;">
+                            Amount INR ${(order.totalAmount).toStringAsFixed(2)} settled through digital mode/payment received on placing service request
+                            ID: ${order.id}</p>
+                    </div>""";
+    }
+
+    invoiceHtmlCode = invoiceHtmlCode +
+        """
                 </div>
             </div>
         </div>
@@ -388,40 +473,29 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     return address;
   }
 
-  initData() async {
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
-    late Address address = widget.workOrder.address;
-    // int i = user.addresses.indexWhere((a) => a.isDefault);
-    // if (1 != -1) {
-    //   address = user.addresses[i];
-    // } else {
-    //   address = user.addresses[0];
-    // }
-    String currentAddress = getFullAddress(address);
-    num serviceAmount = widget.workOrder.isUrgent
-        ? widget.workOrder.service.price['express']
-        : widget.workOrder.service.price['normal'];
+  init() async {
+    if (widget.workOrder.isUrgent &&
+        widget.workOrder.conversionTotalAmount == null) {
+      expressExtra =
+          widget.workOrder.price['express'] - widget.workOrder.price['normal'];
+    }
+
+    gstAmount = ((widget.workOrder.totalAmount -
+            (expressExtra + widget.workOrder.price['normal'])) /
+        2);
 
     generatePdf(
-        serviceId: widget.workOrder.service.id
-            .substring(widget.workOrder.service.id.length - 10),
-        serviceName: widget.workOrder.service.name,
-        serviceDescription: widget.workOrder.service.description,
-        servicePlacedDate: widget.workOrder.createdAt,
-        serviceDueDate: widget.workOrder.dueDate,
-        companyAddress: "Lalit Apartment, aster tower, thane 400051",
-        customerName: user.fullName,
-        customerAddress: currentAddress,
-        serviceAmount: serviceAmount.toDouble(),
-        taxAmount:
-            widget.workOrder.totalAmount.toDouble() - serviceAmount.toDouble());
+      order: widget.workOrder,
+      companyAddress:
+          "619/F,WARD VALNAI VASAHAT, COLONY MARVE ROAD, MALAD WEST, Mumbai, Maharashtra, 400064, India",
+    );
   }
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    initData();
+
+    init();
   }
 
   @override
@@ -445,9 +519,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 Padding(
                   padding: EdgeInsets.only(right: dW * 0.04),
                   child: GestureDetector(
-                      onTap: () {
-                        openLocalDocument(context, pdfPath!);
-                      },
+                      onTap: () => openLocalDocument(context, pdfPath!),
                       child: Container(
                         padding: EdgeInsets.all(5),
                         child: SvgPicture.asset(

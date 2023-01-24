@@ -31,9 +31,10 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
   final ScrollController _scrollController = ScrollController();
 
   fetchWorkOrdersByUserId(String type, {bool refresh = false}) async {
-    setState(() {
-      isFetching = true;
-    });
+    if (refresh)
+      setState(() {
+        isFetching = true;
+      });
     final user = Provider.of<AuthProvider>(context, listen: false).user;
 
     final response =
@@ -75,7 +76,7 @@ class _WorkOrdersListState extends State<WorkOrdersList> {
 
     Provider.of<WorkOrderProvider>(context, listen: false)
         .clearOrders(widget.status);
-    fetchWorkOrdersByUserId(widget.status);
+    fetchWorkOrdersByUserId(widget.status, refresh: true);
   }
 
   @override
