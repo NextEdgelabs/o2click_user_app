@@ -1,4 +1,4 @@
-import 'package:badges/badges.dart';
+import 'package:badges/badges.dart' as badge;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -202,34 +202,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   GestureDetector(
                     onTap: () => push(context, NamedRoute.notificationScreen),
                     child: Consumer<NotificationProvider>(
-                      builder: (context, notiData, _) =>
-                          notiData.newNotificationCount <= 0
-                              ? notificationIcon()
-                              : Badge(
-                                  ignorePointer: true,
-                                  shape: BadgeShape.square,
-                                  borderRadius: BorderRadius.circular(15),
-                                  badgeColor: Theme.of(context).primaryColor,
-                                  badgeContent: Center(
-                                    child: Text(
-                                      notiData.newNotificationCount > 99
-                                          ? "99+"
-                                          : notiData.newNotificationCount < 10
-                                              ? '${notiData.newNotificationCount}   '
-                                              : notiData.newNotificationCount
-                                                  .toString(),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: tS * 8,
-                                          fontWeight: FontWeight.w500),
-                                    ),
-                                  ),
-                                  position: notiData.newNotificationCount < 10
-                                      ? BadgePosition.topEnd(top: 0, end: -7)
-                                      : BadgePosition.topEnd(top: 0, end: -7),
-                                  child: notificationIcon(),
+                      builder: (context, notiData, _) => notiData
+                                  .newNotificationCount <=
+                              0
+                          ? notificationIcon()
+                          : badge.Badge(
+                              ignorePointer: true,
+                              shape: badge.BadgeShape.square,
+                              borderRadius: BorderRadius.circular(15),
+                              badgeColor: Theme.of(context).primaryColor,
+                              badgeContent: Center(
+                                child: Text(
+                                  notiData.newNotificationCount > 99
+                                      ? "99+"
+                                      : notiData.newNotificationCount < 10
+                                          ? '${notiData.newNotificationCount}   '
+                                          : notiData.newNotificationCount
+                                              .toString(),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: tS * 8,
+                                      fontWeight: FontWeight.w500),
                                 ),
+                              ),
+                              position: notiData.newNotificationCount < 10
+                                  ? badge.BadgePosition.topEnd(top: 0, end: -7)
+                                  : badge.BadgePosition.topEnd(top: 0, end: -7),
+                              child: notificationIcon(),
+                            ),
                     ),
                   )
                 ],

@@ -13,7 +13,10 @@ class Content {
 
   static Content jsonToContent(Map contentData) => Content(
       url: contentData['url'] ?? '',
-      docName: contentData['docName'] ?? '',
+      docName:
+          (contentData['type'] == 'Document' && contentData['docName'] == null)
+              ? (contentData['url'].split('/').last)
+              : contentData['docName'] ?? '',
       type: contentData['type'],
       text: contentData['text'] ?? '',
       thumbnail: contentData['thumbnail'] ?? '');
