@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -1674,7 +1676,7 @@ class _CancellationChargesBoxState extends State<CancellationChargesBox> {
                               ? language['notEligibleFor']
                               : (language['eligibleFor'] +
                                   applicableCharge['refundPercent'].toString() +
-                                  '% refund if you cancel now.')) +
+                                  language['%RefundIfCancelNow'])) +
                           ' ' +
                           language['confirmCancelService'],
                       style: TextStyle(
@@ -1779,7 +1781,7 @@ class _CancellationChargesBoxState extends State<CancellationChargesBox> {
                         borderRadius: BorderRadius.circular(5))),
                 onPressed: () => pop(context),
                 child: Text(
-                  'Don\'t Cancel',
+                  language['dontCancel'],
                   style: TextStyle(
                     fontSize: tS * 14,
                     color: Colors.white,
