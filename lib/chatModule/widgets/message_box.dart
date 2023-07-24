@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -353,14 +355,30 @@ class _MessageBoxState extends State<MessageBox> {
                                     )),
                         ],
                       ),
-                    SizedBox(height: dW * 0.06),
+                    if ((widget.message.content.type == 'Image' ||
+                            widget.message.content.type == 'Video' ||
+                            widget.message.content.type == 'Audio') &&
+                        widget.message.content.text != '')
+                      Container(
+                        alignment: Alignment.centerLeft,
+                        padding: EdgeInsets.only(top: 5),
+                        child: Text(widget.message.content.text,
+                            style:
+                                Theme.of(context).textTheme.headline2!.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * 12,
+                                    )),
+                      )
+                    else
+                      SizedBox(height: dW * 0.06),
                   ],
                 ),
                 Positioned(
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    width: dW * 0.15,
+                    // width: dW * 0.15,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Row(
@@ -392,7 +410,7 @@ class _MessageBoxState extends State<MessageBox> {
                       ),
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),

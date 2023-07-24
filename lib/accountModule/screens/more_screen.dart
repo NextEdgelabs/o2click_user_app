@@ -111,7 +111,7 @@ class _MoreScreenState extends State<MoreScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Padding(
-              padding: EdgeInsets.only(top: dW * 0.12, bottom: dW * 0.02),
+              padding: EdgeInsets.only(top: dW * 0.2, bottom: dW * 0.02),
               child: getProfilePic(
                   context: context,
                   radius: dW * 0.3,

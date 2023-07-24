@@ -1,8 +1,9 @@
-var webApi = {'domain': 'https://api.o2click.in'}; //PROD
+// var webApi = {'domain': 'https://api.o2click.in'}; //PROD
 
 // var webApi = {'domain': 'http://192.168.29.188:7200'}; //DEV
-// var webApi = {'domain': 'http://172.20.10.5:7200'}; //DEV
-// var webApi = {'domain': 'http://192.168.1.34:7200'}; // DEV Atharv HOME
+// var webApi = {'domain': 'http://172.20.10.5:7200'}; //Atharv Hotspot
+var webApi = {'domain': 'http://192.168.1.33:7200'}; // DEV Atharv HOME
+// var webApi = {'domain': 'http://192.168.242.18:7200'}; // Ranjit IP
 
 var endPoint = {
   //Authentication

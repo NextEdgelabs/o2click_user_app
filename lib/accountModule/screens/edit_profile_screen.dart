@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:io';
 
 import 'package:email_validator/email_validator.dart';
@@ -16,6 +18,7 @@ import 'package:o2click/navigation/navigators.dart';
 import 'package:provider/provider.dart';
 
 import '../../commonFunctions.dart';
+import '../../commonWidgets/custom_text_field.dart';
 import '../../fontSizes.dart';
 import '../../navigation/routes.dart';
 
@@ -32,6 +35,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   double tS = 0.0;
   late UserModal user;
   bool isUpdating = false;
+
+  final GlobalKey<FormState> _formKey = GlobalKey();
   final nameController = new TextEditingController();
   final phoneController = new TextEditingController();
   final emailController = new TextEditingController();
@@ -70,7 +75,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       String? Function(String?)? validator}) {
     return Container(
       decoration: BoxDecoration(
-          color: lightPrimaryColor, borderRadius: BorderRadius.circular(10)),
+        // color: lightPrimaryColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -169,6 +176,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   updateProfile() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     setState(() {
       isUpdating = true;
     });
@@ -271,179 +282,296 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(horizontal: dW * 0.04),
-                    child: Column(
-                      children: [
-                        SizedBox(height: dW * 0.07),
-                        selectedProfilePic != null
-                            ? Container(
-                                width: dW * 0.24,
-                                height: dW * 0.24,
-                                decoration:
-                                    BoxDecoration(shape: BoxShape.circle),
-                                child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(500),
-                                    child: Image.file(File(selectedProfilePic!),
-                                        fit: BoxFit.cover)),
-                              )
-                            : getProfilePic(
-                                context: context,
-                                name: user.fullName,
-                                fontSize: tS * headline28,
-                                radius: dW * 0.24,
-                                avatar: user.avatar,
-                                tS: tS),
-                        SizedBox(height: dW * 0.02),
-                        GestureDetector(
-                          onTap: () => galleryOrCamBottomSheet(pickProfilePic,
-                              width: dW, context: context),
-                          child: Text(
-                              selectedProfilePic != null || user.avatar != ''
-                                  ? language['changeProfilePhoto']
-                                  : language['uploadProfilePhoto'],
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headline2!
-                                  .copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: tS * headline14,
-                                  )),
-                        ),
-                        SizedBox(height: dW * 0.1),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: dW * 0.08),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(language['name'],
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.9),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * 14,
-                                      )),
-                              customTextField(
-                                  controller: nameController,
-                                  focusNode: nameFocus,
-                                  textCapitalization: TextCapitalization.words,
-                                  hintText: language['nameHint'],
-                                  validator: (val) {
-                                    if (val!.isEmpty || val == '') {
-                                      return language['nameValidation'];
-                                    }
-                                  })
-                            ],
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          SizedBox(height: dW * 0.07),
+                          selectedProfilePic != null
+                              ? Container(
+                                  width: dW * 0.24,
+                                  height: dW * 0.24,
+                                  decoration:
+                                      BoxDecoration(shape: BoxShape.circle),
+                                  child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(500),
+                                      child: Image.file(
+                                          File(selectedProfilePic!),
+                                          fit: BoxFit.cover)),
+                                )
+                              : getProfilePic(
+                                  context: context,
+                                  name: user.fullName,
+                                  fontSize: tS * headline28,
+                                  radius: dW * 0.24,
+                                  avatar: user.avatar,
+                                  tS: tS),
+                          SizedBox(height: dW * 0.02),
+                          GestureDetector(
+                            onTap: () => galleryOrCamBottomSheet(pickProfilePic,
+                                width: dW, context: context),
+                            child: Text(
+                                selectedProfilePic != null || user.avatar != ''
+                                    ? language['changeProfilePhoto']
+                                    : language['uploadProfilePhoto'],
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headline2!
+                                    .copyWith(
+                                      color: Theme.of(context).primaryColor,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: tS * headline14,
+                                    )),
                           ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: dW * 0.08),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(language['phoneNumber'],
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.9),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * 14,
-                                      )),
-                              customTextField(
-                                  controller: phoneController,
-                                  focusNode: phoneFocus,
-                                  textInputType: TextInputType.phone,
-                                  hintText: language['phoneNumberHint'],
-                                  readOnly: true,
-                                  validator: (val) {
-                                    if (val!.isEmpty || val == '') {
-                                      return language['phoneEmptyValidation'];
-                                    } else if (val.length < 10) {
-                                      return language['phoneInvalidValidation'];
-                                    }
-                                  })
-                            ],
+                          SizedBox(height: dW * 0.1),
+                          CustomTextFieldWithLabel(
+                            label: language['name'],
+                            controller: nameController,
+                            focusNode: nameFocus,
+                            hintText: language['nameHint'],
+                            inputType: TextInputType.name,
+                            textCapitalization: TextCapitalization.words,
+                            // borderColor: greyBorderColor,
+                            validator: (String? val) {
+                              if (val!.isEmpty) {
+                                return language['nameValidation'];
+                              }
+                            },
+                            suffixIcon: Padding(
+                              padding: EdgeInsets.only(right: 12.0),
+                              child: SvgPicture.asset(
+                                'assets/svgIcons/edit_icon.svg',
+                                height: 24,
+                              ),
+                            ),
+                            suffixIconConstraints:
+                                const BoxConstraints(minWidth: 24),
+
+                            onChanged: (_) => setState(() {}),
                           ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: dW * 0.08),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(language['email'],
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.9),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * 14,
-                                      )),
-                              customTextField(
-                                  controller: emailController,
-                                  focusNode: emailFocus,
-                                  textInputType: TextInputType.emailAddress,
-                                  hintText: language['emailHint'],
-                                  validator: (value) {
-                                    if (value!.isEmpty) {
-                                      return language['emailEmptyValidation'];
-                                    } else if (!EmailValidator.validate(
-                                        value)) {
-                                      return language['emailInvalidValidation'];
-                                    }
-                                  })
-                            ],
+                          Padding(
+                            padding: EdgeInsets.only(top: dW * 0.07),
+                            child: CustomTextFieldWithLabel(
+                              label: language['phoneNumber'],
+                              controller: phoneController,
+                              focusNode: phoneFocus,
+                              hintText: language['phoneNumberHint'],
+                              inputType: TextInputType.phone,
+                              textCapitalization: TextCapitalization.words,
+                              // borderColor: greyBorderColor,
+                              maxLength: 10,
+                              suffixIcon: Padding(
+                                padding: EdgeInsets.only(right: 12.0),
+                                child: SvgPicture.asset(
+                                  'assets/svgIcons/edit_icon.svg',
+                                  height: 24,
+                                ),
+                              ),
+                              suffixIconConstraints:
+                                  const BoxConstraints(minWidth: 24),
+                              onTap: () {
+                                hideKeyBoard(context);
+                                push(context, NamedRoute.loginScreen,
+                                        arguments: LoginScreenArguments(
+                                            changeNumber: true))
+                                    .then((value) {
+                                  if (value != null) {
+                                    setState(() {
+                                      phoneController.text = value;
+                                    });
+                                  }
+                                });
+                              },
+                              validator: (String? val) {
+                                if (val!.isEmpty || val == '') {
+                                  return language['phoneEmptyValidation'];
+                                } else if (val.length < 10) {
+                                  return language['phoneInvalidValidation'];
+                                }
+                              },
+                              onChanged: (_) => setState(() {}),
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: dW * 0.08),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(language['dob'],
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline2!
-                                      .copyWith(
-                                        color: Colors.grey.withOpacity(0.9),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: tS * 14,
-                                      )),
-                              customTextField(
-                                readOnly: true,
-                                initialValue: DateFormat('dd / MM / yyyy')
-                                    .format(user.dob!),
-                                textInputType: TextInputType.none,
-                                hintText: language['dob'],
-                              )
-                            ],
+                          Padding(
+                            padding: EdgeInsets.only(top: dW * 0.07),
+                            child: CustomTextFieldWithLabel(
+                              label: language['email'],
+                              controller: emailController,
+                              focusNode: emailFocus,
+                              hintText: language['emailHint'],
+                              inputType: TextInputType.emailAddress,
+                              textCapitalization: TextCapitalization.none,
+                              // borderColor: greyBorderColor,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return language['emailEmptyValidation'];
+                                } else if (!EmailValidator.validate(value)) {
+                                  return language['emailInvalidValidation'];
+                                }
+                              },
+                              suffixIcon: Padding(
+                                padding: EdgeInsets.only(right: 12.0),
+                                child: SvgPicture.asset(
+                                  'assets/svgIcons/edit_icon.svg',
+                                  height: 24,
+                                ),
+                              ),
+                              suffixIconConstraints:
+                                  const BoxConstraints(minWidth: 24),
+
+                              onChanged: (_) => setState(() {}),
+                            ),
                           ),
-                        ),
-                        // Padding(
-                        //   padding: EdgeInsets.only(bottom: dW * 0.08),
-                        //   child: Column(
-                        //     crossAxisAlignment: CrossAxisAlignment.start,
-                        //     children: [
-                        //       Text('Address',
-                        //           style: Theme.of(context).textTheme.headline2!.copyWith(
-                        //                 color: Colors.grey.withOpacity(0.9),
-                        //                 fontWeight: FontWeight.w500,
-                        //                 fontSize: tS * 14,
-                        //               )),
-                        //       customTextField(
-                        //           controller: addressController,
-                        //           readOnly: true,
-                        //           onTap: () =>
-                        //               push(context, NamedRoute.selectAddressScreen),
-                        //           textCapitalization: TextCapitalization.words,
-                        //           hintText: 'Enter your address',
-                        //           validator: null)
-                        //     ],
-                        //   ),
-                        // ),
-                      ],
+                          Padding(
+                            padding: EdgeInsets.only(top: dW * 0.07),
+                            child: CustomTextFieldWithLabel(
+                              label: language['dob'],
+                              initValue: DateFormat('dd / MM / yyyy')
+                                  .format(user.dob!),
+                              hintText: language['dob'],
+                              inputType: TextInputType.none,
+                              onTap: () => hideKeyBoard(context),
+                              readOnly: true,
+                              // borderColor: greyBorderColor,
+                            ),
+                          ),
+                          // Padding(
+                          //   padding: EdgeInsets.only(bottom: dW * 0.08),
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     children: [
+                          //       Text(language['name'],
+                          //           style: Theme.of(context)
+                          //               .textTheme
+                          //               .headline2!
+                          //               .copyWith(
+                          //                 color: Colors.grey.withOpacity(0.9),
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: tS * 14,
+                          //               )),
+                          //       customTextField(
+                          //           controller: nameController,
+                          //           focusNode: nameFocus,
+                          //           textCapitalization: TextCapitalization.words,
+                          //           hintText: language['nameHint'],
+                          //           validator: (val) {
+                          //             if (val!.isEmpty || val == '') {
+                          //               return language['nameValidation'];
+                          //             }
+                          //           })
+                          //     ],
+                          //   ),
+                          // ),
+                          // Padding(
+                          //   padding: EdgeInsets.only(bottom: dW * 0.08),
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     children: [
+                          //       Text(language['phoneNumber'],
+                          //           style: Theme.of(context)
+                          //               .textTheme
+                          //               .headline2!
+                          //               .copyWith(
+                          //                 color: Colors.grey.withOpacity(0.9),
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: tS * 14,
+                          //               )),
+                          //       customTextField(
+                          //           controller: phoneController,
+                          //           focusNode: phoneFocus,
+                          //           textInputType: TextInputType.phone,
+                          //           hintText: language['phoneNumberHint'],
+                          //           readOnly: true,
+                          //           validator: (val) {
+                          //             if (val!.isEmpty || val == '') {
+                          //               return language['phoneEmptyValidation'];
+                          //             } else if (val.length < 10) {
+                          //               return language['phoneInvalidValidation'];
+                          //             }
+                          //           })
+                          //     ],
+                          //   ),
+                          // ),
+                          // Padding(
+                          //   padding: EdgeInsets.only(bottom: dW * 0.08),
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     children: [
+                          //       Text(language['email'],
+                          //           style: Theme.of(context)
+                          //               .textTheme
+                          //               .headline2!
+                          //               .copyWith(
+                          //                 color: Colors.grey.withOpacity(0.9),
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: tS * 14,
+                          //               )),
+                          //       customTextField(
+                          //           controller: emailController,
+                          //           focusNode: emailFocus,
+                          //           textInputType: TextInputType.emailAddress,
+                          //           hintText: language['emailHint'],
+                          //           validator: (value) {
+                          //             if (value!.isEmpty) {
+                          //               return language['emailEmptyValidation'];
+                          //             } else if (!EmailValidator.validate(
+                          //                 value)) {
+                          //               return language['emailInvalidValidation'];
+                          //             }
+                          //           })
+                          //     ],
+                          //   ),
+                          // ),
+
+                          // Padding(
+                          //   padding: EdgeInsets.only(bottom: dW * 0.08),
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     children: [
+                          //       Text(language['dob'],
+                          //           style: Theme.of(context)
+                          //               .textTheme
+                          //               .headline2!
+                          //               .copyWith(
+                          //                 color: Colors.grey.withOpacity(0.9),
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: tS * 14,
+                          //               )),
+                          //       customTextField(
+                          //         readOnly: true,
+                          //         initialValue: DateFormat('dd / MM / yyyy')
+                          //             .format(user.dob!),
+                          //         textInputType: TextInputType.none,
+                          //         hintText: language['dob'],
+                          //       )
+                          //     ],
+                          //   ),
+                          // ),
+                          // Padding(
+                          //   padding: EdgeInsets.only(bottom: dW * 0.08),
+                          //   child: Column(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     children: [
+                          //       Text('Address',
+                          //           style: Theme.of(context).textTheme.headline2!.copyWith(
+                          //                 color: Colors.grey.withOpacity(0.9),
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: tS * 14,
+                          //               )),
+                          //       customTextField(
+                          //           controller: addressController,
+                          //           readOnly: true,
+                          //           onTap: () =>
+                          //               push(context, NamedRoute.selectAddressScreen),
+                          //           textCapitalization: TextCapitalization.words,
+                          //           hintText: 'Enter your address',
+                          //           validator: null)
+                          //     ],
+                          //   ),
+                          // ),
+                          SizedBox(height: dH * 0.1),
+                        ],
+                      ),
                     ),
                   ),
                 ),

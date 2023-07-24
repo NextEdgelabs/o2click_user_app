@@ -77,6 +77,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (!widget.args.convertToExpress) {
       Provider.of<WorkOrderProvider>(context, listen: false)
           .insertServiceRequest(widget.args.workOrder);
+
+      Provider.of<WorkOrderProvider>(context, listen: false)
+          .clearSavedService();
     }
 
     pushAndRemoveUntil(context, NamedRoute.doneScreen);

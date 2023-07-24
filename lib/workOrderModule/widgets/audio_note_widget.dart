@@ -8,8 +8,13 @@ import 'package:o2click/commonFunctions.dart';
 import 'package:o2click/common_widgets.dart';
 
 class AudioNoteWidget extends StatefulWidget {
-  AudioNoteWidget({required this.audioNote});
   final Map audioNote;
+  final Function? deleteAudioNote;
+
+  AudioNoteWidget({
+    required this.audioNote,
+    this.deleteAudioNote,
+  });
 
   @override
   State<AudioNoteWidget> createState() => _AudioNoteWidgetState();
@@ -184,7 +189,19 @@ class _AudioNoteWidgetState extends State<AudioNoteWidget> {
           },
           child: playPauseButton(
               color: Theme.of(context).primaryColor, paused: !isPlaying),
-        )
+        ),
+        Padding(
+          padding: EdgeInsets.only(bottom: 1, left: 3),
+          child: GestureDetector(
+            onTap: widget.deleteAudioNote != null
+                ? () => widget.deleteAudioNote!(widget.audioNote)
+                : null,
+            child: SvgPicture.asset(
+              'assets/svgIcons/remove.svg',
+              color: Colors.red.shade800,
+            ),
+          ),
+        ),
       ]),
     );
   }

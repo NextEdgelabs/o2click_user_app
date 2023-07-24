@@ -24,6 +24,13 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
   bool isDownloading = false;
   Map language = {};
 
+  removeAudioNote(Map audio) {
+    setState(() {
+      widget.args.documents
+          .removeWhere((element) => element['name'] == audio['name']);
+    });
+  }
+
   Future openFile({required String url, String? fileName}) async {
     setState(() {
       isDownloading = true;
@@ -74,7 +81,7 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
             ]),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Padding(
-            padding: EdgeInsets.only(bottom: 8.0),
+            padding: EdgeInsets.only(bottom: 3.0),
             child: SvgPicture.asset('assets/svgIcons/document_icon_thin.svg'),
           ),
           Column(
@@ -108,7 +115,22 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
                           )),
                 ),
             ],
-          )
+          ),
+          if (widget.args.isLocal)
+            Padding(
+              padding: EdgeInsets.only(bottom: 3.0),
+              child: GestureDetector(
+                onTap: () {
+                  widget.args.documents
+                      .removeWhere((element) => element['name'] == doc['name']);
+                  setState(() {});
+                },
+                child: SvgPicture.asset(
+                  'assets/svgIcons/remove.svg',
+                  color: Colors.red.shade800,
+                ),
+              ),
+            ),
         ]),
       ),
     );
@@ -143,7 +165,11 @@ class _ViewDocumentsScreenState extends State<ViewDocumentsScreen> {
           SizedBox(height: dW * 0.06),
           if (widget.args.type == 'audio')
             ...widget.args.documents
-                .map((doc) => AudioNoteWidget(audioNote: doc))
+                .map((doc) => AudioNoteWidget(
+                      audioNote: doc,
+                      deleteAudioNote:
+                          widget.args.isLocal ? removeAudioNote : null,
+                    ))
                 .toList(),
           if (widget.args.type != 'audio')
             ...widget.args.documents.map((doc) => customDocTile(doc)).toList(),

@@ -46,6 +46,10 @@ class WorkOrderProvider with ChangeNotifier {
     }
   }
 
+  clearSavedService() {
+    savedWorkOrder = {};
+  }
+
   clearOrders(String status) {
     if (status == 'Pending') {
       _pendingWorkOrders.clear();
@@ -330,19 +334,20 @@ class WorkOrderProvider with ChangeNotifier {
       if (response['success']) {
         final updatedRequest =
             WorkOrder.jsonToServiceRequest(response['result']);
-        if (fromHomeScreen) {
-          int i = _homeScreenOrders
-              .indexWhere((req) => req.id == feedbackBody['workOrderId']);
-          if (i != -1) {
-            _homeScreenOrders[i] = updatedRequest;
-          }
-        } else {
-          int i = _completedWorkOrders
-              .indexWhere((req) => req.id == feedbackBody['workOrderId']);
-          if (i != -1) {
-            _completedWorkOrders[i] = updatedRequest;
-          }
+        // if (fromHomeScreen) {
+        int i = _homeScreenOrders
+            .indexWhere((req) => req.id == feedbackBody['workOrderId']);
+        if (i != -1) {
+          _homeScreenOrders[i] = updatedRequest;
         }
+        // } else {
+        i = -1;
+        i = _completedWorkOrders
+            .indexWhere((req) => req.id == feedbackBody['workOrderId']);
+        if (i != -1) {
+          _completedWorkOrders[i] = updatedRequest;
+        }
+        // }
         response['result'] = updatedRequest;
       }
       notifyListeners();
@@ -434,7 +439,6 @@ class WorkOrderProvider with ChangeNotifier {
         //     _pendingWorkOrders.removeAt(i);
         //   }
         // }
-
       }
       notifyListeners();
       return response;
@@ -468,7 +472,6 @@ class WorkOrderProvider with ChangeNotifier {
         //     WorkOrder.jsonToServiceRequest(response['result']);
         // response['result'] = updatedRequest;
         //
-
       }
       notifyListeners();
       return response;

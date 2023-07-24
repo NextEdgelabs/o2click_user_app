@@ -401,7 +401,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
             type == 'document'
                 ? 'assets/svgIcons/document_icon_thin.svg'
                 : 'assets/svgIcons/audio_note_icon.svg',
-            color: Theme.of(context).primaryColor,
+            color: greenPrimary,
             height: dW * 0.06),
         Padding(
             padding: EdgeInsets.only(left: 8),
@@ -424,8 +424,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
             padding: EdgeInsets.symmetric(
                 horizontal: dW * 0.04, vertical: dW * 0.02),
             decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
-                borderRadius: BorderRadius.circular(10)),
+                color: greenPrimary, borderRadius: BorderRadius.circular(10)),
             child: Text(language['view'],
                 style: Theme.of(context).textTheme.headline2!.copyWith(
                       color: Colors.white,
@@ -442,8 +441,10 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     return Container(
         margin: EdgeInsets.only(bottom: dW * 0.03),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: Theme.of(context).primaryColor.withOpacity(0.1)),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(width: .7, color: greenPrimary),
+          color: greenPrimary.withOpacity(.2),
+        ),
         padding:
             EdgeInsets.symmetric(horizontal: dW * 0.03, vertical: dW * 0.03),
         child: Column(
@@ -451,9 +452,9 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
           children: [
             Text(language['finalResponse'],
                 style: Theme.of(context).textTheme.headline2!.copyWith(
-                      color: Theme.of(context).primaryColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: tS * headline14,
+                      color: greenPrimary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: tS * 15,
                     )),
             if (workOrder.finalResponse!.text != null &&
                 workOrder.finalResponse!.text != '')
@@ -463,9 +464,9 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                     // 'Your application is submitted successfully. ${workOrder.finalResponse!.documents == null && workOrder.finalResponse!.audioNotes == null ? 'You can view the attached message from below' : 'You can download the attached file from below'}',
                     workOrder.finalResponse!.text!,
                     style: Theme.of(context).textTheme.headline2!.copyWith(
-                          color: Theme.of(context).primaryColor,
+                          color: Colors.black,
                           fontWeight: FontWeight.w500,
-                          fontSize: tS * headline12,
+                          fontSize: tS * 14,
                         )),
               ),
             if (workOrder.finalResponse!.documents != null &&
@@ -595,7 +596,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (workOrder.transactionStatus != 'Refund Completed')
+        if (workOrder.transactionStatus != 'Refund Completed' &&
+            workOrder.transactionStatus != 'Refund Processing')
           Padding(
             padding: EdgeInsets.only(top: dW * 0.04),
             child: Text(
@@ -860,7 +862,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
   bool get checkToShowRefundValue =>
       workOrder.refundData != null &&
       workOrder.refundData!['refundPercent'] > 0 &&
-      workOrder.transactionStatus == 'Refund Completed';
+      (workOrder.transactionStatus == 'Refund Completed' ||
+          workOrder.transactionStatus == 'Refund Processing');
 
   divider() => Divider(thickness: 1, color: Color(0xFFD9D9D9));
 
@@ -1099,7 +1102,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                 color: Theme.of(context).primaryColor,
                                 height: dW * 0.045),
                             Text(
-                                '  ${language['dueDate']} - ${DateFormat('dd MMM yyyy').format(workOrder.createdAt)}',
+                                '  ${language['dueDate']} - ${DateFormat('dd MMM yyyy').format(workOrder.dueDate)}',
                                 style: Theme.of(context)
                                     .textTheme
                                     .headline2!
@@ -1171,8 +1174,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                 textAlign: TextAlign.right,
                                 text: TextSpan(
                                     text: checkToShowRefundValue
-                                        ? '\u20b9 ${getRefundValue(workOrder.refundData!)}'
-                                        : '\u20b9 ${workOrder.totalAmount.toStringAsFixed(2)}',
+                                        ? '\u20b9 ${convertAmountString(getRefundValue(workOrder.refundData!))}'
+                                        : '\u20b9 ${convertAmountString(workOrder.totalAmount.toDouble())}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .headline2!
@@ -1212,7 +1215,8 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                       ),
 
                       // Convert to Express
-                      if (workOrder.convertToExpressTransactionStatus != null)
+                      if (workOrder.convertToExpressTransactionStatus != null &&
+                          !checkToShowRefundValue)
                         Padding(
                           padding: EdgeInsets.only(top: dW * 0.03),
                           child: Row(
@@ -1246,7 +1250,7 @@ class _WorkOrderDetailsScreenState extends State<WorkOrderDetailsScreen> {
                                     textAlign: TextAlign.right,
                                     text: TextSpan(
                                         text:
-                                            '\u20b9 ${workOrder.conversionTotalAmount!.toStringAsFixed(2)}',
+                                            '\u20b9 ${convertAmountString(workOrder.conversionTotalAmount!.toDouble())}',
                                         style: Theme.of(context)
                                             .textTheme
                                             .headline2!

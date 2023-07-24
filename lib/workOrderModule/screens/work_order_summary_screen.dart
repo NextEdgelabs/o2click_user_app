@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -275,6 +277,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
           //
         } else {
           pushAndRemoveUntil(context, NamedRoute.doneScreen);
+          Provider.of<WorkOrderProvider>(context, listen: false)
+              .clearSavedService();
         }
       } else {
         showSnackbar(response['message'], Colors.red);
@@ -291,6 +295,8 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                 user: user));
       } else {
         pushAndRemoveUntil(context, NamedRoute.doneScreen);
+        Provider.of<WorkOrderProvider>(context, listen: false)
+            .clearSavedService();
       }
     }
     setState(() {
@@ -723,6 +729,7 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                       padding: EdgeInsets.symmetric(vertical: dW * 0.03),
                       child: Column(children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Checkbox(
                                 fillColor:
@@ -737,32 +744,47 @@ class _WorkOrderSummaryScreenState extends State<WorkOrderSummaryScreen> {
                             GestureDetector(
                               onTap: () =>
                                   push(context, NamedRoute.legalTermsScreen),
-                              child: RichText(
-                                  text: TextSpan(
-                                      text: language['iAgree'],
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headline2
-                                          ?.copyWith(
-                                            fontSize: tS * headline12,
-                                            fontWeight: FontWeight.w400,
-                                            color: Colors.grey,
-                                          ),
-                                      children: [
-                                    TextSpan(
-                                        text: language['termsOfServices'],
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headline2
-                                            ?.copyWith(
-                                              fontSize: tS * headline12,
-                                              fontWeight: FontWeight.w400,
-                                              color: Colors.blue,
-                                            ))
-                                  ])),
+                              child: Container(
+                                width: dW * 0.7,
+                                child: Text(
+                                  language['authorizeO2Click'],
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headline2
+                                      ?.copyWith(
+                                        fontSize: tS * headline12,
+                                        fontWeight: FontWeight.w400,
+                                        color: Colors.grey,
+                                      ),
+                                ),
+                              ),
+                              // child: RichText(
+                              //     text: TextSpan(
+                              //         text: language['iAgree'],
+                              //         style: Theme.of(context)
+                              //             .textTheme
+                              //             .headline2
+                              //             ?.copyWith(
+                              //               fontSize: tS * headline12,
+                              //               fontWeight: FontWeight.w400,
+                              //               color: Colors.grey,
+                              //             ),
+                              //         children: [
+                              //       TextSpan(
+                              //           text: language['termsOfServices'],
+                              //           style: Theme.of(context)
+                              //               .textTheme
+                              //               .headline2
+                              //               ?.copyWith(
+                              //                 fontSize: tS * headline12,
+                              //                 fontWeight: FontWeight.w400,
+                              //                 color: Colors.blue,
+                              //               ))
+                              //     ])),
                             )
                           ],
                         ),
+                        SizedBox(height: dW * 0.01),
                         buildRaisedButton(
                           dW,
                           dW * 0.12,

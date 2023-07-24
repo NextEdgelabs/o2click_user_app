@@ -12,8 +12,7 @@ class LocalNotificationService {
 
   static void initialize(
       BuildContext context, Function handleNotificationData) {
-    var androidInitialize =
-        new AndroidInitializationSettings('@drawable/appicon');
+    var androidInitialize = new AndroidInitializationSettings('appicon');
     var iOSInitialize = new IOSInitializationSettings(
       requestSoundPermission: false,
       requestBadgePermission: false,
